@@ -1,4 +1,4 @@
-# Contract v1.2 — pair10_teamCluster (owner: chief-a / M79; changes only with a version bump + mailbox note)
+# Contract v1.3 — pair10_teamCluster (owner: chief-a / M79; changes only with a version bump + mailbox note)
 
 Three JSON shapes. Times are minutes from midnight (int). Days: "Mon" "Tue" "Wed" "Thu" "Fri".
 All text is Unicode NFC, original case from the card face / tooltip (not the lower-cased data-* text).
@@ -6,7 +6,7 @@ All text is Unicode NFC, original case from the card face / tooltip (not the low
 ## 1. Timetable (parser output: `parse(url) -> dict`, also `python -m module.parser URL` prints it)
 ```json
 {
-  "schema_version": "1.2",
+  "schema_version": "1.3",
   "source_url": "https://.../ders_programi.html",
   "fetched_at": "2026-12-02T13:45:00Z",
   "courses": [
@@ -38,12 +38,19 @@ All text is Unicode NFC, original case from the card face / tooltip (not the low
     }
   ],
   "elective_group_members": {"Teknik Seçmeli 1": ["152114xxx", "..."]},   // from SECMELI_GRUPLARI
-  "blocked": [{"name": "Dekanlık Kararı (Lisans)", "day": "Mon", "start": 960, "end": 1080, "kind": "hard"}]
+  "blocked": [{"name": "Dekanlık Kararı (Lisans)", "day": "Mon", "start": 960, "end": 1080, "kind": "hard"}],
+  "warnings": []                          // v1.3: data-quality messages (strings); [] on the live page
 }
 ```
 v1.1 (additive): `blocked` kind also "lunch"/"evening"/"soft"; optional `target` field. `*` courses have
 no curriculum data (ects unknown -> null).
 `blocked` is informational only (decision 13:45: overlays do not constrain students).
+v1.3 (additive): top-level `warnings` (list of strings), the parser does not stop for them:
+- a course in a year 1-4 column, code not `*`, with empty `curricula` (tooltip missing);
+- sections of one course with different split-part sets (e.g. B-P1 without B-P2).
+`parse()` / `parse_html()` raise ValueError("no course cards found on the page") when the page has no
+`div.course-card`. A bad card (unknown key or day) still raises ValueError (fail-fast, M79 decision).
+Section 3 selection keeps its own schema_version ("1.2", written by the solver).
 
 ## 2. Student profile (CLI input file, JSON)
 ```json

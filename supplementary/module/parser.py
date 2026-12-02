@@ -20,10 +20,11 @@ from collections import Counter, OrderedDict
 import requests
 from bs4 import BeautifulSoup
 
-SCHEMA_VERSION = "1.2"
+SCHEMA_VERSION = "1.3"
 DAYS = OrderedDict([("Pazartesi", "Mon"), ("Salı", "Tue"), ("Çarşamba", "Wed"),
                     ("Perşembe", "Thu"), ("Cuma", "Fri")])
 TYPES = {"Zorunlu": "compulsory", "Seçmeli": "elective"}
+UNDERGRAD_YEARS = ("1", "2", "3", "4")
 KEY_RE = re.compile(r"^(?P<code>[^-]+)-(?P<section>[^-]+)(?:-(?P<part>P\d+))?$")
 TIME_TEXT_RE = re.compile(r"(\d{1,2})(?::(\d{2}))?\s*-\s*(\d{1,2})(?::(\d{2}))?")
 
@@ -216,6 +217,9 @@ def parse_html(html, source_url=""):
     soup = BeautifulSoup(html, "html.parser")
     group_names, group_members = _group_names(html)
     cards = soup.select("div.course-card")
+    if not cards:
+        raise ValueError("no course cards found on the page")
+    parts = {}        # (course id, section) -> set of Pn parts seen (A4 check)
 
     # visible instructor names, keyed by folded lower-case form (for data-rotation-with)
     visible_inst = {}
@@ -233,6 +237,9 @@ def parse_html(html, source_url=""):
         code, sec = m.group("code"), m.group("section")
         year = nfc(a.get("data-sinif", ""))
         cid = "%s@%s" % (code, year) if code == "*" else code
+        parts.setdefault((cid, sec), set())
+        if m.group("part"):
+            parts[(cid, sec)].add(m.group("part"))
         name_node = c.select_one(".c-name-txt")
         course = courses.get(cid)
         if course is None:
@@ -295,6 +302,17 @@ def parse_html(html, source_url=""):
         course["sections"] = secs
         out_courses.append(course)
 
+    warnings = []
+    for course in out_courses:     # A1: undergraduate course without tooltip data (only `*` is legit)
+        if course["year"] in UNDERGRAD_YEARS and course["code"] != "*" and not course["curricula"]:
+            warnings.append("%s (year %s): no curriculum data on the page (tooltip missing); "
+                            "it cannot count as compulsory" % (course["code"], course["year"]))
+    for course in out_courses:     # A4: sections of one course with different P-part sets
+        sets = dict((s["section"], parts.get((course["id"], s["section"]), set())) for s in course["sections"])
+        if len({frozenset(v) for v in sets.values()}) > 1:
+            warnings.append("%s: sections have different split parts (%s)" % (course["code"], "; ".join(
+                "%s: %s" % (k, "+".join(sorted(v)) or "none") for k, v in sorted(sets.items()))))
+
     return OrderedDict([
         ("schema_version", SCHEMA_VERSION),
         ("source_url", source_url),
@@ -302,6 +320,7 @@ def parse_html(html, source_url=""):
         ("courses", out_courses),
         ("elective_group_members", group_members),
         ("blocked", _blocked(soup)),
+        ("warnings", warnings),
     ])
 
 
@@ -313,7 +332,7 @@ def fetch(url, timeout=30):
 
 
 def parse(url):
-    """Fetch the live page and return the contract v1.0 timetable dict."""
+    """Fetch the live page and return the contract timetable dict (SCHEMA_VERSION)."""
     return parse_html(fetch(url), source_url=url)
 
 
@@ -347,16 +366,20 @@ def summary(tt):
     lines.append("non-whole-hour meetings: %s" % (", ".join(odd) or "none"))
     lines.append("blocked: %d (%s)" % (len(tt["blocked"]), ", ".join(
         "%s=%d" % kv for kv in sorted(Counter(b["kind"] for b in tt["blocked"]).items()))))
+    lines.append("warnings: %d" % len(tt.get("warnings", [])))
+    lines.extend("  " + w for w in tt.get("warnings", []))
     return "\n".join(lines)
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Parse the timetable page into contract v1.0 JSON.")
+    ap = argparse.ArgumentParser(description="Parse the timetable page into contract JSON.")
     ap.add_argument("url")
     ap.add_argument("--out", help="write JSON here instead of stdout")
     ap.add_argument("--summary", action="store_true", help="print counts instead of the JSON")
     args = ap.parse_args(argv)
     tt = parse(args.url)
+    for w in tt["warnings"]:
+        print("warning: " + w, file=sys.stderr)
     text = json.dumps(tt, ensure_ascii=False, indent=2)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:

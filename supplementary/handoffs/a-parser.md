@@ -87,3 +87,12 @@ CONTRACT.md section 3 (chief-a request): selection example now matches the real 
 score courses/placed/ects/load/load_cap/prefs/days/gaps, top-level notes, load_cap, search). Evidence:
 `module.cli --profile tests_students/T7_profile.json --json` -> keys schema_version objective selection
 not_placed score feasible notes load_cap search; item keys code section name ects kind meetings.
+## Update — contract v1.3 (b-drill A1, A2, A4; A5 unchanged by M79 decision)
+Done: parser.py adds top-level `warnings` (A1 undergraduate course without curricula, `*` exempt; A4 different
+P-part sets per course), raises ValueError("no course cards found on the page") on 0 cards (A2); summary and
+stderr print warnings; SCHEMA_VERSION "1.3"; CONTRACT.md v1.3 note. Mutated copies in data/raw/ (git-ignored).
+Evidence: live `module.parser URL --summary` -> 56/55/76/78, warnings: 0. parse_html on mutations:
+mut_a1 (tooltips of 152114021 removed) -> "152114021 (year 2): no curriculum data on the page ..."; mut_a4
+(152112017-B-P2 removed) -> "152112017: sections have different split parts (A: P1+P2; B: P1)"; mut_a2 (no cards)
+-> ValueError; via cli on a local http server -> "page: cannot read timetable ... (ValueError: no course cards
+found on the page)", exit 3. Open: A4 misses a one-section course with only P1 (no other section to compare).

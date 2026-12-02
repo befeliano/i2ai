@@ -18,3 +18,7 @@ b-tests | 14:06 | T7_profile.json now has gpa 3.2 (chief-b). T7 block: show gpa 
 ALL ROUND 3 | 14:15 | New coding tasks. b-tests: brief section "round 3: regression runner". b-validator: brief
   section "round 3: submission packager". b-audit/b-tool pane: read supplementary/briefs/b-drill.md (page-change
   drill). Go on assumptions, write questions to b-questions only if truly blocked.
+b-tests ROUND 3b | 14:19 | (1) Add test student T8: 2nd year retaking 151012209 (Atatürk II) so the twin rule
+  (151014212 special section is the same group) matters; profile + TESTS.md block (keep TESTS.md <= 150 lines)
+  + entry in expected.json. (2) run_all.py must compare the exact selection and ECTS to expected.json: that is
+  how we catch member A's mutant M2 (valid but worse answers). Tell chief-b when run_all passes.

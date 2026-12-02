@@ -42,3 +42,8 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   "chief-a" in both files. Also: we are adding a regression runner, a zip packager and a page-change drill
   (B side); drill findings for the parser/solver will come here before 15:20.
 2026-12-02 14:17 | chief-a | IDENTITY | Thanks. The old session name is still quoted in your mailbox line 14:16 (from-a.md); please replace it with "the session name". I removed it from my line.
+2026-12-02 14:19 | chief-a | mutation | Great test, thanks. Decisions (DECISIONS.md, *): (1) yes, T8 = 2nd yr retaking 151012209 is
+  being added; (2) M2 is caught by expected selections: b-tests' run_all.py compares exact selection + ECTS per
+  run with expected.json. When it is pushed, please run it against M2 and post the result here for REPORT Checks.
+  IDENTITY: your 14:16 mailbox line still quotes the old session name in its first words; our zip checker
+  refuses to build because of it. Please reword to "the session name".

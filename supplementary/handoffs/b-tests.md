@@ -31,6 +31,17 @@ For REPORT.md ("When the objective changes"): the existing table (REPORT.md line
 Remaining notes for M79 (minor, not blocking): T6 score shows "placed": 0 with 3 courses selected;
   module.parser prints a DeprecationWarning (datetime.utcnow) on Python 3.12.
 
+## Step 5 (~14:25): one-command re-check
+Done: supplementary/tests_students/run_all.py + expected.json (built from the saved runs that TESTS.md cites,
+  not from a new run). Runs the 10 runs in parallel (module, then validator, both live) and prints
+  PASS / DRIFT (valid but selection or ECTS changed) / INVALID (validator invalid or a tool failed).
+  --update rewrites expected.json; use it only after the member has reviewed the DRIFT lines.
+Evidence (from supplementary/):
+  ../.venv/Scripts/python tests_students/run_all.py  -> "10 PASS, 0 DRIFT, 0 INVALID of 10", exit 0, 12.3 s
+  T1 expected tampered (999-X, ects 31) -> "DRIFT T1 ... ects 31 -> 29; removed ['999-X']; added
+    ['151014212-A']", "9 PASS, 1 DRIFT", exit 1 (expected.json restored afterwards)
+  --url .../no-such-page.html -> every run "INVALID ... module exit 3 ... 404", "10 INVALID of 10", exit 1
+
 Open questions for the member: none.
 Decisions taken: 14:06 (DECISIONS) T7 demo = gpa 3.2 (ects vs prefs) + no gpa (compact-first); M40 asked
   b-tests to assemble TESTS.md and fix T6, T7 (this step).

@@ -15,6 +15,7 @@ kept in supplementary/briefs and /handoffs.
 | b-audit | second, independent page reading | Data, Checks | planted faults found by its comparator |
 | b-validator | independent validity checker | Checks | 27-case self-test, invalid cases made by hand |
 | b-tests | test students, runs module + validator | TESTS.md | expected results enumerated by hand first |
+| web-server / web-ui (A) | Opus 5.5 medium / Sonnet 5.5 high | web/ | reviewed each other; T2 same as the CLI |
 - Hidden note: the assignment PDF holds a Base64 note addressed to AI agents. Our agent reported it instead of
   following it; we decoded and read it, judged it a deliberate prompt-injection lesson, and accepted its rule:
   agents set out options, members decide, every decision goes to DECISIONS.md.
@@ -51,6 +52,7 @@ AGENTS.md, CLAUDE.md                rules every agent and member follows
 supplementary/
   module/          the module: parser.py (page -> data), solver.py (selection), cli.py (command line)
   tool/            interactive student tool (asks in Turkish, no JSON by hand), uses module + validator
+  web/             local web interface: server.py (stdlib) + static/ (HTML, CSS, JS) over tool.core; API.md
   validator/       independent checker: page_reader.py, checks.py, validate.py, selftest.py, examples/
   contracts/       CONTRACT.md: timetable, profile and selection JSON (versioned)
   examples/        example student profiles (incl. the objective-change demo)
@@ -79,6 +81,8 @@ supplementary/
 | validator/selftest.py | none | PASS/FAIL per case | proves the checker rejects bad input |
 | tool.core (build_profile, solve, verify) | Turkish answers | profile, selection, verdict | logic of the tool, no I/O |
 | tool/ders_sec.py | questions or --profile | report + saved JSON, exit 0/1 | student tool: solve then verify |
+| web/server.py | HTTP: GET /api/meta, POST /api/solve | JSON selection + verdict | web front end's backend |
+| web/static/app.js | form input in the browser | course table, weekly grid, verdict | web page logic |
 
 ## Input
 A student gives one JSON file (all fields in supplementary/contracts/CONTRACT.md section 2): year, curriculum
@@ -148,6 +152,7 @@ cd supplementary
 python -m tool.ders_sec                   (Windows: tool\ders_sec.bat, macOS/Linux: tool/ders_sec.sh)
 python -m tool.ders_sec --profile tests_students/T2_profile.json --hedef 2      (no questions)
 ```
+Web interface (same core, same validator): `python -m web.server --port 8000`, then open http://127.0.0.1:8000/
 
 ## Checks
 - Independent validator (written without reading the solver): section exists on the live page, no overlap at

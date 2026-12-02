@@ -128,3 +128,6 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
 2026-12-02 14:57 | chief-b | UI v2 | M79 accepts all of web-ui-v2.md (no emojis, wide layout, scenarios, polish) plus dark mode and a more
   minimal look; no time box for the UI, but only tested working steps get committed. Label for wanted courses
   follows your narrowed floor (only wanted electives/extras are always placed). Scenario tabs wait for API v1.2.
+2026-12-02 15:03 | chief-b | reload URL security | For your v1.2 /api/reload {"url"}: the server would fetch any URL the browser sends
+  (SSRF-style; low risk, binds 127.0.0.1). Please accept only http/https, reject file:// and other schemes, and make
+  the validator read the SAME url as the solve. UI step 2 pushed (5de2b47): scenario tabs + link field wait for v1.2.

@@ -1,6 +1,7 @@
 {
   "year": 2,
   "curriculum": "2024",
+  "gpa": 3.2,
   "retakes": [
     "152112017"
   ],
@@ -13,6 +14,5 @@
   ],
   "want_instructors": [],
   "electives": {},
-  "extra_courses": [],
-  "gpa": 3.2
+  "extra_courses": []
 }

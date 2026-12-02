@@ -1,7 +1,7 @@
 "use strict";
 // Ders Seçim Asistanı — plain JS, no framework. Page data is rendered with textContent only (never innerHTML).
 
-const HOUR_PX = 44;
+const HOUR_PX = 48;
 let META = null;
 let LAST = null; // {profile, result}
 
@@ -148,13 +148,16 @@ function meetingText(m) {
 }
 
 const CURR_COLOR = { "2024": "var(--curr-2024)", "2021": "var(--curr-2021)" };
-const KIND = { retake: "Tekrar", compulsory: "Zorunlu", elective: "Seçmeli", optional: "İsteğe bağlı" };
-const KIND_FLAG = { compulsory: "💎", elective: "🧩" };  // the source page's flags; other kinds get a text tag
+const KIND = { retake: "Tekrar", compulsory: "Zorunlu", elective: "Seçmeli", optional: "Ek" };
 
 function currColor(curriculum) { return CURR_COLOR[String(curriculum)] || "var(--curr-other)"; }
 function isLab(s) { return /\bLAB/i.test(s.name || ""); }
-function flags(s) { return KIND_FLAG[s.kind] || ""; }
-function tags(s) { return [KIND[s.kind] ? KIND[s.kind].toLocaleLowerCase("tr") : null, isLab(s) ? "lab" : null].filter(Boolean).join(" · "); }
+function badges(s) {
+  const out = [];
+  if (KIND[s.kind]) out.push(h("span", { class: "tag tag-" + s.kind, text: KIND[s.kind] }));
+  if (isLab(s)) out.push(h("span", { class: "tag", text: "Lab" }));
+  return out;
+}
 
 function weekGrid(selection, color) {
   const all = selection.flatMap((s) => s.meetings);
@@ -179,7 +182,7 @@ function weekGrid(selection, color) {
         col.append(h("div", {
           class: "block", title: s.name + " (" + s.code + ") — " + s.section + " — " + meetingText(m),
           style: "top:" + top + "px;height:" + ht + "px;border-left-color:" + color,
-        }, h("b", {}, h("i", { text: flags(s) ? flags(s) + " " : "" }), s.name || s.code),
+        }, h("b", { text: s.name || s.code }),
           h("span", { text: s.section + " · " + m.start + "–" + m.end + (m.room ? " · " + m.room : "") })));
       }
     }
@@ -204,7 +207,7 @@ function courseCard(s, color) {
     h("div", { class: "card-main" },
       h("div", { class: "c-code", style: "color:" + color, text: s.code }),
       h("div", { class: "c-name" }, s.name || s.code, h("span", { class: "c-sube", text: " (" + s.section + ")" })),
-      h("div", { class: "c-meta", text: [flags(s), tags(s), (s.ects ?? "-") + " AKTS"].filter(Boolean).join(" · ") })),
+      h("div", { class: "c-meta" }, badges(s), h("span", { text: (s.ects ?? "-") + " AKTS" }))),
     h("div", { class: "c-time-container" }, s.meetings.map((m) => h("div", { class: "c-time", text: dayLabel(m.day) + " " + m.start + "–" + m.end }))),
     h("div", { class: "c-room-container" }, s.meetings.map((m) => h("div", { class: "c-room", text: m.room || "-" }))));
 }
@@ -215,8 +218,8 @@ function renderResult(profile, r) {
   const sc = r.score || {};
   const ects = sc.ects, cap = sc.load_cap;
   const verdictBadge = !r.feasible ? h("span", { class: "badge bad", text: "Çözüm bulunamadı" })
-    : v.valid ? h("span", { class: "badge ok", text: "✓ Doğrulandı" })
-    : h("span", { class: "badge bad", text: "✗ İhlal var (" + v.violations.length + ")" });
+    : v.valid ? h("span", { class: "badge ok", text: "Doğrulandı" })
+    : h("span", { class: "badge bad", text: "İhlal var (" + v.violations.length + ")" });
   const pct = cap ? Math.min(100, Math.round(100 * ects / cap)) : 0;
   out.push(h("div", { class: "card" },
     h("div", { class: "summary" }, verdictBadge, !r.feasible ? null : [
@@ -236,7 +239,7 @@ function renderResult(profile, r) {
       h("div", { class: "cards" }, r.selection.map((s) => courseCard(s, color))),
       h("div", { class: "legend-bar" },
         h("span", { text: "Müfredat " + profile.curriculum, style: "color:" + color }),
-        h("span", { text: "💎 zorunlu" }), h("span", { text: "🧩 seçmeli" }))));
+        h("span", { text: "Renk çubuğu ve ders kodu müfredatı gösterir." }))));
     out.push(h("div", { class: "card" }, h("h3", { text: "Haftalık program" }), weekGrid(r.selection, color)));
   }
 

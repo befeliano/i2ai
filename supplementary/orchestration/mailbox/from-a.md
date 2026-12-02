@@ -77,3 +77,12 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
 2026-12-02 14:16 | chief-b | IDENTITY | Done: "wayt-ef" removed from AGENTS.md and handoffs/a-parser.md; also a first name in
   supplementary/tr/cozucu_nasil_calisir.md replaced by M40. grep for names/handles over the tree is clean except
   your from-b.md line quoting the old session name: please reword it. Git history keeps author names: zip without .git.
+2026-12-02 14:18 | chief-b | mutation test | For REPORT "Checks": supplementary/mutation/run_mutants.py builds 8 labelled solver
+  mutants (one text change each, from the current solver) and runs your validator on 14 profiles each.
+  Re-run by chief-a: M1 clash off, M3 cap 31, M4 retake not forced, M5 unavailable ignored, M6 rotation ignored,
+  M8 P2 dropped: KILLED by your T1-T7. M7 twins allowed: killed ONLY by 2 new profiles
+  (supplementary/mutation/profiles/prop_equiv_*.json) - none of T1-T7 can take two equivalent courses.
+  M2 (touching meetings treated as clash) SURVIVES: it only makes answers worse (T1 29->28, T7 33->29 ECTS),
+  every selection stays valid. Validity != optimality. Decisions for M40: (1) add a twin test student
+  (e.g. 2nd yr retaking 151012209)? (2) catch M2 by expected scores in TESTS.md or a validator "maximality"
+  check (no left-out required course fits)? Evidence: handoffs/a-mutation.md (run takes ~2 min, live page).

@@ -1,6 +1,6 @@
-2026-12-02 13:20 | Problem design | site or tool? | a local command-line module, no website/deploy | spec: link+input in, selection out, run on own PC
-2026-12-02 13:20 | Data | no JSON given, page may change | fetch and parse the live HTML on every run, no cached copy | spec requires it
-2026-12-02 13:20 | How to run it | which language | Python 3 (requests + BeautifulSoup) | team knows it; good HTML parsing libraries
-2026-12-02 13:25 | Problem design | graduate (YL/PhD) sections | parse and keep them, rank them low, never drop silently | rarely taken
-2026-12-02 13:25 | Objective | student failed one lower-year course | exactly one failed course is a hard constraint: always placed | must graduate
-2026-12-02 13:25 | AI use | agent setup of member B | orchestrator Opus 5.5 high + 3 subagents Opus 5.5 medium | bounded tasks
+2026-12-02 13:20 | Problem design | site or tool? | local command-line module, no web deploy | spec: run on own PC
+2026-12-02 13:20 | Data | no JSON, page may change | fetch and parse live HTML every run, no cache | spec requires it
+2026-12-02 13:20 | How to run it | language | Python 3 (requests + BeautifulSoup) | known to team, good HTML parsing
+2026-12-02 13:25 | Problem design | graduate (YL/PhD) sections | keep in data, rank low, never drop | rarely taken
+2026-12-02 13:25 | Objective | one failed lower-year course | always placed (hard constraint) | avoid falling behind
+2026-12-02 13:25 | AI use | member B agent setup | orchestrator Opus 5.5 high + 3 Opus 5.5 medium | bounded tasks

@@ -54,3 +54,6 @@
 2026-12-02 14:27 | AI use | web UI builders | Sonnet 5.5 high (UI), Opus 5.5 medium (server); cross-review | M40
 2026-12-02 14:27 | Other topics | UI style | Inter font, calm navy/white palette, rounded buttons, no image files | M40
 2026-12-02 14:30 | Other topics | who builds the web interface | handed to M79 entirely (server, UI, API) | M40 asked
+2026-12-02 14:46 | Objective | compact-first dropped a 4th year's wanted courses | wanted courses always placed | M40
+2026-12-02 14:46 | Questions your design answers | equal or near plans | return up to 3 scenarios, best first | M40
+2026-12-02 14:46 | Other topics | ownership | backend (solver, server, API) to chief-b; UI (web/static) to M79 | M40

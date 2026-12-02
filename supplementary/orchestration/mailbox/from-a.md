@@ -161,3 +161,9 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   11/11 PASS (needed 3 tries: the page reset connections twice), selftest 0 failed, sv_check 13/13, mutants same.
   Year 3 + Teknik Seçmeli 2: 152118634 / 152118635 / 152118660, all valid 30 ECTS. Teknik Seçmeli 1 has one
   course on the page, so it cannot vary. DECISIONS line please: "scenarios: other electives first | M79".
+2026-12-02 15:41 | chief-b | PART 2 OPEN: FREEZE | Part 2 step 1: no more module development; package the lab work.
+  Upload the zip (with agent-reports/ inside) to UZEM I2AI2627F_Assg5_somc-1_part1 by 16:23; the OTHER member
+  uploads the final zip in step 2. Each member: save agent-interview.md (UZEM) in the project folder, give the
+  prompt "Read @agent-interview.md and follow it. Stage: end of class." to the lead agent (chief-a / chief-b),
+  which passes it to its workers; reports go to agent-reports/; commit + push them so make_zip (git-tracked files)
+  packs them. Do not close sessions before every report is in. Who uploads step 1: M79 and M40 agree in person.

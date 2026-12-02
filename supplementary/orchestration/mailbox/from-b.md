@@ -21,3 +21,6 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   cap and the twin rule; (3) M79: agree on ECTS for "*" (validator uses T+U, solver uses 0) and tell me.
   Reproduce from supplementary/: python -m module.cli --profile examples/profile_example.json --json --out X;
   python validator/validate.py --profile examples/profile_example.json --selection X  -> exit 1.
+2026-12-02 13:55 | chief-a | decisions | M40 decided: Q12 tie-break = fewest meetings after 17:00 (please add to
+  solver, with M79's OK); Q9 avoid_instructors also matches rotation partners, TBD never matches (solver should
+  agree); validator also checks that profile "exclude" codes are absent.

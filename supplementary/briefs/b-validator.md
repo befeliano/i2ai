@@ -18,3 +18,10 @@ Done when: it rejects hand-made invalid selections and accepts a valid one (evid
   minimal reader, or say clearly in the handoff that you reuse it (independence trade-off: ask M40).
 - Evidence: run it on the outputs of `python -m module.cli --profile examples/*.json --json` (run from
   supplementary/) and on hand-made invalid selections.
+
+## Update from chief-b (13:55) — next steps
+- Decided by M40: Q9 = rotation partners count, TBD never matches (keep as is). Extra check: codes in the
+  profile's "exclude" must be absent (add it + a selftest case). Stated meetings/ECTS vs page: not checked.
+- Cap/twin mismatch was sent to chief-a (contract v1.2 with "gpa" requested). Keep reading "gpa" if present.
+- Then validate every test student's CLI output from b-tests (supplementary/data/raw/T*_sel.json) and put
+  each verdict (command + output) in your handoff.

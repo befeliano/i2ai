@@ -28,3 +28,6 @@
 2026-12-02 13:54 | Checks | load cap (set at 13:30) | max 30 ECTS; 45 if gpa >= 3.00; no gpa -> 30 | M40
 2026-12-02 13:54 | Checks | course without ECTS, in the cap | counts its T+U hours (solver: 0) | M40; sent to M79
 2026-12-02 13:54 | Checks | validator vs solver (cap, twins) | validator keeps both invalid; M79 asked to add | M40
+2026-12-02 13:55 | Checks | unwanted instructor vs rotation/TBD (Q9) | rotation partners count, TBD never matches | M40
+2026-12-02 13:55 | Objective | tie-break among equal selections (Q12) | fewest meetings after 17:00 | M40, sent to M79
+2026-12-02 13:55 | Checks | extra validator check | codes in profile 'exclude' must be absent | M40: passed courses

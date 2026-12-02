@@ -14,3 +14,11 @@ Done when: every chosen student has input + selection + validator verdict (evide
 - Input format decided: one JSON profile (CONTRACT.md section 2). Write each in supplementary/tests_students/.
 - The module runs now: from supplementary/: `python -m module.cli --profile <file> --json`. Run each student,
   then b-validator's checker when it exists. Draft TESTS.md blocks in your handoff (<= 120 chars per line).
+
+## Update from chief-b (13:55) — next steps
+- Already decided (DECISIONS.md): Q2 unavailable = hard; Q8 = drop own-year course with least ECTS;
+  Q9 = rotation partners count, TBD never; Q12 = fewest meetings after 17:00 (solver may not have it yet).
+- Convert T1..T7 inputs to JSON profiles (CONTRACT.md section 2) in supplementary/tests_students/T*.json.
+- Run each: from supplementary/: , then . Fill Selection + verdict in T*.md; evidence in handoff.
+- For the objective-change student run twice: --objective ects,prefs,compact and compact,ects,prefs (or
+  prefs,ects,compact) and describe the difference in its Notes.

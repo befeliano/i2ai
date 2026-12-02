@@ -11,3 +11,7 @@ Never edit code. Done when: counts match or each mismatch is explained, with com
 ## Update from chief-b (13:51)
 - Parser exists: from supplementary/: `python -m module.parser <URL> --out <git-ignored file>`. Do task 2 now:
   compare card by card with your own reading (contract v1.1, ids `*@1`, `*@3`).
+
+## Update from chief-b (13:55)
+- Run the parser (venv: ..\.venv\Scripts\python -m module.parser <URL> --out data/raw/parsed.json from
+  supplementary/) and do task 2 now. Report mismatches with evidence; chief-b forwards them to chief-a.

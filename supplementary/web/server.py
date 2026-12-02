@@ -126,8 +126,9 @@ def shape_errors(p):
             errs.append("%s: liste olmalı" % f)
         elif f != "unavailable" and v and not all(isinstance(x, str) for x in v):
             errs.append("%s: metin listesi olmalı" % f)
-    if isinstance(p.get("unavailable"), list) and not all(isinstance(u, dict) for u in p["unavailable"]):
-        errs.append("unavailable: {day, start, end} nesneleri olmalı")
+    for i, u in enumerate(p.get("unavailable") if isinstance(p.get("unavailable"), list) else []):
+        if not isinstance(u, dict) or not all(isinstance(u.get(k), str) for k in ("day", "start", "end")):
+            errs.append("unavailable[%d]: {day, start, end} metin alanları olmalı (örn. Fri, 13:00, 18:00)" % i)
     el = p.get("electives")
     if el is not None:
         if not isinstance(el, dict):

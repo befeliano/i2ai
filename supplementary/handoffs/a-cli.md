@@ -92,3 +92,30 @@ no curriculum -> curriculum 2024, exit 0; "2023"/true/null -> exit 2; no year ->
 
 ## Next
 Example for the objective-change demo (profile with want_courses) if M79 wants it.
+
+## Fresh install test — 2026-12-02
+Clone of the pushed repo (commit 0b302b6) in /private/tmp/claude-501/fresh-i2ai, system /usr/bin/python3 3.9.6,
+README_RUN.md followed literally. Every step exit 0:
+```
+$ python3 -m venv .venv                      -> exit=0
+$ source .venv/bin/activate; which python    -> <clone>/.venv/bin/python (3.9.6)
+$ pip install -r supplementary/requirements.txt
+  Successfully installed beautifulsoup4-4.15.0 certifi-2026.11.20 charset-normalizer-3.5.3 idna-3.20
+  requests-2.32.5 soupsieve-2.8.4 typing-extensions-4.16.0 urllib3-2.6.3   (+ pip upgrade warning) exit=0
+$ cd supplementary
+$ python -m module.cli --profile examples/profile_example.json
+  Student: year 2, curriculum 2024, gpa 2.75, ECTS cap 30 | objective: ects > prefs > compact
+  8 courses, total 30; Score: placed=8, ects=30, load=30, load_cap=30, prefs=0, days=4, gaps=2.0   exit=0
+$ ... profile_example.json --objective prefs,ects,compact      -> same 8 courses, same score   exit=0
+$ python -m module.cli --profile examples/profile_objective_demo.json
+  gpa 3.20, ECTS cap 45; 9 courses incl. 152114023-B; Score: ects=33, load_cap=45, prefs=0     exit=0
+$ ... profile_objective_demo.json --objective prefs,ects,compact
+  9 courses, 152114012-A replaces 152114023-B; Score: ects=32, prefs=1                         exit=0
+```
+README problems found and fixed in README_RUN.md:
+1. No step to get the project; "repository root" undefined -> unzip/clone, root = folder with supplementary/.
+2. Objective demo used profile_example.json, which gives the same result in both orders (no wants) ->
+   now uses profile_objective_demo.json and says what changes; profile_example's non-effect explained.
+3. Windows: `python3` may be missing, PowerShell activation differs -> `py -m venv`, Activate.ps1 added.
+4. pip upgrade warning not explained; re-activation in a new terminal not said -> one line each.
+5. One line was 159 chars (> 120 rule) -> wrapped. Sample-output path made explicit (supplementary/...).

@@ -65,3 +65,5 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
 2026-12-02 14:05 | chief-b | code freeze candidate | 16ac95c: CLI curriculum optional (default 2024; if given must be 2024/2021),
   solver null/"" -> 2024. Score line now shows load and load_cap. Member A has no open work; we only fix
   what your validator, tests or tool report. Tell us here before 15:20 if anything else is needed.
+2026-12-02 14:11 | chief-b | T6 score | "placed" counts required slots only (retake, compulsory, elective quota);
+  T6 (YL) takes only optional/extra courses, so 0. Added score "courses" = all chosen courses. Selection unchanged.

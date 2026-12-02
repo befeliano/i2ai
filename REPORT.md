@@ -98,18 +98,18 @@ Lexicographic, in this default order: (1) most ECTS placed, (2) most preferences
 - Within the load cap (30 ECTS, 45 with gpa >= 3.00) the solver drops the course whose loss costs least.
 
 ## When the objective changes
-Test student T7: 2nd year, 2024 curriculum, retaking Calculus II, wants 152114012, no gpa (cap 30 ECTS).
-| Objective order | Selection that differs | ECTS | Wanted met | Days | Idle h |
-|---|---|---|---|---|---|
-| ects,prefs,compact (default) | 152114012-A, 152114015-A | 30 | 1 | 4 | 2 |
-| prefs,ects,compact | same as default | 30 | 1 | 4 | 2 |
-| compact,ects,prefs | 151014212-A, 152114023-B instead | 28 | 0 | 3 | 5 |
-Common to all: 152112017-B (retake), 152114004-A, 152114014-B, 152114020-B, 152114021-A, 152114024-B.
-- Putting a compact week first frees a whole day (Monday) but costs 2 ECTS, the wanted course and 3 more idle
-  hours: the solver drops 152114015 and 152114012 and fills with the Atatürk II special section (Thu 19:00).
-- ECTS-first and preferences-first agree here because, under the 30 ECTS cap, the wanted course also gives the
-  most ECTS. Before the cap was added they differed (33 vs 32 ECTS), which first showed us the cap was missing.
-- All three selections were judged valid by the independent validator.
+Test student T7: 2nd year, 2024 curriculum, retaking Calculus II, wants 152114012. Common to every run below:
+152112017-B (retake), 152114004-A, 152114014-B, 152114020-B, 152114021-A, 152114024-B.
+| Run | Objective order | Differs in the selection | ECTS | Wanted met | Days | Idle h |
+|---|---|---|---|---|---|---|
+| gpa 3.2 (cap 45) | ects,prefs,compact | 152114023-B, 152114015-A, 151014212-A | 33 | 0 | 4 | 5 |
+| gpa 3.2 (cap 45) | prefs,ects,compact | 152114012-A replaces 152114023-B | 32 | 1 | 4 | 5 |
+| no gpa (cap 30) | ects,prefs,compact | 152114012-A, 152114015-A | 30 | 1 | 4 | 2 |
+| no gpa (cap 30) | compact,ects,prefs | 152114023-B, 151014212-A; 152114015 dropped | 28 | 0 | 3 | 5 |
+- Preferences first: the student gets the wanted course and gives up 1 ECTS (the 6-ECTS course clashes with it).
+- Compact first: a whole free day (Monday) costs 2 ECTS, the wanted course and 3 more idle hours.
+- The cap changes the answer too: with cap 30 the ECTS-first and preferences-first runs coincide, because the
+  wanted course then also gives the most ECTS that fit. All runs were judged valid by the independent validator.
 
 ## Data
 - Read: one HTML page, no API. Each meeting is a `div.course-card`: data attributes give code-section key
@@ -162,6 +162,6 @@ Exit codes: 0 ok, 2 bad input or unknown code, 3 page unreachable, 4 no valid se
 - The page's own hard bands are not met by some cards; we treat bands as the timetable makers' rules, not the
   student's. Applied as hard rules they would leave 1st-year students no valid selection.
 - Known limits: only codes shown in data-key are accepted (old 2021 codes on card faces are not mapped);
-  graduate and `*` courses are offered to undergraduates only on request.
+  graduate and `*` courses are offered to undergraduates only if named (extra or wanted courses).
 - Who did what: M79 led the module (parser, solver, CLI); M40 led documents, validator, data audit and tests.
 - The design keeps the core as plain Python functions so a web front end can call it later; the CLI is a wrapper.

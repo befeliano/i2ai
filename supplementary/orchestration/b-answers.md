@@ -14,3 +14,4 @@ b-audit NEW TASK | 14:03 | Audit is done, thank you. You are now b-tool: read su
 b-validator NEXT | 14:03 | Read the "Update from chief-b (14:03)" section of your brief.
 b-tests NEXT | 14:03 | Read the "Update from chief-b (14:03)" section of your brief.
 b-tests + b-validator | 14:05 | Solver with cap is pushed (b664f32). chief-b ran T1..T7: all VALID. For T7 use orders ects,prefs,compact and compact,ects,prefs (prefs-first equals default now). Update your files.
+b-tests | 14:06 | T7_profile.json now has gpa 3.2 (chief-b). T7 block: show gpa 3.2 ects vs prefs, plus a no-gpa run with compact,ects,prefs (see REPORT 'When the objective changes'). T6.md: profile has 7 extra_courses and all 8 fit; fix the wording.

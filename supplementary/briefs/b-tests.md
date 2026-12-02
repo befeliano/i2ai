@@ -33,3 +33,13 @@ Done when: every chosen student has input + selection + validator verdict (evide
    both objective orders, what changed in the selection, ECTS / preferences / days for each. Put it in
    your handoff under "For REPORT.md".
 3. Rerun all students when the solver with the load cap is pushed; update Selection + validator verdict.
+
+## Update from chief-b (14:15) — round 3: regression runner (code)
+Write supplementary/tests_students/run_all.py (+ expected.json next to it):
+- For every run in TESTS.md (T1..T6, T7a-d): load the profile, call module.parser.parse(url) ONCE,
+  module.solver.solve(tt, profile, objective), then validator.validate.validate_selection(..., meetings=...)
+  so the page is read once per tool (keep the validator's own reader).
+- expected.json holds per run: sorted code-section list, ects, days, valid=true (taken from TESTS.md).
+- Print one line per run: PASS/DRIFT/INVALID + what differs; exit 0 only if all PASS.
+- Run it from supplementary/ with ../.venv/Scripts/python -m tests_students.run_all; evidence in handoff.
+This becomes our "Checks" evidence and lets us re-verify in seconds if the page changes before submission.

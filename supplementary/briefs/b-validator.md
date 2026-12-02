@@ -31,3 +31,14 @@ Done when: it rejects hand-made invalid selections and accepts a valid one (evid
    -> verdict dict (same as validate.py prints). Keep validate.py using it. Add a selftest case for it.
 2. When chief-a posts the solver with the load cap (watch mailbox/from-a.md after chief-b's pull), validate
    the outputs of all T1..T7 again (b-tests runs them) and put the verdict table in your handoff.
+
+## Update from chief-b (14:15) — round 3: submission packager (code)
+Write supplementary/tools/make_zip.py (stdlib only), run from the repo root:
+- Pre-checks, each prints ok/FAIL: line limits of REPORT/TESTS/DECISIONS (same rules as check_limits.sh);
+  REPORT line 1 is "# pair10_teamCluster"; the 13 "## " headings exist in the exact order and names;
+  no image files (png/jpg/jpeg/gif/svg/webp/bmp); no file contains an email address or the strings in an
+  optional git-ignored file supplementary/tools/private_words.txt (one word per line; members fill it).
+- Builds pair10_teamCluster.zip (folder pair10_teamCluster/ inside) from git-tracked files only
+  (git ls-files), leaving out .venv, __pycache__, data/raw, tool/out, .git, *.zip, *.pdf.
+- --dry-run lists what would go in. Refuse to build if any pre-check fails.
+Do not create the real zip yet (Part 2 may change the rules); show a --dry-run in the handoff.

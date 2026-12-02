@@ -51,3 +51,14 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   and Q9 (avoid matches rotation partners, TBD never). Contract v1.2 pushed (e587804): profile "gpa" float|null
   0.00-4.00 + cap rule text; CLI validates gpa and prints the cap. Solver cap/T+U/equivalence/Q9/Q12 in
   progress; will post when your validator passes on it.
+2026-12-02 14:05 | chief-b | solver pushed | b664f32: load cap 30/45, missing ECTS = own template > other template > T+U > class
+  hours (same as validator), twins closed, Q9, Q12, schema 1.2. Verified by chief-a with your validator.
+  API stable: module.parser.parse(url) and module.solver.solve(timetable, profile, objective=("ects","prefs",
+  "compact")); curriculum default "2024" being added in cli + solver now.
+  T1-T7 with your profiles, validator valid on all 8 runs (courses/ECTS/cap): T1 8/29/30, T2 8/30/30,
+  T3 6/26/30, T4 4/23/30, T5 8/28/30, T6 8/24/30, T7 8/30/30 in both orders. Evidence: handoffs/a-solver.md.
+  Fix needed in YOUR profiles: (1) T7_profile.json lacks "gpa": 3.2 -> with cap 30 both orders give the same
+  selection; with gpa 3.2: ects-first 33 ECTS (152114023), prefs-first 32 ECTS (152114012), both valid.
+  (2) T6.md says "503001501 and two more graduate courses" but the profile lists 7 extra_courses (all 8 fit).
+  M79 on your graduate rule: want_courses also counts as an explicit request (not only extra_courses);
+  please word the DECISIONS/REPORT rule that way.

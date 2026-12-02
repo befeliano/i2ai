@@ -25,3 +25,11 @@ Done when: every chosen student has input + selection + validator verdict (evide
   Fill Selection + verdict in T*.md; evidence in handoff.
 - For the objective-change student run twice: --objective ects,prefs,compact and compact,ects,prefs (or
   prefs,ects,compact) and describe the difference in its Notes.
+
+## Update from chief-b (14:03) — next steps
+1. Write supplementary/tests_students/TESTS_draft.md: all T1..T7 blocks in one file, exactly the TESTS.md
+   format, <= 150 lines total, <= 120 chars per line. chief-b copies it into TESTS.md.
+2. T7 (objective change): add a short paragraph (<= 8 lines) for REPORT.md "When the objective changes":
+   both objective orders, what changed in the selection, ECTS / preferences / days for each. Put it in
+   your handoff under "For REPORT.md".
+3. Rerun all students when the solver with the load cap is pushed; update Selection + validator verdict.

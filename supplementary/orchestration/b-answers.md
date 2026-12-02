@@ -9,3 +9,7 @@ b-tests F1 | 14:00 | (a)+(c): gpa field exists in contract v1.2; cap stays hard.
   matters (keep T1/T2 without gpa -> cap 30). Rerun after chief-a posts the solver with the cap.
 b-tests F2 (T6 master's load) | 14:00 | (a) leave as is and note it in T6 Notes.
 b-validator all | 14:00 | Page bands are not checked (same as above). Contract v1.2 has "gpa"; keep the cap as it is.
+ALL | 14:03 | M40: go on stated assumptions, do not wait for answers on details; curriculum default 2024.
+b-audit NEW TASK | 14:03 | Audit is done, thank you. You are now b-tool: read supplementary/briefs/b-tool.md and build it.
+b-validator NEXT | 14:03 | Read the "Update from chief-b (14:03)" section of your brief.
+b-tests NEXT | 14:03 | Read the "Update from chief-b (14:03)" section of your brief.

@@ -25,3 +25,9 @@ Done when: it rejects hand-made invalid selections and accepts a valid one (evid
 - Cap/twin mismatch was sent to chief-a (contract v1.2 with "gpa" requested). Keep reading "gpa" if present.
 - Then validate every test student's CLI output from b-tests (supplementary/data/raw/T*_sel.json) and put
   each verdict (command + output) in your handoff.
+
+## Update from chief-b (14:03) — next steps
+1. Expose a function the tool can call: validate_selection(selection_doc: dict, profile: dict, url|meetings)
+   -> verdict dict (same as validate.py prints). Keep validate.py using it. Add a selftest case for it.
+2. When chief-a posts the solver with the load cap (watch mailbox/from-a.md after chief-b's pull), validate
+   the outputs of all T1..T7 again (b-tests runs them) and put the verdict table in your handoff.

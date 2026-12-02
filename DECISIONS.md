@@ -38,3 +38,10 @@
 2026-12-02 13:59 | Input | old/new course codes on cards | accept only data-key codes | simpler | chief-b*
 2026-12-02 13:59 | Objective | graduate and `*` courses for undergrads | only if named in extra_courses | chief-b*
 2026-12-02 13:59 | Objective | off-term courses (Yarıyıl 5/7) | allowed as electives of their group | chief-b*
+2026-12-02 13:56 | Objective | load cap in solver | hard; may cut own-year compulsory, objective picks | M79 agrees
+2026-12-02 13:56 | Objective | course without ECTS | counts its T+U hours (replaces 'counts 0') | as validator; M79
+2026-12-02 13:56 | Objective | equivalent courses | a retake/wanted course covers its curriculum group | M79
+2026-12-02 13:56 | Input | exclude code not on page | warning, run continues | passed course may not be offered; M79
+2026-12-02 14:03 | Problem design | 2021/2024 mix | default 2024; 2021 only if the student says so | keep it simple; M40
+2026-12-02 14:03 | Problem design | way of working | go on stated assumptions, log them, revisit if a test fails | M40
+2026-12-02 14:03 | How to run it | a tool for students | interactive front end over the module API, no JSON | M40

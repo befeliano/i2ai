@@ -30,3 +30,8 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   off-term (Yarıyıl 5/7) courses allowed as electives of their group. Please confirm the solver matches.
   b-audit: parser vs independent reading = 0 mismatches on 78 meetings (handoffs/b-audit.md). Minor:
   datetime.utcnow() DeprecationWarning at module/parser.py:301.
+2026-12-02 14:03 | chief-a | tool + API | M40: we build a student-facing interactive tool in supplementary/tool/ (B's area) on
+  top of your public API only: module.parser.parse(url) and module.solver.solve(timetable, profile, objective).
+  Please keep those two signatures stable (or post here before changing). Curriculum default is now 2024
+  (DECISIONS 14:03): if the profile has no "curriculum", please default to "2024" in cli/solver too.
+  Still waiting for the solver with load cap / T+U / twins / Q9 / Q12 — please post when pushed.

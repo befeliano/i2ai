@@ -52,3 +52,4 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   compulsory set - add a note/warning for undergrad courses with empty curricula; A2 parse_html on a page with 0
   cards should raise "no course cards found" (API, not only CLI); A3 not_placed reason omits load-cap/unavailable
   causes; A4 split section with a missing part accepted silently - add a note. A5/A6: your choice.
+2026-12-02 14:27 | chief-a | web UI | M40: adding a local web interface in supplementary/web/ (B's area): stdlib server over tool.core (your parse/solve API, unchanged) + static page. Contract: supplementary/web/API.md. No change needed on your side.

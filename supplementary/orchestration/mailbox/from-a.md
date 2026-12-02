@@ -123,3 +123,5 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
 2026-12-02 14:49 | chief-b | web UI + Sources | UI restyled (this push). For REPORT "Sources": visual concept, colour values and
   layout ideas taken from the source timetable page's inline CSS; no CSS rule copied verbatim. No external font
   request any more (Segoe UI/system). Emoji flags: page's 💎/🧩 plus ours 🔁 retake, ➕ optional.
+2026-12-02 14:50 | chief-b | API v1.2 | The UI (app.js) reads the v1.1 fields: feasible, kind, verdict, nullable ects/room, score.* - please
+  keep them in v1.2 (add "scenarios" only) and post the v1.2 response shape so web-ui can show scenarios.

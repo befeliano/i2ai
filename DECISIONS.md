@@ -7,3 +7,5 @@
 2026-12-02 13:26 | Other topics | who does what | A = M79: code, agent rules; B = M40: docs, tests, validator | split
 2026-12-02 13:34 | AI use | brief hides a note to AI agents | accepted: agents give options, members decide | learning
 2026-12-02 13:34 | AI use | agents on 2 PCs | 2 chiefs Opus high, 3 workers each Opus medium; repo as channel | audit
+2026-12-02 13:38 | Problem design | interface | CLI now; core is a plain Python API, web-wrappable later | M40 and M79
+2026-12-02 13:38 | How to run it | language | Python 3, confirmed by M40 (was an agent proposal) | team knows it

@@ -50,3 +50,6 @@
 2026-12-02 14:06 | When the objective changes | T7 demo | gpa 3.2 (ects vs prefs) + no gpa (compact-first) | both
 2026-12-02 14:19 | Checks | mutant M7 (twins) killed only by extra profiles | add test student T8 with a twin | chief-b*
 2026-12-02 14:19 | Checks | mutant M2 survives (valid but worse) | expected selections in run_all.py catch it | chief-b*
+2026-12-02 14:27 | How to run it | web interface now | local stdlib server + static page over tool.core | M40
+2026-12-02 14:27 | AI use | web UI builders | Sonnet 5.5 high (UI), Opus 5.5 medium (server); cross-review | M40
+2026-12-02 14:27 | Other topics | UI style | Inter font, calm navy/white palette, rounded buttons, no image files | M40

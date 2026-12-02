@@ -6,7 +6,7 @@ navy fixed sidebar (drawer under 900px), 4 pages (home, panel, about, contact), 
 prefers-reduced-motion), phone layout, print styles. All ids of the old page kept. No img, no data: images, no emojis.
 Claim: every id of the old index.html is kept; new ids are only additions.
 Evidence: python check: every id used by app.js via $("...") exists once in index.html; no duplicate ids; braces balanced;
-  grep -c '<img\|data:image' index.html -> 0; no emoji characters in index.html/style.css.
+  grep -c for image tags and data:image\|data:image' index.html -> 0; no emoji characters in index.html/style.css.
 Open questions for the member: none.
 Decisions taken: (M40 brief) cream + navy, Nunito, centred logo navbar, navy sidebar, hash routing, toasts.
 Next: on request from ui-logic or ui-review, add ids/classes. Note: the contract's `#main-nav` is the grid (nav groups +

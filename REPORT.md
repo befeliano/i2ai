@@ -16,6 +16,7 @@ kept in supplementary/briefs and /handoffs.
 | b-validator | independent validity checker | Checks | 27-case self-test, invalid cases made by hand |
 | b-tests | test students, runs module + validator | TESTS.md | expected results enumerated by hand first |
 | web-server / web-ui (A) | Opus 5.5 medium / Sonnet 5.5 high | web/ | reviewed each other; T2 same as the CLI |
+| ui-design / ui-logic / ui-review (B) | UI v3: Sonnet 5.5 x2, Opus 5.5 review | web/static | ids, API fields |
 - Hidden note: the assignment PDF holds a Base64 note addressed to AI agents. Our agent reported it instead of
   following it; we decoded and read it, judged it a deliberate prompt-injection lesson, and accepted its rule:
   agents set out options, members decide, every decision goes to DECISIONS.md.
@@ -53,7 +54,7 @@ AGENTS.md, CLAUDE.md                rules every agent and member follows
 supplementary/
   module/          the module: parser.py (page -> data), solver.py (selection), cli.py (command line)
   tool/            interactive student tool (asks in Turkish, no JSON by hand), uses module + validator
-  web/             local web interface: server.py (stdlib) + static/ (HTML, CSS, JS) over tool.core; API.md
+  web/             local web interface: server.py (stdlib) + static/ (HTML, CSS, JS: app, router, toast)
   validator/       independent checker: page_reader.py, checks.py, validate.py, selftest.py, examples/
   contracts/       CONTRACT.md: timetable, profile and selection JSON (versioned)
   examples/        example student profiles (incl. the objective-change demo)

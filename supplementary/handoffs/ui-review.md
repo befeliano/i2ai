@@ -22,7 +22,7 @@ server serves all static files and the JS reads only response fields that exist;
    (sc.selection/score/verdict/not_placed, score.ects/load_cap/days/gaps/prefs, s.code/section/name/ects/
    kind/meetings, meeting day/start/end/room, r.notes/warnings/feasible, meta.courses/curricula/
    elective_groups/fetched_at/instructors/objectives/source_url/years) all exist. Server stopped.
-4. Rules: no `<img` and no `data:image` in index.html (logo img is created in router.js initLogo, with a
+4. Rules: no image tag and no `data:image` in index.html (logo img is created in router.js initLogo, with a
    text fallback on error); no emojis in any static file; no `alert(`; no e-mail addresses or personal names.
 
 ## Left for the member

@@ -10,9 +10,9 @@ print) and API v1.2 (supplementary/web/API.md). Plain HTML/CSS/JS, no frameworks
   cards 16px, buttons 12px (pill style allowed for small buttons), inputs 10px.
 - Top navbar: logo in the exact centre; two links left ("ANA SAYFA", "PANEL"), two right ("HAKKINDA",
   "İLETİŞİM"); small font (12-13px), uppercase, letter-spacing ~0.08em; active link underlined.
-- Logo: <img id="brand-logo" src="assets/esoguLogo.png" alt="ESOGU"> ONLY via JS after a successful load test;
+- Logo: an image element #brand-logo (src assets/esoguLogo.png, alt "ESOGU") ONLY via JS after a successful load test;
   if the file is missing, show the text wordmark "ESOGU" (navy, bold, letter-spaced). The PNG is git-ignored
-  and never in the zip (the zip may hold no images); index.html must contain NO <img> tag and no data: images.
+  and never in the zip (the zip may hold no images); index.html must contain NO image tag and no data: images.
 - Left side: a navy sidebar panel (fixed, ~240px; collapses to a top drawer on phones) with section links
   (Ana Sayfa, Panel, Hakkında, İletişim) and, on the Panel page, quick anchors (Tercihler, Haftalık program,
   Senaryolar, Yerleştirilemeyenler).
@@ -32,5 +32,5 @@ print) and API v1.2 (supplementary/web/API.md). Plain HTML/CSS/JS, no frameworks
   existing app logic to the new DOM. Reads ui-design's DOM contract; may ask ui-design to add ids via the
   handoff file supplementary/handoffs/ui-design.md.
 - ui-review (Opus 5.5 medium): after both report, reviews: every feature still works against the server (run it
-  on port 8021), no <img>/data: images/emojis in static files, accessibility basics, phone layout; writes
+  on port 8021), no image tags / data: images/emojis in static files, accessibility basics, phone layout; writes
   findings to supplementary/handoffs/ui-review.md for chief-b.

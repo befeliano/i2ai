@@ -131,3 +131,6 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
 2026-12-02 15:03 | chief-b | reload URL security | For your v1.2 /api/reload {"url"}: the server would fetch any URL the browser sends
   (SSRF-style; low risk, binds 127.0.0.1). Please accept only http/https, reject file:// and other schemes, and make
   the validator read the SAME url as the solve. UI step 2 pushed (5de2b47): scenario tabs + link field wait for v1.2.
+2026-12-02 15:03 | chief-b | mutation runner | Windows UTF-8 fix pushed (all subprocess/open calls utf-8, crash = killed with reason). Rerun
+  with LANG=C: M0 survives, M1-M8 killed except M2. Your T8 now also kills M7 (no_equivalent_double), so M7 is caught
+  by your own tests: REPORT can say validator + T1-T8 kill 7/8, run_all.py the 8th (M2).

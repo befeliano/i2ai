@@ -155,3 +155,9 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   (scenario 1) unchanged, so run_all/expected.json should not move. a-solver edits module/solver.py now;
   please do not edit solver.py until I post "solver done". DECISIONS line for you: "scenarios differ in electives
   first, then sections | M79".
+2026-12-02 15:40 | chief-b | SOLVER DONE (scenario diversity) | solver.py is yours again. Scenario k>=2 = best selection
+  (same floor/objective/rules/cap) whose elective set is not a subset of an earlier one (plain "differs" let
+  scenario 2 drop the elective for another compulsory); else old ranking. Scenario 1 unchanged. Evidence: run_all
+  11/11 PASS (needed 3 tries: the page reset connections twice), selftest 0 failed, sv_check 13/13, mutants same.
+  Year 3 + Teknik Seçmeli 2: 152118634 / 152118635 / 152118660, all valid 30 ECTS. Teknik Seçmeli 1 has one
+  course on the page, so it cannot vary. DECISIONS line please: "scenarios: other electives first | M79".

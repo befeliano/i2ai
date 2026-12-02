@@ -43,6 +43,7 @@ day, time and room. We do not schedule; for one student we choose which courses 
 - Can I avoid a course or an instructor, including rotating instructors?
 - Which electives of a group fit around my compulsory courses?
 - What changes if I value preferences or a compact week above ECTS?
+- Which other equally good plans exist (e.g. the same courses with sections swapped)? Up to 5 scenarios.
 - Is a selection I made myself valid? (validator)
 
 ## Project structure
@@ -100,8 +101,8 @@ Command-line options: --url (timetable link), --objective (order), --json, --out
 Lexicographic, in this default order: (1) most ECTS placed, (2) most preferences met, (3) most compact week
 (fewest campus days, then fewest idle hours). Then fewest graduate courses for an undergraduate;
 ties: fewest meetings running past 17:00, then course code and section.
-- Floor: the student's required courses (own-year compulsory + retakes) are placed first; the order then ranks
-  the rest. Without it, "compact first" would choose an almost empty week.
+- Floor: the student's required courses (own-year compulsory + retakes) are placed first, then wanted electives
+  and extra courses; the order then ranks the rest. Without it, "compact first" would choose an almost empty week.
 - Why for our test students: a course not taken now costs a whole term later, while a worse week costs comfort;
   so ECTS comes first. Preferences come before compactness because the student stated them explicitly.
 - Within the load cap (30 ECTS, 45 with gpa >= 3.00) the solver drops the course whose loss costs least.
@@ -153,6 +154,7 @@ python -m tool.ders_sec                   (Windows: tool\ders_sec.bat, macOS/Lin
 python -m tool.ders_sec --profile tests_students/T2_profile.json --hedef 2      (no questions)
 ```
 Web interface (same core, same validator): `python -m web.server --port 8000`, then open http://127.0.0.1:8000/
+A new term's page (e.g. 2027-28) can be loaded from the page's link field; the rest of the pipeline is unchanged.
 
 ## Checks
 - Independent validator (written without reading the solver): section exists on the live page, no overlap at
@@ -166,7 +168,7 @@ Web interface (same core, same validator): `python -m web.server --port 8000`, t
 - Evidence of a caught error: the first solver gave 31-33 ECTS selections; the validator rejected them (load cap).
   After the fix (solver schema 1.2) all 8 test students (11 runs, incl. 4 for T7) are valid (TESTS.md).
 - Mutation test of the validator (member A, supplementary/mutation/): 8 solvers with one planted fault each,
-  run on 14 profiles. 7 were caught; the twin fault only by 2 extra profiles (so we added T8). Mutant M2 (classes
+  run on 14 profiles. 7 were caught; the twin fault by 2 extra profiles and our T8. Mutant M2 (classes
   that only touch counted as a clash) stays valid but gives worse answers (T1 29->28 ECTS): validity is not
   optimality, so tests_students/run_all.py also compares each run with its expected selection and ECTS.
   Result: run_all.py on M2 gives 10 DRIFT (e.g. T7a 33 -> 29 ECTS), so the validator plus run_all catch 8/8.

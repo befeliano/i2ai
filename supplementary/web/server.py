@@ -1,10 +1,12 @@
-"""Local web server for the course picker (contract: web/API.md v1.0). Stdlib only.
+"""Local web server for the course picker (contract: web/API.md v1.2). Stdlib only.
 
 Run from supplementary/:
     python -m web.server [--port 8000] [--url LINK]
 Serves web/static/ at / and the JSON API (/api/meta, /api/solve, /api/reload) on 127.0.0.1 only.
-The page is fetched live at start and on POST /api/reload; every solve is checked by the validator
-(tool.core.verify, which re-reads the page itself). All logic is reused from tool/core.py.
+The page is fetched live at start and on POST /api/reload (optionally {"url": ...}: another timetable page
+becomes the current one for meta, solve and the validator); every solve is checked by the validator
+(tool.core.verify; the validator reads the page itself, once per solve, and judges the best selection and
+every scenario). All logic is reused from tool/core.py.
 """
 import argparse
 import json
@@ -26,6 +28,7 @@ CONTENT_TYPES = {
 YEAR_COLUMNS = ("1", "2", "3", "4", "YL", "Dk")
 OBJECTIVE_LABELS = {"1": "Önce AKTS", "2": "Önce tercihler", "3": "Önce sıkışık hafta"}
 MAX_BODY = 1_000_000
+DEFAULT_SCENARIOS, MAX_SCENARIOS = 3, 5
 
 
 class ApiError(Exception):
@@ -45,29 +48,59 @@ class State:
         self.load_error = None
         self.lock = threading.Lock()
 
-    def reload(self):
-        try:
-            tt = core.load_timetable(self.url)
-        except Exception as exc:  # network or page layout
-            log("sayfa okunamadı: %s: %s" % (type(exc).__name__, exc))
-            with self.lock:
-                self.load_error = "%s: %s" % (type(exc).__name__, exc)
-            raise ApiError(503, "Ders programı sayfasına ulaşılamadı.", [self.load_error]) from exc
-        if not tt.get("courses"):
-            with self.lock:
-                self.load_error = "sayfada ders bulunamadı"
-            raise ApiError(503, "Ders programı sayfasında ders bulunamadı.")
+    def reload(self, url=None):
+        """Fetch and parse `url` (default: the current one). Only on success does it become the current
+        timetable and url; on any failure the previous timetable stays in use."""
         with self.lock:
-            self.tt, self.load_error = tt, None
+            url = url or self.url
+        try:
+            tt = core.load_timetable(url)
+        except Exception as exc:  # network, HTTP status, or page layout
+            detail = "%s: %s" % (type(exc).__name__, exc)
+            log("sayfa okunamadı (%s): %s" % (url, detail))
+            self._failed(detail)
+            if isinstance(exc, (OSError, ConnectionError)):   # requests' errors are OSError subclasses
+                raise ApiError(503, "Ders programı sayfasına ulaşılamadı.", [detail]) from exc
+            raise ApiError(400, "Bu bağlantıdaki sayfa ders programı olarak okunamadı.", [detail]) from exc
+        if not tt.get("courses"):
+            self._failed("sayfada ders bulunamadı")
+            raise ApiError(400, "Bu bağlantıdaki sayfada ders bulunamadı.", [url])
+        with self.lock:
+            self.tt, self.url, self.load_error = tt, url, None
         return tt
 
-    def timetable(self):
+    def _failed(self, detail):
         with self.lock:
-            tt, err = self.tt, self.load_error
+            if self.tt is None:       # keep a working timetable; only remember the error when there is none
+                self.load_error = detail
+
+    def current(self):
+        """(timetable, its url), read together so a solve never mixes two pages."""
+        with self.lock:
+            tt, url, err = self.tt, self.url, self.load_error
         if tt is None:
             raise ApiError(503, "Ders programı sayfası henüz okunamadı; /api/reload ile tekrar deneyin.",
                            [err] if err else [])
-        return tt
+        return tt, url
+
+    def timetable(self):
+        return self.current()[0]
+
+
+def reload_url(body):
+    """The optional "url" of POST /api/reload; only http(s) links with a host are accepted."""
+    if not isinstance(body, dict):
+        raise ApiError(400, "İstek gövdesi bir JSON nesnesi olmalı.")
+    url = body.get("url")
+    if url is None or (isinstance(url, str) and not url.strip()):
+        return None
+    if not isinstance(url, str):
+        raise ApiError(400, "Bağlantı (url) metin olmalı.")
+    url = url.strip()
+    parts = urlsplit(url)
+    if parts.scheme.lower() not in ("http", "https") or not parts.netloc:
+        raise ApiError(400, "Bağlantı http:// veya https:// ile başlayan bir web adresi olmalı.", [url])
+    return url
 
 
 def log(msg):
@@ -174,46 +207,76 @@ def solve(tt, body, url):
     preset, obj_err = core.parse_objective(str(obj) if obj is not None else "")
     if obj_err:
         errs.append("objective: " + obj_err)
+    n_scen = body.get("scenarios", DEFAULT_SCENARIOS)
+    if n_scen is None:
+        n_scen = DEFAULT_SCENARIOS
+    if isinstance(n_scen, bool) or not isinstance(n_scen, int) or not 1 <= n_scen <= MAX_SCENARIOS:
+        errs.append("scenarios: 1 ile %d arasında bir tam sayı olmalı" % MAX_SCENARIOS)
     if errs:
         raise ApiError(400, "Profil geçersiz.", errs)
     profile = core.add_extra_for_wanted(core.canonical_profile(raw, tt), tt)
     if profile.get("gpa") is not None:  # "2,85" / "2.85" -> 2.85 (the solver wants a number)
         profile["gpa"] = core.parse_gpa(str(profile["gpa"]))[0]
 
-    result = core.solve(tt, profile, preset)
+    result = core.solve(tt, profile, preset, scenarios=n_scen)
     warnings = [core.NO_COMPULSORY_WARNING] if core.no_compulsory_hint(result, profile) else []
+    rooms = room_lookup(tt)
+    scenarios = []
     if result.get("feasible"):
         try:
-            report = core.verify(result, profile, url)
+            meetings = core.check_meetings(url)    # the validator's own reading of the page, once
+            report = core.verify(result, profile, url, meetings=meetings)
+            alts = result.get("scenarios") or [result]
+            reports = [report] + [core.verify(sc, profile, url, meetings=meetings) for sc in alts[1:]]
         except (OSError, ValueError) as exc:
             log("doğrulayıcı sayfayı okuyamadı: %s: %s" % (type(exc).__name__, exc))
             raise ApiError(503, "Doğrulama için ders programı sayfasına ulaşılamadı.",
                            ["%s: %s" % (type(exc).__name__, exc)]) from exc
-        verdict = {"valid": bool(report["valid"]), "violations": report.get("violations", []),
-                   "notes": report.get("notes", [])}
+        verdict = to_verdict(report)
+        for i, (sc, rep) in enumerate(zip(alts, reports), 1):
+            scenarios.append({"rank": i, "label": "Senaryo %d" % i,
+                              "selection": out_selection(sc.get("selection", []), rooms),
+                              "not_placed": out_not_placed(sc.get("not_placed", [])),
+                              "score": out_score(sc, result), "verdict": to_verdict(rep)})
     else:
         reason = result.get("reason", "bilinmeyen neden")
         warnings.append("Geçerli bir seçim bulunamadı: %s" % reason)
         verdict = {"valid": False, "violations": [], "notes": ["Doğrulanacak seçim yok (çözüm bulunamadı)."]}
 
-    rooms = room_lookup(tt)
-    selection = [{"code": s["code"], "section": s["section"], "name": s.get("name", ""), "ects": s.get("ects"),
-                  "kind": s.get("kind"),
-                  "meetings": [out_meeting(m, s["code"], s["section"], rooms) for m in s.get("meetings", [])]}
-                 for s in result.get("selection", [])]
-    score = dict(result.get("score") or {})
-    score.setdefault("load_cap", result.get("load_cap"))
     o = next(x for x in objectives() if x["id"] == preset)
     return {
-        "selection": selection,
-        "not_placed": [{"code": n.get("code"), "reason": n.get("reason", "")} for n in result.get("not_placed", [])],
+        "selection": out_selection(result.get("selection", []), rooms),
+        "not_placed": out_not_placed(result.get("not_placed", [])),
         "notes": [str(n) for n in result.get("notes", [])],
         "warnings": warnings,
-        "score": score,
+        "score": out_score(result, result),
         "verdict": verdict,
         "objective": o,
         "feasible": bool(result.get("feasible")),
+        "scenarios": scenarios,
     }
+
+
+def to_verdict(report):
+    return {"valid": bool(report["valid"]), "violations": report.get("violations", []),
+            "notes": report.get("notes", [])}
+
+
+def out_selection(selection, rooms):
+    return [{"code": s["code"], "section": s["section"], "name": s.get("name", ""), "ects": s.get("ects"),
+             "kind": s.get("kind"),
+             "meetings": [out_meeting(m, s["code"], s["section"], rooms) for m in s.get("meetings", [])]}
+            for s in selection]
+
+
+def out_not_placed(items):
+    return [{"code": n.get("code"), "reason": n.get("reason", "")} for n in items]
+
+
+def out_score(part, result):
+    score = dict(part.get("score") or {})
+    score.setdefault("load_cap", result.get("load_cap"))
+    return score
 
 
 # ---------------------------------------------------------------- HTTP
@@ -275,10 +338,12 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(200, meta(st.timetable()))
         elif path == "/api/solve" and method == "POST":
             body = self.read_json()
-            self.send_json(200, solve(st.timetable(), body, st.url))
+            tt, url = st.current()
+            self.send_json(200, solve(tt, body, url))
         elif path == "/api/reload" and method == "POST":
-            tt = st.reload()
-            self.send_json(200, {"fetched_at": tt.get("fetched_at")})
+            tt = st.reload(reload_url(self.read_json()))
+            self.send_json(200, {"fetched_at": tt.get("fetched_at"), "source_url": tt.get("source_url"),
+                                 "courses": len(tt["courses"])})
         elif path in ("/api/meta", "/api/solve", "/api/reload"):
             raise ApiError(405, "Bu yol için yöntem desteklenmiyor.")
         else:

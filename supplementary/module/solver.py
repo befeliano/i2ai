@@ -10,6 +10,11 @@ prune=False the same code enumerates every assignment (used to check exactness o
 Hard load cap (v1.2): total ECTS <= 30, or 45 if gpa >= 3.00; ECTS null -> other template's ECTS,
 T+U, weekly class hours. Ties on the
 whole key: fewest meetings after 17:00, then the smallest sorted (code, section) list.
+Floor (floor=True): the key starts with (placed requirements, placed wanted courses), so retakes,
+compulsory courses, the elective quota and then as many want_courses as fit are placed before the
+objective order applies. Only wanted electives and optional (off-term, graduate) courses count there;
+a wanted own-year compulsory course stays a soft preference (prefs).
+scenarios=N also returns up to N ranked alternative valid selections (no strict subsets of earlier ones).
 
 Python 3.9, standard library only.
 """
@@ -22,6 +27,7 @@ EVENING = 17 * 60     # tie-break Q12: fewer meetings running after 17:00
 DEFAULT_OBJECTIVE = ("ects", "prefs", "compact")
 OBJECTIVE_KEYS = ("ects", "prefs", "compact", "days", "gaps")
 DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri")
+MAX_KEEP = 256        # scenarios: at most this many ranked leaves are scanned for non-subset alternatives
 GRAD_YEARS = ("YL", "Dk")
 
 
@@ -68,6 +74,7 @@ class Option(object):
         self.load = ects if load is None else load    # ECTS counted against the load cap
         self.prefs = prefs
         self.low = low
+        self.wanted = 0       # 1 if the course is in want_courses (counted in the floor)
         self.tb = (self.code, self.section)
 
 
@@ -80,7 +87,12 @@ class Slot(object):
         self.group = group        # elective group name (cap applies) or None
         self.max_ects = max([o.ects for o in options] or [0])
         self.max_prefs = max([o.prefs for o in options] or [0])
+        if kind not in ("elective", "optional"):    # wanted retake / own-year compulsory: soft only (M40)
+            for o in options:
+                o.wanted = 0
+        self.max_wanted = max([o.wanted for o in options] or [0])
         self.counts = kind in ("retake", "compulsory", "elective")
+        self.forced = kind == "retake"    # no "not taken" branch
 
 
 def _profile_codes(values):
@@ -187,7 +199,9 @@ def build_model(timetable, profile):
                 reasons.append("%s: no meetings on the page" % tag)
                 continue
             p = prefs_base + (1 if want_i and _matches_any(_instructors(sec), want_i) else 0)
-            opts.append(Option(course, sec, ects_of(course, sec), p, low, load_of(course, sec)))
+            o = Option(course, sec, ects_of(course, sec), p, low, load_of(course, sec))
+            o.wanted = 1 if (course["code"] in want or course["id"] in want) else 0
+            opts.append(o)
         return opts
 
     def pref_base(course):
@@ -344,8 +358,8 @@ def day_gaps(meetings):
     return len(by_day), gaps
 
 
-def _key(objective, count, ects, prefs, days, gaps, low, floor):
-    k = [count] if floor else []
+def _key(objective, count, ects, prefs, days, gaps, low, floor, wanted=0):
+    k = [count, wanted] if floor else []
     for o in objective:
         if o == "ects":
             k.append(ects)
@@ -361,20 +375,32 @@ def _key(objective, count, ects, prefs, days, gaps, low, floor):
     return tuple(k)
 
 
+def _rank(entry):
+    """Sort order of kept leaves: larger key first, then the tie-break (fewer late meetings, codes)."""
+    return (tuple(-x for x in entry[0]), entry[1])
+
+
 # ---------------------------------------------------------------- search
-def search(slots, caps, objective, floor=True, prune=True, cap=None):
-    """Exact depth-first branch and bound. Returns (best options list, key, stats)."""
+def search(slots, caps, objective, floor=True, prune=True, cap=None, keep=1, accept=None, min_floor=None):
+    """Exact depth-first branch and bound. Returns (best options list, key, stats).
+
+    keep > 1: the `keep` best complete assignments are kept (stats["top"], best first, as
+    (key, tie-break, options)); a branch is cut only when its bound is below the keep-th best key,
+    so the list is exact. accept(options) -> bool filters leaves; min_floor (a key prefix) cuts
+    every branch whose floor part cannot reach it.
+    """
     n = len(slots)
-    best = {"key": None, "tb": None, "pick": None}
+    top = []          # kept leaves, sorted by _rank (best first)
     stats = {"nodes": 0, "leaves": 0, "pruned": 0}
     picked = []
     meetings = []
     used_cap = dict((g, 0) for g in caps)
-    tot = {"count": 0, "ects": 0, "prefs": 0, "low": 0, "load": 0}
+    tot = {"count": 0, "ects": 0, "prefs": 0, "low": 0, "load": 0, "wanted": 0}
+    nfl = len(min_floor) if min_floor else 0
 
     def bound(i):
         """Admissible upper bound of the key over all completions from slot i on."""
-        cnt, ects, prefs, low = tot["count"], tot["ects"], tot["prefs"], tot["low"]
+        cnt, ects, prefs, low, wanted = tot["count"], tot["ects"], tot["prefs"], tot["low"], tot["wanted"]
         left = dict((g, caps[g] - used_cap[g]) for g in caps)
         per_group = {}
         for s in slots[i:]:
@@ -384,34 +410,45 @@ def search(slots, caps, objective, floor=True, prune=True, cap=None):
             cnt += 1 if s.counts else 0
             ects += s.max_ects
             prefs += s.max_prefs
+            wanted += s.max_wanted
             low += max(o.low for o in s.options)
         for g, lst in per_group.items():
             k = max(left[g], 0)
             cnt += min(k, len(lst))
             ects += sum(sorted((s.max_ects for s in lst), reverse=True)[:k])
             prefs += sum(sorted((s.max_prefs for s in lst), reverse=True)[:k])
+            wanted += sum(sorted((s.max_wanted for s in lst), reverse=True)[:k])
         if cap is not None:     # objective ECTS <= load <= cap for every option
             ects = min(ects, cap)
         days, _ = day_gaps(meetings) if meetings else (0, 0)
-        return _key(objective, cnt, ects, prefs, days, 0, low, floor)
+        return _key(objective, cnt, ects, prefs, days, 0, low, floor, wanted)
 
     def leaf():
         stats["leaves"] += 1
+        if accept is not None and not accept(picked):
+            return
         days, gaps = day_gaps(meetings) if meetings else (0, 0)
-        key = _key(objective, tot["count"], tot["ects"], tot["prefs"], days, gaps, tot["low"], floor)
+        key = _key(objective, tot["count"], tot["ects"], tot["prefs"], days, gaps, tot["low"], floor,
+                   tot["wanted"])
+        if nfl and key[:nfl] < tuple(min_floor):
+            return
         late = sum(1 for o in picked for m in o.meetings if m["end"] > EVENING)
-        tb = (late, tuple(sorted(o.tb for o in picked)))
-        if best["key"] is None or key > best["key"] or (key == best["key"] and tb < best["tb"]):
-            best.update(key=key, tb=tb, pick=list(picked))
+        entry = (key, (late, tuple(sorted(o.tb for o in picked))), list(picked))
+        if len(top) < keep or _rank(entry) < _rank(top[-1]):
+            top.append(entry)
+            top.sort(key=_rank)
+            del top[keep:]
 
     def rec(i):
         stats["nodes"] += 1
         if i == n:
             leaf()
             return
-        if prune and best["key"] is not None and bound(i) < best["key"]:
-            stats["pruned"] += 1
-            return
+        if prune and (len(top) >= keep or nfl):
+            b = bound(i)
+            if (len(top) >= keep and b < top[-1][0]) or (nfl and b[:nfl] < tuple(min_floor)):
+                stats["pruned"] += 1
+                return
         s = slots[i]
         capped = s.group is not None and used_cap[s.group] >= caps[s.group]
         if not capped:
@@ -429,21 +466,67 @@ def search(slots, caps, objective, floor=True, prune=True, cap=None):
                 tot["load"] += o.load
                 tot["prefs"] += o.prefs
                 tot["low"] += o.low
+                tot["wanted"] += o.wanted
                 rec(i + 1)
                 tot["count"] -= 1 if s.counts else 0
                 tot["ects"] -= o.ects
                 tot["load"] -= o.load
                 tot["prefs"] -= o.prefs
                 tot["low"] -= o.low
+                tot["wanted"] -= o.wanted
                 if s.group is not None:
                     used_cap[s.group] -= 1
                 del meetings[len(meetings) - len(o.meetings):]
                 picked.pop()
+        if s.forced and s.kind != "retake":     # alternatives(): slot restricted to the best's courses
+            return
         if s.kind != "retake":
             rec(i + 1)
 
     rec(0)
-    return best["pick"], best["key"], stats
+    stats["top"] = top
+    if not top:
+        return None, None, stats
+    return top[0][2], top[0][0], stats
+
+
+def alternatives(slots, caps, objective, best, best_key, count, floor=True, prune=True, cap=None):
+    """Up to `count` other valid selections, ranked: first those with the same courses as `best` but
+    other sections (best key first), then other course sets (best key first). Each one keeps every
+    hard rule, the load cap and the floor of the best (same number of required and wanted courses).
+    A selection that is a strict subset of an earlier scenario is not returned (fewer may come back)."""
+    if count <= 0 or best is None:
+        return []
+    cids = set(o.cid for o in best)
+    best_tb = sorted(o.tb for o in best)
+    min_floor = best_key[:2] if floor else None
+    same = []
+    for s in slots:       # same course set: only those courses, each one must be taken
+        opts = [o for o in s.options if o.cid in cids]
+        if opts:
+            r = Slot(s.kind, s.label, opts, group=s.group)
+            r.forced = True
+            same.append(r)
+    _, _, st = search(same, caps, objective, floor=floor, prune=prune, cap=cap, keep=count + 1,
+                      min_floor=min_floor)
+    out = [e for e in st["top"] if sorted(o.tb for o in e[2]) != best_tb][:count]
+    need = count - len(out)
+    keep = need
+    while need > 0:       # other course sets; a strict subset of an earlier scenario is hidden (M40)
+        _, _, st = search(slots, caps, objective, floor=floor, prune=prune, cap=cap, keep=keep,
+                          accept=lambda p: set(o.cid for o in p) != cids, min_floor=min_floor)
+        earlier = [set(o.tb for o in best)] + [set(o.tb for o in e[2]) for e in out]
+        extra = []
+        for e in st["top"]:
+            tbs = set(o.tb for o in e[2])
+            if not any(tbs < x for x in earlier):
+                extra.append(e)
+                earlier.append(tbs)
+        if len(extra) >= need or len(st["top"]) < keep or keep >= MAX_KEEP:
+            out.extend(extra[:need])
+            break
+        keep *= 4         # too many hidden subsets: look further down the ranking
+    return out
 
 
 # ---------------------------------------------------------------- explanation
@@ -473,12 +556,47 @@ def _why_not(slot, chosen, cap=None):
     return "; ".join(parts)
 
 
-def solve(timetable, profile, objective=DEFAULT_OBJECTIVE, floor=True, prune=True):
+def _describe(pick, slots, caps, model, cap):
+    """selection, not_placed (search part only) and score of one complete assignment."""
+    not_placed = []
+    chosen_ids = set(id(o) for o in pick)
+    for s in slots:
+        if any(id(o) in chosen_ids for o in s.options) or s.kind == "elective":
+            continue
+        not_placed.append({"code": s.label, "reason": _why_not(s, pick, cap)})
+    for g, n in sorted(caps.items()):
+        got = sum(1 for o in pick for s in slots if s.group == g and o in s.options)
+        if got < n:
+            lst = [s for s in slots if s.group == g and not any(o in s.options for o in pick)]
+            why = "; ".join(["%s: %s" % (s.label, _why_not(s, pick, cap)) for s in lst]
+                            + model["elective_rejected"].get(g, [])) or "no admissible course"
+            not_placed.append({"code": g, "reason": "elective group: %d of %d placed (%s)" % (got, n, why)})
+    pick = sorted(pick, key=lambda o: o.tb)
+    selection = [{"code": o.code, "section": o.section, "name": o.course.get("name", ""),
+                  "ects": o.load, "kind": o.kind,
+                  "meetings": [{"day": m["day"], "start": m["start"], "end": m["end"]} for m in o.meetings]}
+                 for o in pick]
+    allm = [m for o in pick for m in o.meetings]
+    days, gaps = day_gaps(allm) if allm else (0, 0)
+    score = {"courses": len(pick),     # all chosen courses
+             "placed": sum(1 for o in pick if o.kind != "optional"),   # required ones only (floor)
+             "ects": sum(o.ects for o in pick), "load": sum(o.load for o in pick),
+             "load_cap": cap, "prefs": sum(o.prefs for o in pick),
+             "days": days, "gaps": round(gaps / 60.0, 2)}
+    return selection, not_placed, score
+
+
+def solve(timetable, profile, objective=DEFAULT_OBJECTIVE, floor=True, prune=True, scenarios=1):
     """Best selection for one student (contract v1.0 section 3).
 
     objective: lexicographic order of "ects", "prefs", "compact" (= days then gaps), "days", "gaps".
-    floor: if True, the number of placed requirements (retakes, compulsory slots, elective quota) is
-    maximised before the objective, so an order like ["compact", ...] cannot answer "take nothing".
+    floor: if True, the number of placed requirements (retakes, compulsory slots, elective quota) and
+    then the number of placed wanted courses (want_courses that are electives or optional courses, not
+    own-year compulsory ones) are maximised before the objective, so an
+    order like ["compact", ...] cannot answer "take nothing".
+    scenarios: N > 1 adds result["scenarios"], up to N selections best first (scenario 1 = the main
+    result; then the same courses in other sections, then other course sets, each with the same floor).
+    Each item: {"selection", "not_placed", "score"}. N = 1 (default) leaves the output unchanged.
     """
     objective = [str(o).strip().lower() for o in objective]
     for o in objective:
@@ -489,6 +607,8 @@ def solve(timetable, profile, objective=DEFAULT_OBJECTIVE, floor=True, prune=Tru
     out = {"schema_version": SCHEMA_VERSION, "objective": objective, "selection": [],
            "not_placed": list(model["not_placed"]), "score": {}, "feasible": False,
            "notes": list(model["notes"]) + ["page: %s" % w for w in timetable.get("warnings") or []]}
+    if scenarios > 1:
+        out["scenarios"] = []
     if model["errors"]:
         out["reason"] = "; ".join(model["errors"])
         return out
@@ -505,35 +625,20 @@ def solve(timetable, profile, objective=DEFAULT_OBJECTIVE, floor=True, prune=Tru
     for s in slots:
         for o in s.options:
             o.kind = s.kind
-    chosen_ids = set(id(o) for o in pick)
-    for s in slots:
-        if any(id(o) in chosen_ids for o in s.options) or s.kind == "elective":
-            continue
-        out["not_placed"].append({"code": s.label, "reason": _why_not(s, pick, cap)})
-    for g, n in sorted(caps.items()):
-        got = sum(1 for o in pick for s in slots if s.group == g and o in s.options)
-        if got < n:
-            lst = [s for s in slots if s.group == g and not any(o in s.options for o in pick)]
-            why = "; ".join(["%s: %s" % (s.label, _why_not(s, pick, cap)) for s in lst]
-                            + model["elective_rejected"].get(g, [])) or "no admissible course"
-            out["not_placed"].append({"code": g, "reason": "elective group: %d of %d placed (%s)"
-                                      % (got, n, why)})
-    pick = sorted(pick, key=lambda o: o.tb)
-    for o in pick:
-        out["selection"].append({"code": o.code, "section": o.section, "name": o.course.get("name", ""),
-                                 "ects": o.load, "kind": o.kind,
-                                 "meetings": [{"day": m["day"], "start": m["start"], "end": m["end"]}
-                                              for m in o.meetings]})
-    allm = [m for o in pick for m in o.meetings]
-    days, gaps = day_gaps(allm) if allm else (0, 0)
-    out["score"] = {"courses": len(pick),     # all chosen courses
-                    "placed": sum(1 for o in pick if o.kind != "optional"),   # required ones only (floor)
-                    "ects": sum(o.ects for o in pick), "load": sum(o.load for o in pick),
-                    "load_cap": cap, "prefs": sum(o.prefs for o in pick),
-                    "days": days, "gaps": round(gaps / 60.0, 2)}
+    selection, not_placed, score = _describe(pick, slots, caps, model, cap)
+    out["selection"] = selection
+    out["not_placed"].extend(not_placed)
+    out["score"] = score
     out["feasible"] = True
     out["search"] = {"exact": True, "pruning": prune, "slots": len(slots), "nodes": stats["nodes"],
                      "complete_assignments": stats["leaves"], "pruned": stats["pruned"]}
+    if scenarios > 1:
+        out["scenarios"].append({"selection": selection, "not_placed": list(out["not_placed"]), "score": score})
+        for _, _, alt in alternatives(slots, caps, objective, pick, key, scenarios - 1,
+                                      floor=floor, prune=prune, cap=cap):
+            sel, np_, sc = _describe(alt, slots, caps, model, cap)
+            out["scenarios"].append({"selection": sel, "not_placed": list(model["not_placed"]) + np_,
+                                     "score": sc})
     return out
 
 

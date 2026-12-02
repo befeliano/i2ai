@@ -311,18 +311,32 @@ def add_extra_for_wanted(p, tt):
 
 
 # ---------------------------------------------------------------- solve + verify
-def solve(tt, profile, preset="1"):
+def solve(tt, profile, preset="1", scenarios=1):
+    """scenarios > 1: the result also has "scenarios" (up to that many ranked selections, best first)."""
     if SUPP not in sys.path:
         sys.path.insert(0, SUPP)
     from module import solver
+    if scenarios > 1:
+        return solver.solve(tt, profile, objective=OBJECTIVES[preset][1], scenarios=scenarios)
     return solver.solve(tt, profile, objective=OBJECTIVES[preset][1])
 
 
-def verify(result, profile, url=DEFAULT_URL):
-    """Independent check: the validator re-reads the live page itself (validator.validate_selection)."""
+def check_meetings(url=DEFAULT_URL):
+    """The validator's own reading of the live page, to verify several selections with one fetch."""
+    if SUPP not in sys.path:
+        sys.path.insert(0, SUPP)
+    from validator import load_meetings
+    return load_meetings(url)
+
+
+def verify(result, profile, url=DEFAULT_URL, meetings=None):
+    """Independent check: the validator re-reads the live page itself (validator.validate_selection),
+    or uses `meetings` from check_meetings (also the validator's own page reading)."""
     if SUPP not in sys.path:
         sys.path.insert(0, SUPP)
     from validator import validate_selection
+    if meetings is not None:
+        return validate_selection(result, profile, url=url, meetings=meetings)
     return validate_selection(result, profile, url=url)
 
 
@@ -331,9 +345,10 @@ NO_COMPULSORY_WARNING = "Bu dönem zorunlu dersiniz yok; seçmeli seçin."
 
 def no_compulsory_hint(result, profile):
     """Drill B3: True when the student got no compulsory course this term (none placed and none left
-    unplaced, e.g. a 4th-year student) and chose no electives, so the result is valid but empty of
-    required work. Unplaced retakes or wanted courses do not count as compulsory."""
-    if not result.get("feasible") or profile.get("electives"):
+    unplaced, e.g. a 4th-year student) and chose no electives and no wanted courses, so the result is
+    valid but empty of required work. Unplaced retakes do not count as compulsory. A student who gave
+    want_courses or electives already chose (M40), so no hint then."""
+    if not result.get("feasible") or profile.get("electives") or profile.get("want_courses"):
         return False
     if any(s.get("kind") in ("compulsory", "elective") for s in result.get("selection", [])):
         return False

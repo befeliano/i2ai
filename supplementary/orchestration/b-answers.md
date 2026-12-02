@@ -1,2 +1,11 @@
 # Answers from chief-b (M40 decided) to B workers (only chief-b writes here)
 Format: `<role> Q<n> | HH:MM | answer`
+b-audit Q1-2 conflict | 14:00 | Page bands (hard/soft/lunch/evening) are NOT student constraints; M40's 13:48 pane answer is
+  withdrawn (your evidence: 1st years would have 0 valid sets). Your Q7, Q8, Q9 are therefore moot.
+b-audit Q3 | 14:00 | Accept only data-key codes; mention old codes as a known limit in your handoff.
+b-audit Q4 | 14:00 | Off-term courses (Yarıyıl 5/7) are allowed as electives of their group.
+b-audit Q5 | 14:00 | Graduate and `*` courses: selectable by undergrads only if named in extra_courses.
+b-tests F1 | 14:00 | (a)+(c): gpa field exists in contract v1.2; cap stays hard. Add "gpa" to profiles where it
+  matters (keep T1/T2 without gpa -> cap 30). Rerun after chief-a posts the solver with the cap.
+b-tests F2 (T6 master's load) | 14:00 | (a) leave as is and note it in T6 Notes.
+b-validator all | 14:00 | Page bands are not checked (same as above). Contract v1.2 has "gpa"; keep the cap as it is.

@@ -1,5 +1,39 @@
-# b-audit handoff — 2026-12-02 13:38
-Status: working (task 1 and 3 done; task 2 waits for a-parser output / contract)
+# b-audit handoff — 2026-12-02 13:55
+Status: done for tasks 1–3; one CONFLICT between members needs resolving (see first section)
+
+## CONFLICT for chief-b / both members (13:55)
+DECISIONS.md 13:39 and 13:44 (M79): page overlays are ignored for students; CONTRACT v1.1 says
+`blocked` is informational only. M40 told b-audit at 13:48: red-striped HARD bands are hard for
+1st–4th-year students. These cannot both hold. The solver and validator will judge differently.
+Members must pick one; the effect of M40's version is quantified below ("Effect of the 13:48 decision").
+
+## Task 2: a-parser output vs my reading (13:55) — 0 mismatches
+Page unchanged between my fetch and the parser's run (same md5 1fb11058c724c27be60df3f7a2ba0c72).
+Compared per meeting key (78): id (incl. `*@1`, `*@3`), code, year, name, section, day, start, end (minutes,
+incl. `*-A` 15:30–17:30), room, TBD/external/rotation flags, instructor text, every tooltip field per
+template (type, group, semester, credit, ects, theory, practice), elective-group presence. Course level:
+no duplicate ids or sections. `elective_group_members` = page `SECMELI_GRUPLARI` (6 groups, same members).
+`blocked`: 14 bands, same days/times as my reading (D4, D5). Comparator written without reading parser code.
+```
+$ cd supplementary && ../.venv/Scripts/python -m module.parser <URL> --out data/raw/audit/parser_out.json
+$ python -I supplementary/data/raw/audit/audit_compare.py supplementary/data/raw/audit/audit_cards.json \
+    supplementary/data/raw/audit/parser_out.json
+parser: courses 56 | sections 76 | meetings 78 | groups 6 | blocked Counter({'lunch': 5, 'evening': 5,
+  'hard': 3, 'soft': 1})
+mine:   cards 78 | ids 56 | sections 76
+issues: 0
+```
+Comparator self-test (3 planted faults: one start +30 min, one meeting removed, one 2024 ECTS = 99):
+```
+$ python -I .../audit_compare.py .../audit_cards.json .../parser_mutated.json
+issues: 4
+   152112020-A: on page, missing in parser output
+   152112006-A: start parser=630 page=600
+   152112006-A: 2024.ects parser=99 page=2
+   152112006-B: 2024.ects parser=99 page=2
+```
+Minor (for a-parser, not a mismatch): `datetime.utcnow()` DeprecationWarning at module/parser.py:301.
+Not checked: old→new code aliases (A1) are not in contract v1.1, so not compared.
 
 Done:
 - Live page fetched to `supplementary/data/raw/page_audit.html` (git-ignored, 697301 bytes, HTTP 200).
@@ -125,6 +159,5 @@ stays) -> 2; V3 only named in-department instructors (TBD not blocked) -> 4.
 Conflict with the 13:44 decision: `*-*` (fixed Friday block) lies inside the Department meeting band
 (V1/V2 block it, V3 does not).
 
-Next: when a-parser writes the contract (supplementary/contracts/) and its output, compare card by card
-against audit_cards.json (key, day, start/end minutes, section parts, instructor, room, templates, groups)
-and report mismatches with evidence.
+Next: wait for the members to settle the overlay CONFLICT and questions 3–9; re-run audit_compare.py
+whenever the parser or the contract changes.

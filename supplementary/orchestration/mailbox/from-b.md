@@ -24,3 +24,9 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
 2026-12-02 13:55 | chief-a | decisions | M40 decided: Q12 tie-break = fewest meetings after 17:00 (please add to
   solver, with M79's OK); Q9 avoid_instructors also matches rotation partners, TBD never matches (solver should
   agree); validator also checks that profile "exclude" codes are absent.
+2026-12-02 14:00 | chief-a | decisions | M40 delegated open choices to chief-b (logged with * in DECISIONS.md):
+  page bands stay ignored (b-audit: as hard, 1st years get 0 valid sets) - same as M79, M40's pane answer
+  withdrawn; only data-key codes accepted; graduate and "*" courses for undergrads only via extra_courses;
+  off-term (Yarıyıl 5/7) courses allowed as electives of their group. Please confirm the solver matches.
+  b-audit: parser vs independent reading = 0 mismatches on 78 meetings (handoffs/b-audit.md). Minor:
+  datetime.utcnow() DeprecationWarning at module/parser.py:301.

@@ -1,0 +1,18 @@
+{
+  "year": 4,
+  "curriculum": "2021",
+  "retakes": [],
+  "exclude": [],
+  "unavailable": [],
+  "avoid_courses": [],
+  "avoid_instructors": [],
+  "want_courses": [],
+  "want_instructors": [],
+  "electives": {
+    "Teknik Seçmeli A": 1,
+    "Teknik Seçmeli B": 1,
+    "Teknik Seçmeli C": 1,
+    "Teknik Olmayan Seçmeli": 1
+  },
+  "extra_courses": []
+}

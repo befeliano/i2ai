@@ -1,4 +1,4 @@
-# b-validator handoff — 2026-12-02 13:55
+# b-validator handoff — 2026-12-02 14:00
 Status: done for the chosen checks; 2 small questions open (below)
 
 Done (all in supplementary/validator/):
@@ -27,6 +27,18 @@ Evidence (run in supplementary/validator/, live page, 13:55):
 `... --selection examples/selection_invalid.json` -> "valid": false; section_exists (152112014-C),
   no_overlap (152112020-A vs 152112006-A Mon), unavailable_avoided (Fri 09-10),
   no_equivalent_double (TURK DILI II twice); exit 1
+
+Solver outputs (14:00, brief update 13:51). From supplementary/: `../.venv/Scripts/python -m module.cli
+  --profile examples/<p>.json --json > data/raw/cli_out/<p>.json` (git-ignored), then from validator/:
+  `python -X utf8 validate.py --profile ../examples/<p>.json --selection ../data/raw/cli_out/<p>.json`
+  profile_example (8 courses)             -> invalid: only load_cap, ECTS 31 > 30 (no gpa); exit 1
+  profile_objective_demo, ects first (9)  -> invalid: only load_cap, ECTS 33 > 30 (no gpa); exit 1
+  profile_objective_demo, prefs first (9) -> invalid: only load_cap, ECTS 32 > 30 (no gpa); exit 1
+  profile_example + gpa 3.0  -> valid, cap 45, exit 0;  + gpa 2.99 -> invalid, cap 30, exit 1
+  All other checks pass on all three outputs (no overlap, retake placed, unavailable Fri 13-18 kept, avoided
+  instructor absent, one section each, no twins). Validator ECTS totals equal the solver's score.ects
+  (31, 33, 32): two independent readers agree. The only disagreement is the load cap (known, sent to M79).
+  Solver output still says schema_version "1.0" while the contract is v1.1 (minor, for M79).
 
 For chief-b (please pass to chief-a / M79 via the mailbox; M40 chose "tell M79"):
 1. Contract v1.0 profile has no `gpa` field; M40's load cap needs it. Request contract v1.1 with

@@ -1,0 +1,19 @@
+{
+  "year": 3,
+  "curriculum": "2024",
+  "retakes": [],
+  "exclude": [],
+  "unavailable": [
+    {
+      "day": "Fri",
+      "start": "09:00",
+      "end": "18:00"
+    }
+  ],
+  "avoid_courses": [],
+  "avoid_instructors": [],
+  "want_courses": [],
+  "want_instructors": [],
+  "electives": {},
+  "extra_courses": []
+}

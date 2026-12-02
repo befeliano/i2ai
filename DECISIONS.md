@@ -31,3 +31,10 @@
 2026-12-02 13:55 | Checks | unwanted instructor vs rotation/TBD (Q9) | rotation partners count, TBD never matches | M40
 2026-12-02 13:55 | Objective | tie-break among equal selections (Q12) | fewest meetings after 17:00 | M40, sent to M79
 2026-12-02 13:55 | Checks | extra validator check | codes in profile 'exclude' must be absent | M40: passed courses
+2026-12-02 13:59 | Other topics | M40 delegates open choices | lines marked * are chief-b's picks | can be overruled
+2026-12-02 13:59 | Objective | page bands: M40 hard vs M79 ignored | ignored; student lists own unavailable | chief-b*
+2026-12-02 13:59 | Objective | why bands ignored | as hard, 1st years get 0 valid sets, no Turkish II | b-audit data
+2026-12-02 13:59 | Objective | load cap vs full own-year set | cap stays hard; solver drops by objective | chief-b*
+2026-12-02 13:59 | Input | old/new course codes on cards | accept only data-key codes | simpler | chief-b*
+2026-12-02 13:59 | Objective | graduate and `*` courses for undergrads | only if named in extra_courses | chief-b*
+2026-12-02 13:59 | Objective | off-term courses (Yarıyıl 5/7) | allowed as electives of their group | chief-b*

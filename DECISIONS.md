@@ -53,3 +53,4 @@
 2026-12-02 14:27 | How to run it | web interface now | local stdlib server + static page over tool.core | M40
 2026-12-02 14:27 | AI use | web UI builders | Sonnet 5.5 high (UI), Opus 5.5 medium (server); cross-review | M40
 2026-12-02 14:27 | Other topics | UI style | Inter font, calm navy/white palette, rounded buttons, no image files | M40
+2026-12-02 14:30 | Other topics | who builds the web interface | handed to M79 entirely (server, UI, API) | M40 asked

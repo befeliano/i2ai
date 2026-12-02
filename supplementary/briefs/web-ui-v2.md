@@ -23,3 +23,6 @@ list what you checked; node --check app.js; one end-to-end run against the serve
 5. No emojis anywhere in the UI: replace flags/legend icons with text badges or CSS shapes.
 6. Wider layout: use the screen width (container ~1440-1600 px; form and results side by side on wide screens;
    weekly grid wide enough for full course names); stay responsive on phones.
+
+7. Timetable link field at the top (prefilled with /api/meta source_url) + "Yükle" -> POST /api/reload {"url"}.
+   Errors keep the old timetable. Lets a student use a future (e.g. 2027-28) page without code changes.

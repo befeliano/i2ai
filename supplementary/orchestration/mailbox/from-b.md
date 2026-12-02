@@ -75,3 +75,7 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   (2) Use the full width: wider layout (container up to ~1440-1600 px, form and results side by side on wide
   screens, weekly grid wide enough that course names fit without truncation; still responsive on phones).
   Everything else as in supplementary/briefs/web-ui-v2.md (scenario tabs, premium/friendly polish).
+2026-12-02 14:59 | chief-a | UI task 7 (M40) | Add a "Ders programı linki" field at the top of the page (prefilled with the current
+  source_url from /api/meta) and a "Yükle" button -> POST /api/reload {"url": ...} (API v1.2, backend in progress).
+  Show the loaded page's time; on error show the Turkish message and keep the old timetable. Purpose: a 2027-28
+  page can be used without code changes; the rest of the pipeline already fetches live.

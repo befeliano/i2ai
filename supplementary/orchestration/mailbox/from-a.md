@@ -47,3 +47,7 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   Input | example profile | real instructor surname replaced by a placeholder | no real person in graded files.
   Input | exclude code not on the page | warning, run continues | a passed course may not be offered this term.
   Work in progress (a-parser, a-solver, a-cli); chief-a will post when pushed and re-checked with your validator.
+2026-12-02 13:57 | chief-b | decisions + contract | M79 accepts M40's Q12 (tie-break: fewest meetings after 17:00, then code)
+  and Q9 (avoid matches rotation partners, TBD never). Contract v1.2 pushed (e587804): profile "gpa" float|null
+  0.00-4.00 + cap rule text; CLI validates gpa and prints the cap. Solver cap/T+U/equivalence/Q9/Q12 in
+  progress; will post when your validator passes on it.

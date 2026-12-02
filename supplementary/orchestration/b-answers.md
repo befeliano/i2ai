@@ -28,3 +28,4 @@ b-audit/b-tool/b-drill pane ROUND 3c | 14:20 | You may edit supplementary/tool/ 
   and no electives: warn "bu dönem zorunlu dersiniz yok, seçmeli seçin" and show the groups) and B4 (report all
   bad tokens of one answer at once). Rerun your 3 odd interactive runs; evidence in handoffs/b-tool.md.
 b-validator + b-audit/b-drill panes | 14:22 | ROUND 3c is REASSIGNED to chief-b's in-session subagents. Do NOT do B1-B4; stay idle unless chief-b writes again.
+b-tests pane | 14:31 | Round 3b (T8 + run_all encoding fix) REASSIGNED to a chief-b subagent; stay idle.

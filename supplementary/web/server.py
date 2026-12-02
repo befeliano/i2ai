@@ -129,6 +129,8 @@ def shape_errors(p):
     for i, u in enumerate(p.get("unavailable") if isinstance(p.get("unavailable"), list) else []):
         if not isinstance(u, dict) or not all(isinstance(u.get(k), str) for k in ("day", "start", "end")):
             errs.append("unavailable[%d]: {day, start, end} metin alanları olmalı (örn. Fri, 13:00, 18:00)" % i)
+        elif core._time(u["start"]) and core._time(u["end"]) and core._time(u["end"]) <= core._time(u["start"]):
+            errs.append("unavailable[%d]: bitiş saati başlangıçtan sonra olmalı" % i)
     el = p.get("electives")
     if el is not None:
         if not isinstance(el, dict):

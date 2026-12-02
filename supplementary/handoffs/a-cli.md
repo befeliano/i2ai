@@ -67,10 +67,23 @@ Infeasible path tested with a stub harness only (data/raw/stub_run.py, git-ignor
    Options: (a) keep note, (b) make it an error.
 2. avoid_courses accepts a code or a name substring (as the solver treats it), so it is not code-checked.
 3. Example avoided instructor is a real page name substring; fine for REPORT "Input"? Options: keep / use "TBD".
+4. gpa field (M40 asks contract v1.1 `"gpa": float | null`, cap 30 / 45 if gpa >= 3.00). If added: CLI checks
+   number or null, 0.00-4.00, else exit 2. Options: add / do not add. Sent to chief-a 2026-12-02 (items 1, 3, 4).
 
 ## Decisions taken
+2026-12-02 | M79 | exclude codes not on the page: stderr note, run continues (1a)
+2026-12-02 | M79 | example uses a placeholder instructor name, not a real surname (2b)
+2026-12-02 | M79 | add optional gpa (0.00-4.00 or null); CLI validates it and prints the applied cap (3a)
 13:50 | M79 | one JSON profile file; stdout table + JSON via --json/--out; --objective ects,prefs,compact;
   one-line errors with non-zero exit (page unreachable, bad field/unknown code, infeasible).
+
+## Update 2026-12-02 (M79 answers via chief-a)
+Done: gpa in profile (number 0.00-4.00 or null/absent, else exit 2); header prints gpa and ECTS cap (30; 45 if
+gpa >= 3.00); example gpa 2.75 and placeholder instructor "Example Instructor"; README_RUN.md updated.
+Evidence: example header "gpa 2.75, ECTS cap 30" exit 0; gpa 3.5 -> cap 45; gpa "3.2"/4.5/-1/true -> exit 2;
+exclude ["152199999"] -> stderr note, exit 0.
+Open (a-solver): example now gives 33 ECTS > cap 30 until the solver enforces the cap; also check 151014212
+(ÖZEL) for "equivalent courses not doubled".
 
 ## Next
 Example for the objective-change demo (profile with want_courses) if M79 wants it.

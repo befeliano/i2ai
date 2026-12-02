@@ -25,7 +25,8 @@ LIST_FIELDS = ("retakes", "exclude", "avoid_courses", "avoid_instructors",
 CODE_FIELDS = ("retakes", "exclude", "want_courses", "extra_courses")  # avoid_courses: code or name substring
 # Codes in these fields must be on the page; exclude may name courses not offered this term.
 STRICT_CODE_FIELDS = ("retakes", "want_courses", "extra_courses")
-KNOWN_FIELDS = ("year", "curriculum", "unavailable", "electives") + LIST_FIELDS
+KNOWN_FIELDS = ("year", "curriculum", "gpa", "unavailable", "electives") + LIST_FIELDS
+ECTS_CAP, ECTS_CAP_HIGH_GPA, HIGH_GPA = 30, 45, 3.00  # load cap (DECISIONS.md, M40 13:52)
 HHMM = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 CODE = re.compile(r"^(\d{6,12}|\*(@\S+)?)$")
 
@@ -101,6 +102,12 @@ def validate_profile(data):
     if curriculum not in CURRICULA:
         fail("'curriculum' must be \"2024\" or \"2021\", got %s" % json.dumps(data["curriculum"]))
     p["curriculum"] = curriculum
+    gpa = data.get("gpa")
+    if gpa is not None:
+        if isinstance(gpa, bool) or not isinstance(gpa, (int, float)) or not 0.0 <= gpa <= 4.0:
+            fail("'gpa' must be a number from 0.00 to 4.00 or null, got %s" % json.dumps(gpa))
+        gpa = float(gpa)
+    p["gpa"] = gpa
 
     for field in LIST_FIELDS:
         value = data.get(field, [])
@@ -178,6 +185,11 @@ def check_against_timetable(profile, timetable):
     return profile
 
 
+def ects_cap(gpa):
+    """30 ECTS; 45 when gpa >= 3.00; no gpa -> 30."""
+    return ECTS_CAP_HIGH_GPA if gpa is not None and gpa >= HIGH_GPA else ECTS_CAP
+
+
 def hhmm(minutes):
     return "%02d:%02d" % (minutes // 60, minutes % 60)
 
@@ -190,8 +202,10 @@ def render(result, profile, timetable):
         names[course.get("code")] = course.get("name", "")
     sel = result.get("selection", [])
     out.append("Source : %s" % timetable.get("source_url", "?"))
-    out.append("Student: year %s, curriculum %s | objective: %s"
-               % (profile["year"], profile["curriculum"], " > ".join(result.get("objective", []))))
+    gpa = profile.get("gpa")
+    out.append("Student: year %s, curriculum %s, gpa %s, ECTS cap %d | objective: %s"
+               % (profile["year"], profile["curriculum"], "-" if gpa is None else "%.2f" % gpa,
+                  ects_cap(gpa), " > ".join(result.get("objective", []))))
     out.append("")
     out.append("Selected courses (%d)" % len(sel))
     out.append("  %-11s %-4s %4s  %s" % ("Code", "Sec", "ECTS", "Name"))

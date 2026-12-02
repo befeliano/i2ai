@@ -20,7 +20,7 @@ from collections import Counter, OrderedDict
 import requests
 from bs4 import BeautifulSoup
 
-SCHEMA_VERSION = "1.1"
+SCHEMA_VERSION = "1.2"
 DAYS = OrderedDict([("Pazartesi", "Mon"), ("Salı", "Tue"), ("Çarşamba", "Wed"),
                     ("Perşembe", "Thu"), ("Cuma", "Fri")])
 TYPES = {"Zorunlu": "compulsory", "Seçmeli": "elective"}

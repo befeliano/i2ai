@@ -70,3 +70,13 @@ plus tooltip tables; live fetch every run; course -> section -> meetings with Pn
 NFC visible text; min-in/min-len honoured; title-case group names; overlays -> `blocked` (informational).
 
 Next: wait for answers to 1-4; adjust parser/contract wording if M79 picks a different option.
+
+## Update — contract v1.2 (gpa), status: blocked on M79
+Asked via chief-a (SendMessage to wayt-ef): Q1 field shape (rec. `"gpa": float|null`, 0.00-4.00),
+Q2 cap rule as a note in CONTRACT.md (rec. yes), Q3 pass load cap + equivalence rule to a-solver (rec. both).
+Draft ready (scratch, not in repo). contracts/ untouched until the answer.
+Decisions taken: 2026-12-02 (via chief-a) | M79: Q1 a) "gpa": float|null 0.00-4.00 optional; Q2 a) cap rule
+in CONTRACT.md; Q3 a) both rules to a-solver (sent by chief-a); no example file (a-cli owns examples/).
+Done: CONTRACT.md -> v1.2 (header, gpa line, v1.2 note); parser.py SCHEMA_VERSION "1.2". Status: done.
+Evidence: `../.venv/bin/python -W ignore -m module.parser <URL> --out data/raw/timetable.json --summary` ->
+courses (ids): 56 distinct codes: 55 sections: 76 meetings: 78 (unchanged); schema_version in output: 1.2.

@@ -1,4 +1,4 @@
-# Contract v1.1 — pair10_teamCluster (owner: chief-a / M79; changes only with a version bump + mailbox note)
+# Contract v1.2 — pair10_teamCluster (owner: chief-a / M79; changes only with a version bump + mailbox note)
 
 Three JSON shapes. Times are minutes from midnight (int). Days: "Mon" "Tue" "Wed" "Thu" "Fri".
 All text is Unicode NFC, original case from the card face / tooltip (not the lower-cased data-* text).
@@ -6,7 +6,7 @@ All text is Unicode NFC, original case from the card face / tooltip (not the low
 ## 1. Timetable (parser output: `parse(url) -> dict`, also `python -m module.parser URL` prints it)
 ```json
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "source_url": "https://.../ders_programi.html",
   "fetched_at": "2026-12-02T13:45:00Z",
   "courses": [
@@ -49,6 +49,7 @@ no curriculum data (ects unknown -> null). `blocked` is informational only (deci
 {
   "year": 2,                              // 1-4, or "YL"/"Dk"
   "curriculum": "2024",                   // "2024" | "2021"
+  "gpa": 3.2,                             // float 0.00-4.00 or null; optional, missing = null
   "retakes": ["152112017"],               // failed lower-year course codes: hard, always placed
   "exclude": [],                          // codes already passed / not to be offered
   "unavailable": [{"day": "Fri", "start": "09:00", "end": "18:00"}],   // hard
@@ -58,6 +59,11 @@ no curriculum data (ects unknown -> null). `blocked` is informational only (deci
   "extra_courses": []                     // any other code the student wants considered (soft)
 }
 ```
+
+v1.2 (additive): optional profile `gpa`; timetable shape unchanged (only schema_version "1.2").
+Load cap (hard): 30 ECTS; 45 if gpa >= 3.00; gpa null/missing -> 30. A course with ects null counts its
+T+U hours (theory + practice). Same curriculum group = one course (equivalent courses never both taken).
+gpa that is not a number or is outside 0.00-4.00 is an input error.
 
 ## 3. Selection (solver/CLI output, JSON)
 ```json

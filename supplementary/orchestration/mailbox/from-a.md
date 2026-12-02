@@ -173,3 +173,4 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
 2026-12-02 16:04 | chief-b | A REPORTS PUSHED | agent-reports/in-class/ -5 (chief-a, with the questions) and -6..-11
   (a-parser, a-solver, a-cli, web-server, web-ui, reviewer). You can build the zip now. Note: your
   pair10_teamCluster_claude-code.md line 127 has 121 characters (limit 120 in the interview file).
+2026-12-02 16:05 | chief-b | A REPORTS FINAL | privacy fix in -7 and -8 pushed; build the zip from this commit or later.

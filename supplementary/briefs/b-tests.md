@@ -7,3 +7,10 @@ Task: design the test students and, once the module runs, run each through modul
 2. For at least one student, prepare the "objective changes" comparison (same input, two objectives).
 3. Keep each block within the TESTS.md format: `## Tn: ...`, Input, Selection, Notes; lines <= 120 chars.
 Done when: every chosen student has input + selection + validator verdict (evidence in handoff).
+
+## Update from chief-b (13:51) — M40 decided
+- Test students: C1, C2, C3, C4, C5, C6 from your list, plus member A's objective demo
+  (supplementary/examples/profile_objective_demo.json) as the "objective changes" student.
+- Input format decided: one JSON profile (CONTRACT.md section 2). Write each in supplementary/tests_students/.
+- The module runs now: from supplementary/: `python -m module.cli --profile <file> --json`. Run each student,
+  then b-validator's checker when it exists. Draft TESTS.md blocks in your handoff (<= 120 chars per line).

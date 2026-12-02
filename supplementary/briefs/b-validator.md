@@ -8,3 +8,13 @@ P1+P2 of a split section both present; one section per course; retake placed; un
 unwanted courses/instructors absent; load cap; equivalent courses not doubled (Turkish II vs special).
 Until the contract exists, draft against page_analysis.md and keep the reading layer small and replaceable.
 Done when: it rejects hand-made invalid selections and accepts a valid one (evidence in handoff).
+
+## Update from chief-b (13:51) — M40 decided, start building
+- Contract ready: supplementary/contracts/CONTRACT.md (v1.1). Selection JSON section 3, profile section 2.
+- Checks that count (all): section exists on the live page; no two meetings overlap (minute level); P1+P2 of a
+  split section both present; one section per course; retake placed; unavailable hours kept free; no unwanted
+  course or instructor; equivalent twins not both taken (Turkish II / special, Atatürk II / special).
+- Still do NOT read supplementary/module/solver*. You may use module/parser only if you also keep your own
+  minimal reader, or say clearly in the handoff that you reuse it (independence trade-off: ask M40).
+- Evidence: run it on the outputs of `python -m module.cli --profile examples/*.json --json` (run from
+  supplementary/) and on hand-made invalid selections.

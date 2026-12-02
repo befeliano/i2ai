@@ -7,3 +7,7 @@ Task: be the independent second reader of the page, for REPORT.md "Data" and "Ch
 3. List what the page does not say but the module needs (e.g. load cap, elective counts), as questions
    with options for M40.
 Never edit code. Done when: counts match or each mismatch is explained, with commands and outputs.
+
+## Update from chief-b (13:51)
+- Parser exists: from supplementary/: `python -m module.parser <URL> --out <git-ignored file>`. Do task 2 now:
+  compare card by card with your own reading (contract v1.1, ids `*@1`, `*@3`).

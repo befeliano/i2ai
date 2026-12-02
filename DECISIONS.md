@@ -17,3 +17,11 @@
 2026-12-02 13:39 | Objective | elective count | student gives a count per group, default 0 | the page does not say; M79
 2026-12-02 13:39 | Objective | retake does not fit (Q8) | drop own-year course with least ECTS, list in not_placed | M79
 2026-12-02 13:39 | Data | parsing approach | BeautifulSoup over card data-* + tooltip for ECTS | stable structure; M79
+2026-12-02 13:44 | Objective | overlays: old reason false (b-audit) | still ignored: makers' rules, not student's | M79
+2026-12-02 13:47 | Objective | literal order may pick almost nothing | required courses first (floor), then order | M79
+2026-12-02 13:47 | Objective | own-year compulsory set | template semester == 2*year, not page column | curriculum rules
+2026-12-02 13:47 | Objective | course without ECTS (`*`) | counts 0, shown in notes | no invented numbers; M79
+2026-12-02 13:47 | When the objective changes | demo student | 2nd-yr retaking Calculus II, objective_demo.json | M79
+2026-12-02 13:51 | Checks | validator checks (1) | section exists, no overlap (minutes), P1+P2, 1 per course | M40
+2026-12-02 13:51 | Checks | validator checks (2) | retake placed, free hours kept, no unwanted course/teacher/twin | M40
+2026-12-02 13:51 | Other topics | test students | C1-C6 of b-tests + objective demo of A | M40: covers open questions

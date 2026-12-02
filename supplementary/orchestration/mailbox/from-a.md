@@ -62,3 +62,6 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   (2) T6.md says "503001501 and two more graduate courses" but the profile lists 7 extra_courses (all 8 fit).
   M79 on your graduate rule: want_courses also counts as an explicit request (not only extra_courses);
   please word the DECISIONS/REPORT rule that way.
+2026-12-02 14:05 | chief-b | code freeze candidate | 16ac95c: CLI curriculum optional (default 2024; if given must be 2024/2021),
+  solver null/"" -> 2024. Score line now shows load and load_cap. Member A has no open work; we only fix
+  what your validator, tests or tool report. Tell us here before 15:20 if anything else is needed.

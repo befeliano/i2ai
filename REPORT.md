@@ -164,6 +164,7 @@ python -m tool.ders_sec --profile tests_students/T2_profile.json --hedef 2      
   run on 14 profiles. 7 were caught; the twin fault only by 2 extra profiles (so we added T8). Mutant M2 (classes
   that only touch counted as a clash) stays valid but gives worse answers (T1 29->28 ECTS): validity is not
   optimality, so tests_students/run_all.py also compares each run with its expected selection and ECTS.
+  Result: run_all.py on M2 gives 10 DRIFT (e.g. T7a 33 -> 29 ECTS), so the validator plus run_all catch 8/8.
 - Regression: `python -m tests_students.run_all` (from supplementary/) re-runs every TESTS.md run on the live page,
   validates each and compares it with expected.json: PASS / DRIFT / INVALID. Last run: all PASS, about 12 s.
 - Page-change drill: 10 mutated copies of the page (new section, moved time, lost tooltip, empty page, ...);

@@ -83,3 +83,7 @@ courses (ids): 56 distinct codes: 55 sections: 76 meetings: 78 (unchanged); sche
 Fix (chief-a request, B audit): parser.py fetched_at uses datetime.now(timezone.utc), same "YYYY-MM-DDTHH:MM:SSZ"
 format; CONTRACT.md has no line over 120 chars. Evidence: run with -W error::DeprecationWarning -> 56/55/76/78,
 fetched_at 2026-12-02T11:01:15Z; `awk 'length>120' contracts/CONTRACT.md | wc -l` -> 0.
+CONTRACT.md section 3 (chief-a request): selection example now matches the real solver output (schema 1.2, kind,
+score courses/placed/ects/load/load_cap/prefs/days/gaps, top-level notes, load_cap, search). Evidence:
+`module.cli --profile tests_students/T7_profile.json --json` -> keys schema_version objective selection
+not_placed score feasible notes load_cap search; item keys code section name ects kind meetings.

@@ -1,4 +1,4 @@
-"""Exact course-selection solver (contract v1.0: timetable + profile -> selection).
+"""Exact course-selection solver (contract v1.2: timetable + profile -> selection).
 
 Search: depth-first branch and bound over "slots". A slot is one requirement (a retake, a compulsory
 course or a set of equivalent compulsory courses, one elective course, one optional course). Each slot
@@ -7,6 +7,9 @@ Every complete assignment without a minute-level clash is scored by a lexicograp
 only when an admissible upper bound of that key is strictly below the best key found, and a clash cuts
 only assignments that are invalid anyway. So the result is the true optimum (exact), and with
 prune=False the same code enumerates every assignment (used to check exactness on real profiles).
+Hard load cap (v1.2): total ECTS <= 30, or 45 if gpa >= 3.00; ECTS null -> other template's ECTS,
+T+U, weekly class hours. Ties on the
+whole key: fewest meetings after 17:00, then the smallest sorted (code, section) list.
 
 Python 3.9, standard library only.
 """
@@ -14,7 +17,8 @@ import json
 import sys
 import unicodedata
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.2"
+EVENING = 17 * 60     # tie-break Q12: fewer meetings running after 17:00
 DEFAULT_OBJECTIVE = ("ects", "prefs", "compact")
 OBJECTIVE_KEYS = ("ects", "prefs", "compact", "days", "gaps")
 DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri")
@@ -53,14 +57,15 @@ def overlaps(a, b):
 class Option(object):
     """One course with one section: all its meetings (P1 + P2) are taken together."""
 
-    def __init__(self, course, section, ects, prefs, low):
+    def __init__(self, course, section, ects, prefs, low, load=None):
         self.course = course
         self.code = course["code"]
         self.cid = course["id"]
         self.section = section["section"]
         self.meetings = [{"day": m["day"], "start": int(m["start"]), "end": int(m["end"]),
                           "key": m.get("key", "")} for m in section.get("meetings", [])]
-        self.ects = ects
+        self.ects = ects                              # value in the objective
+        self.load = ects if load is None else load    # ECTS counted against the load cap
         self.prefs = prefs
         self.low = low
         self.tb = (self.code, self.section)
@@ -121,17 +126,45 @@ def build_model(timetable, profile):
                         "end": to_min(u.get("end", "24:00"))})
     notes, errors, not_placed = [], [], []
     ects_noted = set()
+    gpa = profile.get("gpa")
+    cap = 30
+    if gpa is not None:
+        if isinstance(gpa, bool) or not isinstance(gpa, (int, float)) or not 0.0 <= gpa <= 4.0:
+            errors.append("gpa %r is not a number in 0.00-4.00" % (gpa,))
+        elif gpa >= 3.0:
+            cap = 45
 
-    def ects_of(course):
-        tpl = (course.get("curricula") or {}).get(cur)
-        if undergrad and _is_grad(course):
-            return 0
-        if not tpl or tpl.get("ects") is None:
-            if course["id"] not in ects_noted:
-                ects_noted.add(course["id"])
-                notes.append("%s: no ECTS in curriculum %s, counted as 0" % (course["code"], cur))
-            return 0
-        return tpl["ects"]
+    def note_once(course, text):
+        if course["id"] not in ects_noted:
+            ects_noted.add(course["id"])
+            notes.append(text)
+
+    def load_of(course, section):
+        """ECTS counted against the cap (Q2: own ECTS, other template ECTS, T+U, weekly class hours)."""
+        tpls = course.get("curricula") or {}
+        tpl = tpls.get(cur)
+        if tpl and tpl.get("ects") is not None:
+            return tpl["ects"]
+        others = [(k, tpls[k]) for k in sorted(tpls) if k != cur]
+        for k, src in others:     # order (M79 = validator): own ECTS, other ECTS, T+U, class hours
+            if src.get("ects") is not None:
+                note_once(course, "%s: no ECTS in curriculum %s, counted as curriculum %s ECTS = %s"
+                          % (course["code"], cur, k, src["ects"]))
+                return src["ects"]
+        for src in ([tpl] if tpl else []) + [t for _, t in others]:
+            if src.get("theory") is not None or src.get("practice") is not None:
+                tu = int(src.get("theory") or 0) + int(src.get("practice") or 0)
+                note_once(course, "%s: no ECTS in curriculum %s, counted as T+U = %d" % (course["code"], cur, tu))
+                return tu
+        hours = sum(int(m["end"]) - int(m["start"]) for m in section.get("meetings", [])) // 60
+        note_once(course, "%s: no ECTS and no T+U on the page, counted as %d weekly class hours"
+                  % (course["code"], hours))
+        return hours
+
+    def ects_of(course, section):
+        """ECTS in the objective: graduate courses for an undergraduate count 0 (decision Q4)."""
+        load = load_of(course, section)
+        return 0 if (undergrad and _is_grad(course)) else load
 
     def course_avoided(course):
         return bool(avoid_c) and _matches_any([course["code"], course["id"], course.get("name", "")], avoid_c)
@@ -153,7 +186,7 @@ def build_model(timetable, profile):
                 reasons.append("%s: no meetings on the page" % tag)
                 continue
             p = prefs_base + (1 if want_i and _matches_any(_instructors(sec), want_i) else 0)
-            opts.append(Option(course, sec, ects_of(course), p, low))
+            opts.append(Option(course, sec, ects_of(course, sec), p, low, load_of(course, sec)))
         return opts
 
     def pref_base(course):
@@ -162,6 +195,11 @@ def build_model(timetable, profile):
 
     used = set()          # course ids already in a slot or rejected
     slots = []
+
+    def gkey(c):
+        tpl = (c.get("curricula") or {}).get(cur)
+        return fold(tpl.get("group")) if tpl and tpl.get("group") else None
+    retake_groups = set()
 
     # 1. retakes: hard
     for code in retakes:
@@ -172,6 +210,8 @@ def build_model(timetable, profile):
         reasons, opts = [], []
         for c in found:
             used.add(c["id"])
+            if gkey(c):
+                retake_groups.add(gkey(c))
             if course_avoided(c):
                 reasons.append("%s: in avoid_courses" % c["code"])
                 continue
@@ -196,10 +236,20 @@ def build_model(timetable, profile):
         if c["id"] in used or c["code"] in exclude or c["id"] in exclude:
             continue
         key = fold(tpl.get("group")) or c["id"]
+        if key in retake_groups:      # a retake covers its curriculum group (equivalent courses)
+            used.add(c["id"])
+            notes.append("%s: equivalent to a retake (same group in curriculum %s), not taken twice"
+                         % (c["code"], cur))
+            continue
         if key not in groups:
             groups[key] = []
             order.append(key)
         groups[key].append(c)
+    for c in courses:     # wanted courses equivalent to an own-year compulsory course join its slot
+        k = gkey(c)
+        if k in groups and c not in groups[k] and c["id"] not in used and \
+                (c["code"] in want | extra or c["id"] in want | extra):
+            groups[k].append(c)
     for key in order:
         members = groups[key]
         reasons, opts = [], []
@@ -268,7 +318,8 @@ def build_model(timetable, profile):
                 continue
             slots.append(Slot("optional", c["code"], opts))
 
-    return {"slots": slots, "caps": caps, "notes": notes, "errors": errors, "not_placed": not_placed}
+    return {"slots": slots, "caps": caps, "notes": notes, "errors": errors, "not_placed": not_placed,
+            "cap": cap}
 
 
 # ---------------------------------------------------------------- scoring
@@ -306,7 +357,7 @@ def _key(objective, count, ects, prefs, days, gaps, low, floor):
 
 
 # ---------------------------------------------------------------- search
-def search(slots, caps, objective, floor=True, prune=True):
+def search(slots, caps, objective, floor=True, prune=True, cap=None):
     """Exact depth-first branch and bound. Returns (best options list, key, stats)."""
     n = len(slots)
     best = {"key": None, "tb": None, "pick": None}
@@ -314,7 +365,7 @@ def search(slots, caps, objective, floor=True, prune=True):
     picked = []
     meetings = []
     used_cap = dict((g, 0) for g in caps)
-    tot = {"count": 0, "ects": 0, "prefs": 0, "low": 0}
+    tot = {"count": 0, "ects": 0, "prefs": 0, "low": 0, "load": 0}
 
     def bound(i):
         """Admissible upper bound of the key over all completions from slot i on."""
@@ -334,6 +385,8 @@ def search(slots, caps, objective, floor=True, prune=True):
             cnt += min(k, len(lst))
             ects += sum(sorted((s.max_ects for s in lst), reverse=True)[:k])
             prefs += sum(sorted((s.max_prefs for s in lst), reverse=True)[:k])
+        if cap is not None:     # objective ECTS <= load <= cap for every option
+            ects = min(ects, cap)
         days, _ = day_gaps(meetings) if meetings else (0, 0)
         return _key(objective, cnt, ects, prefs, days, 0, low, floor)
 
@@ -341,7 +394,8 @@ def search(slots, caps, objective, floor=True, prune=True):
         stats["leaves"] += 1
         days, gaps = day_gaps(meetings) if meetings else (0, 0)
         key = _key(objective, tot["count"], tot["ects"], tot["prefs"], days, gaps, tot["low"], floor)
-        tb = tuple(sorted(o.tb for o in picked))
+        late = sum(1 for o in picked for m in o.meetings if m["end"] > EVENING)
+        tb = (late, tuple(sorted(o.tb for o in picked)))
         if best["key"] is None or key > best["key"] or (key == best["key"] and tb < best["tb"]):
             best.update(key=key, tb=tb, pick=list(picked))
 
@@ -357,6 +411,8 @@ def search(slots, caps, objective, floor=True, prune=True):
         capped = s.group is not None and used_cap[s.group] >= caps[s.group]
         if not capped:
             for o in s.options:
+                if cap is not None and tot["load"] + o.load > cap:
+                    continue
                 if any(overlaps(a, b) for a in o.meetings for b in meetings):
                     continue
                 picked.append(o)
@@ -365,11 +421,13 @@ def search(slots, caps, objective, floor=True, prune=True):
                     used_cap[s.group] += 1
                 tot["count"] += 1 if s.counts else 0
                 tot["ects"] += o.ects
+                tot["load"] += o.load
                 tot["prefs"] += o.prefs
                 tot["low"] += o.low
                 rec(i + 1)
                 tot["count"] -= 1 if s.counts else 0
                 tot["ects"] -= o.ects
+                tot["load"] -= o.load
                 tot["prefs"] -= o.prefs
                 tot["low"] -= o.low
                 if s.group is not None:
@@ -384,7 +442,7 @@ def search(slots, caps, objective, floor=True, prune=True):
 
 
 # ---------------------------------------------------------------- explanation
-def _why_not(slot, chosen):
+def _why_not(slot, chosen, cap=None):
     """Reason a slot was left out: the chosen meetings each of its sections clashes with."""
     taken = [(o, m) for o in chosen for m in o.meetings]
     parts = []
@@ -396,7 +454,10 @@ def _why_not(slot, chosen):
                     role = "retake " if o.kind == "retake" else ""
                     hits.append("%s%s-%s (%s)" % (role, o.code, o.section, meet_txt(tm)))
         tag = "%s-%s" % (opt.code, opt.section)
-        if hits:
+        load = sum(o.load for o in chosen)
+        if not hits and cap is not None and load + opt.load > cap:
+            parts.append("%s: load cap %d ECTS (selection %d + %d > %d)" % (tag, cap, load, opt.load, cap))
+        elif hits:
             parts.append("%s clashes with %s" % (tag, ", ".join(sorted(set(hits)))))
         else:
             parts.append("%s fits but lowers the objective" % tag)
@@ -422,9 +483,15 @@ def solve(timetable, profile, objective=DEFAULT_OBJECTIVE, floor=True, prune=Tru
     if model["errors"]:
         out["reason"] = "; ".join(model["errors"])
         return out
-    pick, key, stats = search(slots, caps, objective, floor=floor, prune=prune)
+    cap = model["cap"]
+    out["load_cap"] = cap
+    pick, key, stats = search(slots, caps, objective, floor=floor, prune=prune, cap=cap)
     if pick is None:
-        out["reason"] = "the retakes clash with each other in every section combination"
+        need = sum(min(o.load for o in s.options) for s in slots if s.kind == "retake")
+        if need > cap:
+            out["reason"] = "the retakes need %d ECTS, above the load cap %d ECTS" % (need, cap)
+        else:
+            out["reason"] = "the retakes clash with each other in every section combination"
         return out
     for s in slots:
         for o in s.options:
@@ -433,24 +500,25 @@ def solve(timetable, profile, objective=DEFAULT_OBJECTIVE, floor=True, prune=Tru
     for s in slots:
         if any(id(o) in chosen_ids for o in s.options) or s.kind == "elective":
             continue
-        out["not_placed"].append({"code": s.label, "reason": _why_not(s, pick)})
+        out["not_placed"].append({"code": s.label, "reason": _why_not(s, pick, cap)})
     for g, n in sorted(caps.items()):
         got = sum(1 for o in pick for s in slots if s.group == g and o in s.options)
         if got < n:
             lst = [s for s in slots if s.group == g and not any(o in s.options for o in pick)]
-            why = "; ".join("%s: %s" % (s.label, _why_not(s, pick)) for s in lst) or "no admissible course"
+            why = "; ".join("%s: %s" % (s.label, _why_not(s, pick, cap)) for s in lst) or "no admissible course"
             out["not_placed"].append({"code": g, "reason": "elective group: %d of %d placed (%s)"
                                       % (got, n, why)})
     pick = sorted(pick, key=lambda o: o.tb)
     for o in pick:
         out["selection"].append({"code": o.code, "section": o.section, "name": o.course.get("name", ""),
-                                 "ects": o.ects, "kind": o.kind,
+                                 "ects": o.load, "kind": o.kind,
                                  "meetings": [{"day": m["day"], "start": m["start"], "end": m["end"]}
                                               for m in o.meetings]})
     allm = [m for o in pick for m in o.meetings]
     days, gaps = day_gaps(allm) if allm else (0, 0)
     out["score"] = {"placed": sum(1 for o in pick if o.kind != "optional"),
-                    "ects": sum(o.ects for o in pick), "prefs": sum(o.prefs for o in pick),
+                    "ects": sum(o.ects for o in pick), "load": sum(o.load for o in pick),
+                    "load_cap": cap, "prefs": sum(o.prefs for o in pick),
                     "days": days, "gaps": round(gaps / 60.0, 2)}
     out["feasible"] = True
     out["search"] = {"exact": True, "pruning": prune, "slots": len(slots), "nodes": stats["nodes"],

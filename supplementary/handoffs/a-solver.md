@@ -1,4 +1,4 @@
-# a-solver handoff — 2026-12-02 14:35
+# a-solver handoff — 2026-12-02 (round 3)
 Status: done (round 2: M79 decisions Q1-Q5 applied, objective demo added)
 
 Done:
@@ -99,8 +99,29 @@ exit=0
 (The other 8 sections are the same in both runs: 151014212-A, 152112017-B, 152114004-A, 152114014-B,
 152114015-A, 152114020-B, 152114021-A, 152114024-B. Both runs fetched the live page.)
 
-Open questions for the member: none new.
-Note for the cli owner: show result `notes` (missing ECTS, equivalent courses) in the text output.
+Round 3 (contract v1.2), module/solver.py:
+- Hard load cap: 30 ECTS, 45 if gpa >= 3.00 (gpa null -> 30; bad gpa -> input error). Options that would
+  exceed it are skipped in the search; bound uses min(ects, cap). Cut courses: not_placed reason
+  "<code>-<sec>: load cap 30 ECTS (selection 30 + 2 > 30)". Score/output carry `load`, `load_cap`.
+- ECTS null in own curriculum -> T+U of own (else other) template; no T+U at all (graduate, '*') -> weekly
+  class hours. A note per course. Graduate courses: objective ECTS 0 (Q4), cap load = that value.
+- Equivalence: a retake covers its curriculum group; a wanted course of an own-year compulsory group joins
+  that slot. Tie-break: fewest meetings ending after 17:00, then smallest (code, section) list.
+  schema_version "1.2". Q9 needed no change (rotation_with already matched, TBD never matches).
+Evidence: data/raw/sv_check.py, 13 runs (sv_a-e, sv_g gpa 3.2, sv_eq, sv_eq2, both examples, demo x2):
+  all feasible, overlaps=0, over_cap=False, pruned==full:True. profile_example: 8 courses, 30 ECTS;
+  validator/validate.py -> valid true, no violations, "ECTS total 30, cap 30 (gpa=2.75)".
+  Demo: at cap 30 both orders give the same selection; with gpa 3.2 (cap 45) 33 vs 32 ECTS again,
+  validator valid for both.
+
+Round 4: missing-ECTS order own ECTS > other template ECTS > T+U > weekly class hours (152118658 -> 4);
+examples/profile_objective_demo.json has "gpa": 3.2 (M79 OK). sv_check 13 runs: all pruned==full, no clash,
+none over cap. Demo 33 (152114023) vs 32 (152114012), validator valid. Member B's T1-T7 (scratch profiles
+data/raw/T*_profile.json built from tests_students/*.md, no JSON profiles exist there): all valid.
+
+Open questions for the member:
+1. Graduate and '*' courses reach an undergraduate via want_courses too, not only extra_courses (M40 rule).
+2. T7 asks for Friday as a SOFT wish; the profile has only hard unavailability.
 
 Decisions taken (for chief-b to log):
 - 13:50 | M79 | brief decisions: lexicographic ects > prefs > compact (days, gaps), order a parameter; hard
@@ -110,5 +131,9 @@ Decisions taken (for chief-b to log):
 - 14:20 | M79 | Q2: own-year compulsory = template semester == 2*year (spring), not the page column.
 - 14:20 | M79 | Q3: missing ECTS counts 0, a note per course in the result.
 - 14:20 | M79 | Q4/Q5: keep graduate rank (lowest level, 0 ECTS/prefs) and tie-break (smallest code/section).
+
+- 15:xx | M79 | Q1 cap 30/45 by gpa, hard; Q2 missing ECTS = T+U; Q3 equivalence fix; Q12 tie-break
+  fewest meetings after 17:00; Q9 rotation partners match, TBD never (via chief-a).
+- round 4 | M79 | ECTS order own > other template > T+U > class hours; demo profile gets gpa 3.2.
 
 Next: idle; available for validator fixtures or further objective demos.

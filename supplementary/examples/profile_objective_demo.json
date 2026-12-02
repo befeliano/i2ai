@@ -1,12 +1,17 @@
 {
   "year": 2,
   "curriculum": "2024",
-  "retakes": ["152112017"],
+  "gpa": 3.2,
+  "retakes": [
+    "152112017"
+  ],
   "exclude": [],
   "unavailable": [],
   "avoid_courses": [],
   "avoid_instructors": [],
-  "want_courses": ["152114012"],
+  "want_courses": [
+    "152114012"
+  ],
   "want_instructors": [],
   "electives": {},
   "extra_courses": []

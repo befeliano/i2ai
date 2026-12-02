@@ -342,7 +342,7 @@ function scenarioPanel(profile, r, sc, idx, all, dir) {
 function renderResult(profile, r) {
   const all = (r.scenarios && r.scenarios.length) ? r.scenarios.map((s, i) => Object.assign({ label: "Senaryo " + (i + 1) }, s))
     : [{ label: "Senaryo 1", selection: r.selection, not_placed: r.not_placed, score: r.score, verdict: r.verdict }];
-  let cur = 0;
+  let cur = 0, chosen = 0;
   const sticky = h("div", { class: "sticky-summary", id: "sec-scenarios" });
   const holder = h("div", {});
   const label = r.objective ? r.objective.label : null;
@@ -356,8 +356,9 @@ function renderResult(profile, r) {
     const kids = [summary];
     if (all.length > 1) {
       const tabs = h("div", { class: "tabs", role: "tablist", "aria-label": "Senaryolar" }, all.map((x, k) => h("button", {
-        type: "button", class: "tab", role: "tab", id: "tab-" + k, "aria-selected": String(k === i), tabindex: k === i ? "0" : "-1",
-        "aria-controls": "scenario-panel", text: x.label,
+        type: "button", role: "tab", id: "tab-" + k, "aria-selected": String(k === i), tabindex: k === i ? "0" : "-1",
+        "aria-controls": "scenario-panel", text: x.label + (k === chosen ? " (seçili)" : ""),
+        class: "tab" + (k === chosen ? " is-chosen" : ""),
         onclick: () => show(k, false),
         onkeydown: (ev) => {
           const d = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
@@ -367,7 +368,11 @@ function renderResult(profile, r) {
       kids.push(tabs);
     }
     sticky.replaceChildren(...kids);
-    holder.replaceChildren(scenarioPanel(profile, r, sc, i, all, dir));
+    const chooseBar = h("div", { class: "choose-bar no-print" }, all.length < 2 ? null : (i === chosen
+      ? h("span", { class: "badge ok", text: "Seçili senaryo" })
+      : h("button", { type: "button", class: "btn primary", text: "Bu senaryoyu seç", onclick: () => {
+          chosen = i; toast("success", "Senaryo seçildi", all[i].label + " indirme ve yazdırma için seçildi"); show(i, false); } })));
+    holder.replaceChildren(chooseBar, scenarioPanel(profile, r, sc, i, all, dir));
     if (focusTab) $("tab-" + i).focus();
   }
 
@@ -376,8 +381,9 @@ function renderResult(profile, r) {
   out.push(sticky, h("div", { class: "card" }, holder));
   out.push(h("div", { class: "card no-print" }, h("div", { class: "dl" },
     h("button", { type: "button", class: "btn", text: "Profil (JSON)", onclick: () => download("profil.json", profile) }),
-    h("button", { type: "button", class: "btn", text: "Seçim (JSON)", onclick: () => download("secim.json", Object.assign({}, r, { shown: all[cur].label })) }),
-    h("button", { type: "button", class: "btn", text: "Yazdır", onclick: () => window.print() }))));
+    h("button", { type: "button", class: "btn", text: "Seçim (JSON)", onclick: () => download("secim.json", { chosen: all[chosen].label, selection: all[chosen].selection,
+      not_placed: all[chosen].not_placed, score: all[chosen].score, verdict: all[chosen].verdict, objective: r.objective }) }),
+    h("button", { type: "button", class: "btn", text: "Yazdır", onclick: () => { show(chosen, false); window.print(); } }))));
   show(0, false);
   $("result-body").replaceChildren(...out);
   $("result-body").hidden = false;

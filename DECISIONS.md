@@ -68,3 +68,4 @@
 2026-12-02 15:16 | Other topics | UI v3 | cream/navy, rounded font, centred-logo navbar, sidebar, home, toasts | M40
 2026-12-02 15:16 | Other topics | university logo in UI | local git-ignored file; text wordmark in the zip | no images
 2026-12-02 15:16 | AI use | UI v3 agents | Sonnet 5.5 design + Sonnet 5.5 logic, Opus 5.5 review | M40
+2026-12-02 15:25 | Questions your design answers | pick a scenario | 'Bu senaryoyu seç'; download, print use it | M40

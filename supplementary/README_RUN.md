@@ -38,6 +38,7 @@ python -m module.cli --profile examples/profile_example.json --objective prefs,e
 `examples/profile_example.json`: a 2nd-year student on the 2024 curriculum with GPA 2.75 who retakes
 Calculus II (152112017), is not available on Friday afternoon, avoids one instructor (case-insensitive
 substring; the example uses a placeholder name) and wants one non-technical elective.
+`year` is required (1-4, "YL", "Dk"). `curriculum` is optional: "2024" (default) or "2021".
 `gpa` is optional: a number from 0.00 to 4.00, or null. The ECTS load cap is 30, or 45 when gpa >= 3.00;
 no gpa means 30. The applied cap is printed in the header line. Codes in `exclude` that are not on the
 page give a stderr note and the run continues (a passed course may not be offered this term). Days are `Mon`..`Fri`, times `HH:MM` (24 h). Elective group names

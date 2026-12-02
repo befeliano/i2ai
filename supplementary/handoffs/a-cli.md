@@ -85,5 +85,10 @@ exclude ["152199999"] -> stderr note, exit 0.
 Open (a-solver): example now gives 33 ECTS > cap 30 until the solver enforces the cap; also check 151014212
 (ÖZEL) for "equivalent courses not doubled".
 
+## Update 2026-12-02 (curriculum default, DECISIONS 14:03)
+Done: curriculum optional, default "2024"; given values still checked ("2024"/"2021"). README_RUN.md updated.
+Evidence: example -> "Score: placed=8, ects=30, load=30, load_cap=30, ..." exit 0 (cap now enforced by solver);
+no curriculum -> curriculum 2024, exit 0; "2023"/true/null -> exit 2; no year -> exit 2.
+
 ## Next
 Example for the objective-change demo (profile with want_courses) if M79 wants it.

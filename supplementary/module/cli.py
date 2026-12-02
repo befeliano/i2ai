@@ -20,6 +20,7 @@ DEFAULT_OBJECTIVE = "ects,prefs,compact"
 DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri")
 YEARS = (1, 2, 3, 4, "YL", "Dk")
 CURRICULA = ("2024", "2021")
+DEFAULT_CURRICULUM = "2024"
 LIST_FIELDS = ("retakes", "exclude", "avoid_courses", "avoid_instructors",
                "want_courses", "want_instructors", "extra_courses")
 CODE_FIELDS = ("retakes", "exclude", "want_courses", "extra_courses")  # avoid_courses: code or name substring
@@ -89,18 +90,18 @@ def validate_profile(data):
     unknown = sorted(k for k in data if k not in KNOWN_FIELDS)
     if unknown:
         fail("unknown field(s) %s (allowed: %s)" % (", ".join(unknown), ", ".join(KNOWN_FIELDS)))
-    for field in ("year", "curriculum"):
-        if field not in data:
-            fail("missing required field '%s'" % field)
+    if "year" not in data:
+        fail("missing required field 'year'")
 
     p = {}
     year = data["year"]
     if isinstance(year, bool) or year not in YEARS:
         fail("'year' must be 1, 2, 3, 4, \"YL\" or \"Dk\", got %s" % json.dumps(year))
     p["year"] = year
-    curriculum = str(data["curriculum"]) if isinstance(data["curriculum"], (str, int)) else None
+    raw = data.get("curriculum", DEFAULT_CURRICULUM)  # optional; default 2024 (DECISIONS 14:03)
+    curriculum = str(raw) if isinstance(raw, (str, int)) and not isinstance(raw, bool) else None
     if curriculum not in CURRICULA:
-        fail("'curriculum' must be \"2024\" or \"2021\", got %s" % json.dumps(data["curriculum"]))
+        fail("'curriculum' must be \"2024\" or \"2021\", got %s" % json.dumps(raw))
     p["curriculum"] = curriculum
     gpa = data.get("gpa")
     if gpa is not None:

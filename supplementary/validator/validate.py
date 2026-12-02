@@ -10,7 +10,7 @@ CLI:
 Inputs follow supplementary/contracts/CONTRACT.md (profile = section 2, selection = section 3; only
 selection[].code and .section are read). The page is fetched live unless meetings or an html file is given.
 Verdict dict: {"valid": bool, "violations": [{"check", "detail"}], "notes": [...], "meetings": [...],
-"source": str}. CLI exit code: 0 valid, 1 invalid, 2 input or page error.
+"source": str}. CLI exit code: 0 valid, 1 invalid, 2 input or page error (one line "error: ..." on stderr).
 """
 from __future__ import annotations
 
@@ -62,8 +62,10 @@ def main(argv=None) -> int:
         with open(args.selection, encoding="utf-8") as f:
             sel_doc = json.load(f)
         verdict = validate_selection(sel_doc, profile, url=args.url, html_file=args.html)
-    except (OSError, ValueError, KeyError) as e:
-        print(json.dumps({"valid": None, "error": str(e)}))
+    except (OSError, ValueError, KeyError) as e:  # page_reader.PageReadError is a ValueError
+        msg = e.args[0] if isinstance(e, KeyError) and e.args else str(e)
+        print(f"error: {msg}", file=sys.stderr)
+        print(json.dumps({"valid": None, "error": str(msg)}))
         return 2
     print(json.dumps(verdict, ensure_ascii=False, indent=2))
     return 0 if verdict["valid"] else 1

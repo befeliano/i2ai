@@ -98,3 +98,26 @@ Decisions taken (M40):
 
 Next: nothing pending. On request: re-run Evidence 3 after any solver change, or help the tool call
 validate_selection (e.g. show the verdict to the student).
+
+## Round 3c (chief-b subagent) — page-change drill fixes B1, B2
+Done (supplementary/validator/ only):
+- page_reader.py: new `PageReadError(ValueError)`. parse() raises it for a page with 0 course cards
+  ("no course cards found on the page"), for an unknown day name ("card <key>: unknown day '<value>'
+  (expected Pazartesi..Cuma)") and for a missing card attribute ("card <key>: missing attribute <name>").
+  Card reading moved into `_meeting(card)`; meeting dicts unchanged.
+- validate.py: on any read/input error the CLI prints one line `error: <message>` on stderr (stdout JSON
+  `{"valid": null, "error": ...}` kept) and exits 2. KeyError messages are no longer shown as quoted reprs.
+- selftest.py: 5 new cases with inline HTML (the CLI cases write it to a system temp file, deleted after):
+  a valid card still parses; unknown day -> PageReadError naming key + day; same via CLI -> exit 2 + one
+  stderr line; 0 cards -> PageReadError; same via CLI -> exit 2 + one stderr line.
+Claim: B1 and B2 give a clear one-line error and exit 2; all 27 earlier cases still pass (live page).
+Evidence (from supplementary/): `..\.venv\Scripts\python -X utf8 validator/selftest.py` -> exit 0, tail:
+  PASS | fn: valid doc, page read by the function (live) | valid |
+  PASS | reader: real-looking card still parses | day Cuma -> Fri
+  PASS | reader: unknown day name on a card | card 152112017-A-P1: unknown day 'Cumartesi' (expected Pazartesi..Cuma)
+  PASS | cli: unknown day name on a card -> exit 2 | exit 2; stderr ["error: card 152112017-A-P1: unknown day
+    'Cumartesi' (expected Pazartesi..Cuma)"]
+  PASS | reader: page with 0 course cards | no course cards found on the page
+  PASS | cli: page with 0 course cards -> exit 2 | exit 2; stderr ['error: no course cards found on the page']
+  0 failed
+Not changed: a non-numeric time attribute still raises a plain ValueError (exit 2, message without card key).

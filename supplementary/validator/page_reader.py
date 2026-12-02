@@ -27,6 +27,10 @@ DAYS = {"pazartesi": "Mon", "salı": "Tue", "sali": "Tue", "çarşamba": "Wed", 
 _ASCII = str.maketrans("çğıöşüâîû", "cgiosuaiu")
 
 
+class PageReadError(ValueError):
+    """The page cannot be turned into meetings (no cards, unknown day, missing attribute)."""
+
+
 def norm(text: str) -> str:
     """Lower-case, drop the Turkish combining dot, fold Turkish letters to ASCII, squeeze spaces."""
     text = htmllib.unescape(text or "").replace("İ", "i").replace("I", "ı").lower()
@@ -114,28 +118,46 @@ def _num(v: str):
 def parse(page_html: str) -> list[dict]:
     p = _CardParser()
     p.feed(page_html)
+    if not p.cards:
+        raise PageReadError("no course cards found on the page")
     meetings = []
     for card in p.cards:
-        a = card["attrs"]
-        key = a["data-key"]
-        parts = key.split("-")
-        code, section = parts[0], parts[1] if len(parts) > 1 else ""
-        part = parts[2] if len(parts) > 2 else ""
-        start = int(a["data-orig-time"]) * 60 + int(a.get("data-min-in") or 0)
-        length = int(a["data-min-len"]) if a.get("data-min-len") else int(a["data-span"]) * 60
-        ders = norm(a.get("data-ders", ""))
-        name = ders[len(norm(code)):].strip() if ders.startswith(norm(code)) else ders
-        rotation_raw = norm(a.get("data-rotation-with", ""))
-        meetings.append({
-            "key": key, "code": code, "section": section, "part": part,
-            "name": name, "course_id": f"{code}|{name}",
-            "day": DAYS[norm(a["data-orig-day"])], "start": start, "end": start + length,
-            "instructor": norm(a.get("data-hoca", "")) or "tbd",
-            "rotation": _split_rotation(rotation_raw),
-            "year_col": a.get("data-sinif", ""),
-            "templates": _templates(card["cells"]),
-        })
+        try:
+            meetings.append(_meeting(card))
+        except KeyError as e:
+            key = card["attrs"].get("data-key", "?")
+            raise PageReadError(f"card {key}: missing attribute {e.args[0]}") from None
     return meetings
+
+
+def _day(key: str, raw: str) -> str:
+    try:
+        return DAYS[norm(raw)]
+    except KeyError:
+        raise PageReadError(f"card {key}: unknown day {raw!r} (expected Pazartesi..Cuma)") from None
+
+
+def _meeting(card: dict) -> dict:
+    """One course-card -> one meeting dict (KeyError if a required attribute is missing)."""
+    a = card["attrs"]
+    key = a["data-key"]
+    parts = key.split("-")
+    code, section = parts[0], parts[1] if len(parts) > 1 else ""
+    part = parts[2] if len(parts) > 2 else ""
+    start = int(a["data-orig-time"]) * 60 + int(a.get("data-min-in") or 0)
+    length = int(a["data-min-len"]) if a.get("data-min-len") else int(a["data-span"]) * 60
+    ders = norm(a.get("data-ders", ""))
+    name = ders[len(norm(code)):].strip() if ders.startswith(norm(code)) else ders
+    rotation_raw = norm(a.get("data-rotation-with", ""))
+    return {
+        "key": key, "code": code, "section": section, "part": part,
+        "name": name, "course_id": f"{code}|{name}",
+        "day": _day(key, a["data-orig-day"]), "start": start, "end": start + length,
+        "instructor": norm(a.get("data-hoca", "")) or "tbd",
+        "rotation": _split_rotation(rotation_raw),
+        "year_col": a.get("data-sinif", ""),
+        "templates": _templates(card["cells"]),
+    }
 
 
 _TITLE = r"(?:prof\. dr\.|doc\. dr\.|dr\. ogr\. uyesi|ogr\. gor\. dr\.|ogr\. gor\.|ars\. gor\.)"

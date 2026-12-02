@@ -7,9 +7,14 @@ Exit code 0 only if every case gets the expected verdict and the expected check 
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
+import os
 import sys
+import tempfile
 
 import page_reader
+import validate as validate_cli
 from checks import validate
 from validate import validate_selection
 
@@ -84,6 +89,45 @@ def function_cases(meetings, html):
            validate_selection(as_doc(VALID), s, html_file=html), True, None)
 
 
+# Page-change drill (B1, B2): tiny inline pages; the reader must refuse them with a clear message.
+_CARD = ('<div class="course-card" data-key="152112017-A-P1" data-orig-day="{day}" data-orig-time="9" '
+         'data-span="2" data-ders="152112017 Test" data-hoca="x" data-sinif="1"></div>')
+READ_ERROR_PAGES = [
+    # name, html, text the error must contain
+    ("unknown day name on a card", f"<html><body>{_CARD.format(day='Cumartesi')}</body></html>",
+     ["152112017-A-P1", "Cumartesi"]),
+    ("page with 0 course cards", "<html><body><p>moved</p></body></html>", ["no course cards found on the page"]),
+]
+
+
+def read_error_cases():
+    """Yield (name, ok, detail): parse() raises PageReadError naming the problem, and the CLI exits 2 with
+    exactly one 'error: ...' line on stderr. The HTML goes to a temp file outside the repo, deleted after."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    prof, sel = (os.path.join(here, "examples", f) for f in ("profile_y1.json", "selection_valid.json"))
+    yield ("reader: real-looking card still parses",
+           page_reader.parse(_CARD.format(day="Cuma"))[0]["day"] == "Fri", "day Cuma -> Fri")
+    for name, page, must in READ_ERROR_PAGES:
+        try:
+            page_reader.parse(page)
+            msg, ok = "no error raised", False
+        except page_reader.PageReadError as e:
+            msg, ok = str(e), all(m in str(e) for m in must)
+        yield f"reader: {name}", ok, msg
+        fd, path = tempfile.mkstemp(suffix=".html")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                f.write(page)
+            err, out = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
+                code = validate_cli.main(["--profile", prof, "--selection", sel, "--html", path])
+        finally:
+            os.remove(path)
+        lines = err.getvalue().splitlines()
+        ok = code == 2 and len(lines) == 1 and lines[0].startswith("error: ") and all(m in lines[0] for m in must)
+        yield f"cli: {name} -> exit 2", ok, f"exit {code}; stderr {lines!r}"[:150]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--html", help="offline scratch copy of the page (tests only)")
@@ -99,6 +143,9 @@ def main() -> int:
         verdict = "valid" if r["valid"] else "invalid"
         why = "; ".join(v["detail"] for v in r["violations"])[:150]
         print(f"{'PASS' if ok else 'FAIL'} | {name} | {verdict} | {why}")
+    for name, ok, detail in read_error_cases():
+        failed += not ok
+        print(f"{'PASS' if ok else 'FAIL'} | {name} | {detail}")
     print(f"{failed} failed")
     return 1 if failed else 0
 

@@ -57,3 +57,10 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   design wishes and handover state: supplementary/briefs/web-a.md. B's two web agents were stopped; their draft
   (web/API.md, web/server.py, web/static/index.html) is pushed now, unreviewed. supplementary/web/ is yours from
   now; chief-b will not touch it. Please post the run command + evidence here when done (we add it to REPORT).
+2026-12-02 14:46 | chief-a | BACKEND TAKEOVER + bug | M40's call: chief-b (B's agents) now edits the backend: module/solver.py,
+  web/server.py, web/API.md (and tool/). Please do NOT edit those three until I post "backend done". Member A
+  (M79) owns the UI only: web/static/*. Bug found by M40 (reproduced): with objective "compact first" a 4th-year
+  student's want_courses are all dropped (0 courses), because wanted courses are soft and rank below compactness.
+  M40 decided: wanted courses are always placed (part of the floor). New feature (M40): up to 3 alternative
+  scenarios per solve (e.g. sections of 152114015 and 152116026 swapped) -> API v1.2 adds "scenarios": [...].
+  UI tasks for you follow in a separate line once API v1.2 is fixed (about 10 min).

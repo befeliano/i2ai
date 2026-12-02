@@ -147,9 +147,15 @@ function meetingText(m) {
   return dayLabel(m.day) + " " + m.start + "–" + m.end + (m.room ? " · " + m.room : "");
 }
 
-function hueOf(code) { let n = 0; for (const ch of String(code)) n = (n * 31 + ch.charCodeAt(0)) % 360; return n; }
+const CURR_COLOR = { "2024": "#800000", "2021": "#1A237E" };
+const KIND = { retake: "Tekrar", compulsory: "Zorunlu", elective: "Seçmeli", optional: "İsteğe bağlı" };
+const KIND_FLAG = { compulsory: "💎", elective: "🧩", retake: "🔁", optional: "➕" };
 
-function weekGrid(selection) {
+function currColor(curriculum) { return CURR_COLOR[String(curriculum)] || "#34495e"; }
+function typeFlag(s) { return /\bLAB/i.test(s.name || "") ? "💻" : "📖"; }
+function flags(s) { return (KIND_FLAG[s.kind] || "") + " " + typeFlag(s); }
+
+function weekGrid(selection, color) {
   const all = selection.flatMap((s) => s.meetings);
   let from = 9, to = 21;
   for (const m of all) {
@@ -158,28 +164,28 @@ function weekGrid(selection) {
   }
   const total = (to - from) * HOUR_PX;
   const hours = h("div", { class: "hours", style: "height:" + total + "px" });
-  for (let i = 0; i <= to - from; i++) {
-    hours.append(h("span", { style: "top:" + i * HOUR_PX + "px", text: String(from + i).padStart(2, "0") + ":00" }));
+  for (let i = 0; i < to - from; i++) {
+    hours.append(h("div", { class: "time-label", style: "top:" + i * HOUR_PX + "px;height:" + HOUR_PX + "px",
+      text: String(from + i).padStart(2, "0") + ":00" }));
   }
-  const cols = META.days.map((d) => {
-    const col = h("div", { class: "col", style: "height:" + total + "px;--hh:" + HOUR_PX + "px" });
+  const cols = META.days.map((d, di) => {
+    const col = h("div", { class: "col" + (di % 2 ? " alt" : ""), style: "height:" + total + "px;--hh:" + HOUR_PX + "px" });
     for (const s of selection) {
       for (const m of s.meetings) {
         if (m.day !== d.id) continue;
         const top = (toMin(m.start) - from * 60) * HOUR_PX / 60;
         const ht = Math.max(18, (toMin(m.end) - toMin(m.start)) * HOUR_PX / 60 - 2);
-        const hue = hueOf(s.code);
         col.append(h("div", {
           class: "block", title: s.name + " (" + s.code + ") — " + s.section + " — " + meetingText(m),
-          style: "top:" + top + "px;height:" + ht + "px;background:hsl(" + hue + ",45%,90%);border-left-color:hsl(" + hue + ",40%,35%)",
-        }, h("b", { text: s.name || s.code }),
+          style: "top:" + top + "px;height:" + ht + "px;border-left-color:" + color,
+        }, h("b", {}, h("i", { text: flags(s) + " " }), s.name || s.code),
           h("span", { text: s.section + " · " + m.start + "–" + m.end + (m.room ? " · " + m.room : "") })));
       }
     }
     return col;
   });
   return h("div", { class: "scroll" }, h("div", { class: "grid" },
-    h("div", { class: "gh" }), META.days.map((d) => h("div", { class: "gh", text: d.label })),
+    h("div", { class: "class-header" }), META.days.map((d) => h("div", { class: "class-header", text: d.label })),
     hours, cols));
 }
 
@@ -190,13 +196,16 @@ function download(name, obj) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-const KIND = { retake: "Tekrar", compulsory: "Zorunlu", elective: "Seçmeli", optional: "İsteğe bağlı" };
-
-function courseRow(s) {
-  return h("tr", {},
-    h("td", { text: s.code }), h("td", { text: s.name }), h("td", { text: KIND[s.kind] || s.kind || "-" }),
-    h("td", { text: s.section }), h("td", { class: "num", text: s.ects ?? "-" }),
-    h("td", {}, s.meetings.map((m) => h("div", { text: meetingText(m) }))));
+function courseCard(s, color) {
+  const tip = [KIND[s.kind], s.ects != null ? s.ects + " AKTS" : null].filter(Boolean).join(" · ");
+  return h("div", { class: "course-card", title: tip },
+    h("div", { class: "card-color-bar", style: "background:" + color }),
+    h("div", { class: "card-main" },
+      h("div", { class: "c-code", style: "color:" + color, text: s.code }),
+      h("div", { class: "c-name" }, s.name || s.code, h("span", { class: "c-sube", text: " (" + s.section + ")" })),
+      h("div", { class: "c-meta", text: flags(s) + " " + (KIND[s.kind] || "") + " · " + (s.ects ?? "-") + " AKTS" })),
+    h("div", { class: "c-time-container" }, s.meetings.map((m) => h("div", { class: "c-time", text: dayLabel(m.day) + " " + m.start + "–" + m.end }))),
+    h("div", { class: "c-room-container" }, s.meetings.map((m) => h("div", { class: "c-room", text: m.room || "-" }))));
 }
 
 function renderResult(profile, r) {
@@ -221,12 +230,14 @@ function renderResult(profile, r) {
   if (r.warnings && r.warnings.length) out.push(msgBox("warn", "Uyarılar", r.warnings));
 
   if (r.selection.length) {
-    const head = h("thead", {}, h("tr", {}, ["Kod", "Ders", "Tür", "Şube", "AKTS", "Saatler"].map((t, i) =>
-      h("th", { class: i === 4 ? "num" : "", text: t }))));
-    const body = h("tbody", {}, r.selection.map(courseRow));
+    const color = currColor(profile.curriculum);
     out.push(h("div", { class: "card" }, h("h3", { text: "Seçilen dersler" }),
-      h("div", { class: "scroll" }, h("table", {}, head, body))));
-    out.push(h("div", { class: "card" }, h("h3", { text: "Haftalık program" }), weekGrid(r.selection)));
+      h("div", { class: "cards" }, r.selection.map((s) => courseCard(s, color))),
+      h("div", { class: "legend-bar" },
+        h("span", { text: "Müfredat " + profile.curriculum, style: "color:" + color + ";font-weight:bold" }),
+        h("span", { text: "💎 zorunlu" }), h("span", { text: "🧩 seçmeli" }), h("span", { text: "🔁 tekrar" }),
+        h("span", { text: "➕ isteğe bağlı" }), h("span", { text: "📖 teori" }), h("span", { text: "💻 lab" }))));
+    out.push(h("div", { class: "card" }, h("h3", { text: "Haftalık program" }), weekGrid(r.selection, color)));
   }
 
   if (r.not_placed && r.not_placed.length) {

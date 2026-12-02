@@ -127,6 +127,14 @@ section; elective courses with no admissible section now appear in the group rea
 "152117130-A: Fri 14:00-17:00 is in unavailable hours" (was missing); sv_check 13/13 pruned==full;
 mutation M0 survived, M1-M8 unchanged; validator on example valid.
 
+Round 6 (M79 via chief-a, solver back in our area): alternatives() step 1 = best selection whose
+elective set differs from, and is not a subset of, every earlier scenario's (one exact search each);
+step 2 = old ranking (_ranked_alternatives) when step 1 finds none. Evidence: year 3, 2024, electives
+{"Teknik Seçmeli 2": 1}, live page -> 152118634-A / 152118635-A / 152118660-A, 30 ECTS, 4 days, 2 h
+each, validator valid x3. run_all 11 PASS 0 DRIFT; selftest 0 failed; sv_check 13/13 pruned==full;
+mutation verdicts unchanged; T1-T8 scenarios=3 <= 0.01 s each, same scenarios as the old code.
+("Teknik Seçmeli 1" has only 152117135 on the page, so it cannot give 3 different electives.)
+
 Open questions for the member:
 1. Graduate and '*' courses reach an undergraduate via want_courses too, not only extra_courses (M40 rule).
 2. T7 asks for Friday as a SOFT wish; the profile has only hard unavailability.

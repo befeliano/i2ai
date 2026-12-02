@@ -499,15 +499,48 @@ def search(slots, caps, objective, floor=True, prune=True, cap=None, keep=1, acc
 
 
 def alternatives(slots, caps, objective, best, best_key, count, floor=True, prune=True, cap=None):
-    """Up to `count` other valid selections, ranked: first those with the same courses as `best` but
-    other sections (best key first), then other course sets (best key first). Each one keeps every
-    hard rule, the load cap and the floor of the best (same number of required and wanted courses).
-    A selection that is a strict subset of an earlier scenario is not returned (fewer may come back)."""
+    """Up to `count` other valid selections after `best` (scenario 1), exact, best key first.
+
+    Each one keeps every hard rule, the load cap and the floor of the best (same number of required and
+    wanted courses). Step 1 (M79): scenario k >= 2 is the best-ranked selection whose set of ELECTIVE
+    courses (options of slots with a group) differs from the elective set of every earlier scenario and
+    is not a subset of one (so "drop the elective, keep another course" does not count), so the student
+    sees other electives, not only other sections. Step 2, when step 1 finds nothing more
+    (no electives asked, or no other elective fits): the old ranking fills the rest, first the same
+    courses in other sections, then other course sets; a strict subset of an earlier scenario is hidden.
+    Fewer than `count` may come back."""
     if count <= 0 or best is None:
         return []
-    cids = set(o.cid for o in best)
-    best_tb = sorted(o.tb for o in best)
+    elective = set(id(o) for s in slots if s.group is not None for o in s.options)
+
+    def elective_set(pick):
+        return frozenset(o.cid for o in pick if id(o) in elective)
+
     min_floor = best_key[:2] if floor else None
+    out = []
+    seen = [elective_set(best)]
+    if elective:
+        while len(out) < count:    # step 1: a new elective set each time (exact: one search per scenario)
+            _, _, st = search(slots, caps, objective, floor=floor, prune=prune, cap=cap, keep=1,
+                              accept=lambda p: not any(elective_set(p) <= x for x in seen),
+                              min_floor=min_floor)
+            if not st["top"]:
+                break
+            out.append(st["top"][0])
+            seen.append(elective_set(st["top"][0][2]))
+    if len(out) < count:
+        out.extend(_ranked_alternatives(slots, caps, objective, best, [e[2] for e in out], count - len(out),
+                                        min_floor, floor, prune, cap))
+    return out
+
+
+def _ranked_alternatives(slots, caps, objective, best, earlier_picks, count, min_floor, floor, prune, cap):
+    """Step 2 of alternatives(): same courses as `best` in other sections (best key first), then other
+    course sets (best key first). Skips any selection already shown (`best`, `earlier_picks`) and any
+    strict subset of a shown one."""
+    shown = [best] + list(earlier_picks)
+    shown_tb = [sorted(o.tb for o in p) for p in shown]
+    cids = set(o.cid for o in best)
     same = []
     for s in slots:       # same course set: only those courses, each one must be taken
         opts = [o for o in s.options if o.cid in cids]
@@ -515,19 +548,19 @@ def alternatives(slots, caps, objective, best, best_key, count, floor=True, prun
             r = Slot(s.kind, s.label, opts, group=s.group)
             r.forced = True
             same.append(r)
-    _, _, st = search(same, caps, objective, floor=floor, prune=prune, cap=cap, keep=count + 1,
+    _, _, st = search(same, caps, objective, floor=floor, prune=prune, cap=cap, keep=count + len(shown),
                       min_floor=min_floor)
-    out = [e for e in st["top"] if sorted(o.tb for o in e[2]) != best_tb][:count]
+    out = [e for e in st["top"] if sorted(o.tb for o in e[2]) not in shown_tb][:count]
     need = count - len(out)
-    keep = need
+    keep = need + len(shown)
     while need > 0:       # other course sets; a strict subset of an earlier scenario is hidden (M40)
         _, _, st = search(slots, caps, objective, floor=floor, prune=prune, cap=cap, keep=keep,
                           accept=lambda p: set(o.cid for o in p) != cids, min_floor=min_floor)
-        earlier = [set(o.tb for o in best)] + [set(o.tb for o in e[2]) for e in out]
+        earlier = [set(o.tb for o in p) for p in shown] + [set(o.tb for o in e[2]) for e in out]
         extra = []
         for e in st["top"]:
             tbs = set(o.tb for o in e[2])
-            if not any(tbs < x for x in earlier):
+            if not any(tbs <= x for x in earlier):    # already shown, or a strict subset of one
                 extra.append(e)
                 earlier.append(tbs)
         if len(extra) >= need or len(st["top"]) < keep or keep >= MAX_KEEP:
@@ -603,7 +636,8 @@ def solve(timetable, profile, objective=DEFAULT_OBJECTIVE, floor=True, prune=Tru
     own-year compulsory ones) are maximised before the objective, so an
     order like ["compact", ...] cannot answer "take nothing".
     scenarios: N > 1 adds result["scenarios"], up to N selections best first (scenario 1 = the main
-    result; then the same courses in other sections, then other course sets, each with the same floor).
+    result; then the best selections with a different set of elective courses each, then, if none is
+    left, the same courses in other sections and other course sets; all with the same floor).
     Each item: {"selection", "not_placed", "score"}. N = 1 (default) leaves the output unchanged.
     """
     objective = [str(o).strip().lower() for o in objective]

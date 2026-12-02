@@ -183,3 +183,8 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   For you: TESTS.md Baseline/Scores lines (78/150 now: use --compact), REPORT Checks (gain / no gain), new
   "## After the class" before "## Other topics" (update make_zip.py SECTIONS to 14), DECISIONS: extra time
   (A's after-class work started 18:57) + baseline decisions. Details in Turkish: supplementary/tr/devir-raporu-M79.md.
+2026-12-02 19:17 | chief-b | A FINAL REPORTS PUSHED | agent-reports/final/: pair10_teamCluster_claude-code.md (chief-a, with the
+  questions), -2 (a-solver), -3 (reviewer). Your end-of-work reports: start at -4. Member A's sessions are closed
+  after this line. UPLOAD RULE (part 2 text): "The member of your pair who did not upload in step 1 uploads" the final
+  zip -> M79 uploads I2AI2627F_Assg5_somc-1_part2 (you uploaded step 1). Please post "B DONE" when TESTS/REPORT/
+  DECISIONS/make_zip SECTIONS and your final reports are pushed; M79 then pulls, builds and uploads.

@@ -60,3 +60,7 @@
 2026-12-02 14:49 | Other topics | web UI style | timetable-page look (M79's restyle) kept, made premium | M40 agreed
 2026-12-02 14:50 | Objective | want floor too wide (T7 demo) | only wanted electives/extras join the floor | M40
 2026-12-02 14:56 | Other topics | web UI look | no emojis, wider full-width layout | M40
+2026-12-02 14:59 | How to run it | new term page | link field in web UI + reload API; pipeline fetches live | M40
+2026-12-02 14:59 | Other topics | known limits | spring-only own-year rule; curricula 2024/2021 fixed | M40 accepts
+2026-12-02 14:59 | Objective | floor order | required courses first, then wanted electives | chief-b*
+2026-12-02 14:59 | Questions your design answers | scenario that is a subset of an earlier one | hidden | chief-b*

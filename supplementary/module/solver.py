@@ -237,6 +237,14 @@ def build_model(timetable, profile):
         slots.append(Slot("retake", code, opts, rejected=reasons))
 
     # 2. own-year compulsory courses; same curriculum group = equivalent, one slot
+    # Term from the data (the fall page has no semester meta tag): if most compulsory courses of the
+    # student's template sit in odd semesters, the page is a fall term and year y means semester 2y-1.
+    sems = []
+    for c in courses:
+        t = (c.get("curricula") or {}).get(cur) or {}
+        if t.get("type") == "compulsory" and str(t.get("semester") or "").isdigit():
+            sems.append(int(t["semester"]))
+    fall_term = sum(1 for s in sems if s % 2) > len(sems) / 2.0
     groups = {}
     order = []
     for c in courses:
@@ -244,7 +252,7 @@ def build_model(timetable, profile):
         if not tpl or tpl.get("type") != "compulsory":
             continue
         if undergrad:     # own year = spring semester of that year in the student's template (M79, Q2)
-            if str(tpl.get("semester")) != str(2 * int(year)):
+            if str(tpl.get("semester")) != str(2 * int(year) - (1 if fall_term else 0)):
                 continue
         elif str(c.get("year")) != year:      # YL / Dk: no semester numbering, use the page column
             continue

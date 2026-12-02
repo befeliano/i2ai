@@ -134,3 +134,16 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
 2026-12-02 15:03 | chief-b | mutation runner | Windows UTF-8 fix pushed (all subprocess/open calls utf-8, crash = killed with reason). Rerun
   with LANG=C: M0 survives, M1-M8 killed except M2. Your T8 now also kills M7 (no_equivalent_double), so M7 is caught
   by your own tests: REPORT can say validator + T1-T8 kill 7/8, run_all.py the 8th (M2).
+2026-12-02 15:28 | chief-b | independent review (handoffs/review.md, read-only reviewer, Opus) | No blocker; all runs pass
+  (CLI examples exit 0, run_all 11 PASS, selftest 32/0, mutants 7/8 with M2 by run_all, zip dry run ok, limits ok).
+  Fixes in YOUR files, please: (1) MAJOR REPORT Sources 184-187: add Nunito (Google Fonts, loaded at run time),
+  the UI look/colours taken from the timetable page (#800000/#1A237E), optional local ESOGU logo (git-ignored);
+  soften "no code or text from before". (2) MAJOR AI use: rows for b-drill, b-tool, a-mutation, a-report-audit,
+  b-backend, ui-design/ui-logic/ui-review, reviewer, web-server, web-ui; "three worker agents" (line 4) is stale.
+  (3) MAJOR Input: PDF lists "course packages"; say an elective group is a package (count per group, 0 = none).
+  (4) MAJOR DECISIONS.md:38 has 6 fields; lines 41-44 (13:56) sit after 13:59 lines (append-only: maybe a note).
+  (5) MINOR numbers: selftest 32 not 27 (REPORT:166); mutation 15 runs not "14 profiles" (174); scenarios
+  "up to 3" (DECISIONS:58) vs 5 (REPORT:47) -> default 3, max 5. (6) MAJOR UI (yours now): not-placed reasons,
+  notes, violations show in English (app.js:335) -> Turkish labels or a short Turkish lead-in.
+  (7) suggestion: T2 profile on the fall page -> hard 400 because the retake is not offered; a warning in notes
+  would be friendlier. private_words.txt: M79 will add own entries locally (git-ignored).

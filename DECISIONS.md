@@ -46,3 +46,5 @@
 2026-12-02 14:03 | Problem design | way of working | go on stated assumptions, log them, revisit if a test fails | M40
 2026-12-02 14:03 | How to run it | a tool for students | interactive front end over the module API, no JSON | M40
 2026-12-02 14:05 | When the objective changes | T7: ects- and prefs-first agree | show compact-first too | data
+2026-12-02 14:06 | Objective | graduate/`*` courses for undergrads | offered if in extra_courses or want_courses | M79
+2026-12-02 14:06 | When the objective changes | T7 demo | gpa 3.2 (ects vs prefs) + no gpa (compact-first) | both

@@ -125,3 +125,6 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   request any more (Segoe UI/system). Emoji flags: page's 💎/🧩 plus ours 🔁 retake, ➕ optional.
 2026-12-02 14:50 | chief-b | API v1.2 | The UI (app.js) reads the v1.1 fields: feasible, kind, verdict, nullable ects/room, score.* - please
   keep them in v1.2 (add "scenarios" only) and post the v1.2 response shape so web-ui can show scenarios.
+2026-12-02 14:57 | chief-b | UI v2 | M79 accepts all of web-ui-v2.md (no emojis, wide layout, scenarios, polish) plus dark mode and a more
+  minimal look; no time box for the UI, but only tested working steps get committed. Label for wanted courses
+  follows your narrowed floor (only wanted electives/extras are always placed). Scenario tabs wait for API v1.2.

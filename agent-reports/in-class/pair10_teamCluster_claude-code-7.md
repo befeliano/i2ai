@@ -31,7 +31,7 @@
 
 ## Other agents and sessions
 - This session started no subagents [record: no Agent tool calls].
-- chief-a (Claude Code session "wayt-ef", M79's main session): led member A's work, relayed every M79 decision to
+- chief-a (Claude Code session, M79's main session): led member A's work, relayed every M79 decision to
   this session from 13:54 on, ran git and made the commits [context].
 - a-parser, a-cli: member A's other worker sessions, named in AGENTS.md; this session did not message them.
   chief-a reported that a-parser wrote contract v1.2 and v1.3 [context].

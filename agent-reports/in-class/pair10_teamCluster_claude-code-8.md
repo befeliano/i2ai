@@ -18,7 +18,7 @@
 
 ## Other agents and sessions
 - This session started no subagents.
-- chief-a (session "wayt-ef", member A's main session): led the work, relayed M79's decisions, did all git
+- chief-a (member A's main session): led the work, relayed M79's decisions, did all git
   commits, asked for every task in this session.
 - a-parser and a-solver (member A's worker sessions): mentioned by chief-a; a-parser writing contract v1.2,
   a-solver adding the load cap. No direct contact from this session.

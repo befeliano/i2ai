@@ -2,7 +2,7 @@
 
 Checks chosen by member B (M40), 2026-12-02: section exists; no overlap (minute level); P1+P2 together;
 one section per course; unavailable hours avoided; unwanted courses/instructors absent; retake placed;
-equivalent courses not doubled; load cap (30 ECTS, 45 for a high GPA).
+equivalent courses not doubled; load cap (30 ECTS, 45 for a high GPA); exclude codes absent.
 
 Input follows supplementary/contracts/CONTRACT.md v1.0:
   selection: list of page keys "<code>-<section>" built from selection[].code + .section
@@ -17,7 +17,10 @@ import re
 from collections import defaultdict
 from itertools import combinations
 
-from page_reader import norm
+try:  # package import (from supplementary/: validator.checks) or flat import (inside validator/)
+    from .page_reader import norm
+except ImportError:
+    from page_reader import norm
 
 # Load cap (M40, 2026-12-02): 30 ECTS; 45 ECTS when gpa >= 3.00; no gpa in the profile -> 30.
 # A course with no ECTS on the page (graduate courses, code "*") counts as T + U hours (M40, 2026-12-02).
@@ -121,6 +124,18 @@ def unwanted_absent(chosen: list[dict], student: dict) -> list[dict]:
     return out
 
 
+def exclude_absent(chosen: list[dict], student: dict) -> list[dict]:
+    """Codes in the profile's 'exclude' (already passed) must not be selected (M40, 2026-12-02 13:55)."""
+    bad = set(student.get("exclude", []))
+    hits = sorted({m["code"] for m in chosen if m["code"] in bad})
+    return [_v("exclude_absent", f"excluded course {c} is in the selection") for c in hits]
+
+
+def curriculum_of(student: dict) -> str:
+    """Missing or empty curriculum -> "2024" (DECISIONS 2026-12-02 14:03)."""
+    return str(student.get("curriculum") or "2024")
+
+
 def retake_placed(chosen: list[dict], student: dict) -> list[dict]:
     codes = {m["code"] for m in chosen}
     return [_v("retake_placed", f"retake course {c} is not in the selection")
@@ -130,7 +145,7 @@ def retake_placed(chosen: list[dict], student: dict) -> list[dict]:
 def no_equivalent_double(chosen: list[dict], student: dict) -> list[dict]:
     """Two different compulsory courses filling the same requirement group (e.g. Turkish II and its special
     section) in the student's curriculum template."""
-    tpl = str(student.get("curriculum", ""))
+    tpl = curriculum_of(student)
     groups = defaultdict(set)
     for m in chosen:
         info = m["templates"].get(tpl)
@@ -161,7 +176,7 @@ def load_cap(chosen: list[dict], student: dict) -> tuple[list[dict], list[str]]:
         if m["course_id"] in seen:
             continue
         seen.add(m["course_id"])
-        e, src = ects_of(m, student.get("curriculum", ""))
+        e, src = ects_of(m, curriculum_of(student))
         if e is None:
             unknown.append(m["key"])
             continue
@@ -187,6 +202,7 @@ def validate(selection: list[str], student: dict, meetings: list[dict]) -> dict:
     violations += unavailable_avoided(chosen, student)
     violations += unwanted_absent(chosen, student)
     violations += retake_placed(chosen, student)
+    violations += exclude_absent(chosen, student)
     violations += no_equivalent_double(chosen, student)
     cap_viol, notes = load_cap(chosen, student)
     violations += cap_viol

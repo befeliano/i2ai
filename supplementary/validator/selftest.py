@@ -11,6 +11,7 @@ import sys
 
 import page_reader
 from checks import validate
+from validate import validate_selection
 
 # A clash-free 1st-year (spring, 2024 curriculum) selection built by hand from the page times.
 # Back-to-back meetings on purpose: 152112011-A Thu 09-11 and 152112017-B-P2 Thu 11-13 must not clash.
@@ -59,7 +60,28 @@ def cases(meetings):
         # No ECTS on the page -> T+U hours: base 27 + *-A (2+0) = 29; + graduate 503012601 (3+0) = 32 > 30.
         ("graduate course counted by T+U hours", VALID + ["503012601-A"], s, False, "load_cap"),
         ("same, gpa 3.0 (cap 45)", VALID + ["503012601-A"], {**s, "gpa": 3.0}, True, None),
+        ("excluded (passed) course selected", VALID, {**s, "exclude": ["152112019"]}, False, "exclude_absent"),
+        ("excluded course not selected", VALID, {**s, "exclude": ["152114021"]}, True, None),
+        # no curriculum -> 2024: the special Turkish II section exists only in the 2024 template
+        ("no curriculum, twins still caught (2024 default)", VALID + ["151012213-A"],
+         {k: v for k, v in s.items() if k != "curriculum"}, False, "no_equivalent_double"),
     ]
+
+
+def as_doc(keys):
+    """Page keys -> contract selection document ("*-A" -> code "*", section "A")."""
+    return {"selection": [dict(zip(("code", "section"), k.split("-", 1))) for k in keys]}
+
+
+def function_cases(meetings, html):
+    """validate_selection(): the function the tool calls. Same verdicts as validate()."""
+    s = dict(STUDENT)
+    yield "fn: valid doc, meetings given", validate_selection(as_doc(VALID), s, meetings=meetings), True, None
+    yield ("fn: invalid doc (twin + unknown section), meetings given",
+           validate_selection(as_doc(VALID + ["151012213-A", "152112020-C"]), s, meetings=meetings),
+           False, "no_equivalent_double")
+    yield ("fn: valid doc, page read by the function" + (" (html)" if html else " (live)"),
+           validate_selection(as_doc(VALID), s, html_file=html), True, None)
 
 
 def main() -> int:
@@ -68,8 +90,9 @@ def main() -> int:
     args = ap.parse_args()
     meetings = page_reader.load(html_file=args.html)
     failed = 0
-    for name, sel, student, want_valid, want_check in cases(meetings):
-        r = validate(sel, student, meetings)
+    runs = [(n, validate(sel, st, meetings), v, c) for n, sel, st, v, c in cases(meetings)]
+    runs += list(function_cases(meetings, args.html))
+    for name, r, want_valid, want_check in runs:
         fired = {v["check"] for v in r["violations"]}
         ok = r["valid"] == want_valid and (want_check is None or want_check in fired)
         failed += not ok

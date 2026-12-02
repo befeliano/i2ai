@@ -35,3 +35,4 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   Please keep those two signatures stable (or post here before changing). Curriculum default is now 2024
   (DECISIONS 14:03): if the profile has no "curriculum", please default to "2024" in cli/solver too.
   Still waiting for the solver with load cap / T+U / twins / Q9 / Q12 — please post when pushed.
+2026-12-02 14:10 | chief-a | minor | b-tests: T6 (YL, 3 courses) score shows "placed": 0 with 3 courses selected; please check. TESTS.md done (T1-T7, all valid).

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ders Seçim Asistanı</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-in">
+      <h1>Ders Seçim Asistanı</h1>
+      <div class="top-meta" id="source-info">Ders programı yükleniyor…</div>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <section class="card" id="form-card">
+      <h2>Tercihleriniz</h2>
+      <div id="load-error" class="msg error" hidden></div>
+      <form id="form" autocomplete="off" novalidate>
+        <div class="row3">
+          <label class="field"><span>Sınıf</span><select id="year"></select></label>
+          <label class="field"><span>Müfredat</span><select id="curriculum"></select></label>
+          <label class="field"><span>Not ortalaması (isteğe bağlı)</span>
+            <input id="gpa" type="text" inputmode="decimal" placeholder="örn. 2,85"></label>
+        </div>
+
+        <fieldset class="field">
+          <legend>Hedef</legend>
+          <div id="objective" class="radios"></div>
+        </fieldset>
+
+        <details class="group" open>
+          <summary>Meşgul olduğunuz saatler</summary>
+          <p class="hint">Derse gidemeyeceğiniz gün ve saat aralıkları.</p>
+          <div id="busy-rows"></div>
+          <button type="button" class="btn secondary small" id="busy-add">+ Aralık ekle</button>
+        </details>
+
+        <details class="group">
+          <summary>Seçmeli dersler</summary>
+          <p class="hint">Her grup için kaç ders istediğinizi yazın (0 = istemiyorum).</p>
+          <div id="electives" class="electives"></div>
+        </details>
+
+        <details class="group">
+          <summary>İstenen dersler <span class="count" id="c-want"></span></summary>
+          <div id="p-want"></div>
+        </details>
+
+        <details class="group">
+          <summary>Tekrar alınacak dersler <span class="count" id="c-retakes"></span></summary>
+          <div id="p-retakes"></div>
+        </details>
+
+        <details class="group">
+          <summary>Geçilmiş dersler <span class="count" id="c-passed"></span></summary>
+          <div id="p-passed"></div>
+        </details>
+
+        <details class="group">
+          <summary>Kaçınılacak öğretim üyeleri <span class="count" id="c-avoid"></span></summary>
+          <div id="p-avoid"></div>
+        </details>
+
+        <div class="actions">
+          <button type="submit" class="btn primary" id="solve-btn">En iyi seçimi bul</button>
+          <button type="button" class="btn secondary" id="reload-btn" title="Formu sıfırlar">Sayfayı yeniden yükle</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="results" aria-live="polite">
+      <div class="card placeholder" id="placeholder">
+        <p>Tercihlerinizi girip <strong>En iyi seçimi bul</strong> düğmesine basın.</p>
+      </div>
+      <div id="result-body" hidden></div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">Ders programı sayfası her çalıştırmada canlı okunur; her seçim bağımsız doğrulayıcıdan geçer.</footer>
+  <script src="app.js"></script>
+</body>
+</html>

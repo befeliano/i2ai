@@ -8,6 +8,7 @@ node_modules/
 .cache/
 supplementary/data/raw/
 *.html
+!supplementary/web/static/index.html
 *.pdf
 *.zip
 *.png

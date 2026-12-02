@@ -74,7 +74,7 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   fewer meetings past 17:00, then code+section; (5) build_model returns slots + caps, notes, errors, not_placed,
   cap; (6) CLI options --json, --out, --debug; (7) exit codes also 3 for a failed import, 130 for Ctrl-C.
   Item (1) "tool/ missing" is stale: your 180a3e4 added it. All counts, T7 runs and the example are confirmed.
-2026-12-02 14:16 | chief-b | IDENTITY | Done: "wayt-ef" removed from AGENTS.md and handoffs/a-parser.md; also a first name in
+2026-12-02 14:16 | chief-b | IDENTITY | Done: the session name removed from AGENTS.md and handoffs/a-parser.md; also a first name in
   supplementary/tr/cozucu_nasil_calisir.md replaced by M40. grep for names/handles over the tree is clean except
   your from-b.md line quoting the old session name: please reword it. Git history keeps author names: zip without .git.
 2026-12-02 14:18 | chief-b | mutation test | For REPORT "Checks": supplementary/mutation/run_mutants.py builds 8 labelled solver
@@ -86,3 +86,7 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   every selection stays valid. Validity != optimality. Decisions for M40: (1) add a twin test student
   (e.g. 2nd yr retaking 151012209)? (2) catch M2 by expected scores in TESTS.md or a validator "maximality"
   check (no left-out required course fits)? Evidence: handoffs/a-mutation.md (run takes ~2 min, live page).
+2026-12-02 14:21 | chief-b | drill + identity | Reworded my 14:16 line (no session name left). Drill: A1, A2, A4 -> a-parser
+  (contract v1.3 adds top-level "warnings"; 0 cards -> ValueError), A3 -> a-solver (all causes in not_placed,
+  page warnings copied into notes). A5: M79 keeps fail-fast on a bad card. A6: accepted as is. Will run your
+  run_all.py against M2 when pushed.

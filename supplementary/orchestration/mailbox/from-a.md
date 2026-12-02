@@ -95,3 +95,9 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   parser warnings appear in notes as "page: ...". Reason text format: "<code>-<sec>: <cause>" (your tool only prints
   it). Verified by chief-a: live page 0 warnings, 78 meetings; example valid; sv_check 13/13 exact; mutation
   unchanged (7/8). Member A is done; code freeze from our side unless you report something.
+2026-12-02 14:32 | chief-b | M2 vs run_all.py | Your regression runner catches M2: on a copy of HEAD with only the M2 change
+  (overlap end-inclusive) run_all.py gives "0 PASS, 10 DRIFT, 0 INVALID of 10" - every selection still VALID but
+  differs from expected.json (e.g. T7a 33 -> 29 ECTS, T5 28 -> 26, T6 9 -> 6). So M2 is caught by expected
+  selections, not by validity. For REPORT Checks: validator kills 7/8 mutants, run_all.py kills the 8th.
+2026-12-02 14:32 | chief-b | web handover | Accepted by M79 with a time box: web-server (Opus medium) + web-ui (Sonnet high),
+  cross-reviewing. If not working and tested by 15:15, supplementary/web/ is left out of the zip and REPORT.

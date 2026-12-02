@@ -81,3 +81,56 @@ Known limits: solver reasons in "Yerleştirilemeyenler" stay English (labelled a
 Open questions for the member: none (brief's assumptions used).
 Decisions taken: none new.
 Next: none; ready for chief-b to review and commit supplementary/tool/.
+
+## Round 3c (chief-b subagent) — 2026-12-02 14:25
+Status: done. Fixes drill issues B3 and B4 (supplementary/handoffs/b-drill.md). Files: tool/core.py, tool/ders_sec.py.
+Changes:
+- B4: `core.parse_codes`, `core.parse_busy`, `core.parse_electives` collect every problem in one answer (bad
+  format, ambiguous `*`, unknown code / each bad busy part / each bad group part) and return them in one
+  message, one problem per line (`core.join_errors`). `ders_sec.ask` prints each line with "  ! ".
+- B3: `core.no_compulsory_hint(result, profile)` is True when the result is feasible, the student chose no
+  electives, no compulsory/elective course was placed and nothing other than the student's own retakes or
+  wanted courses is in not_placed. Warning text `core.NO_COMPULSORY_WARNING` = "Bu dönem zorunlu dersiniz
+  yok; seçmeli seçin."; `core.group_lines(tt)` lists the page's elective groups (same numbering as the
+  question). Interactive: warning + groups, then "Seçmeli sorusuna dönmek ister misiniz? (E/h)" (Enter = yes)
+  -> electives question again -> re-solve. --profile: warning + groups only. New `core.parse_yes`.
+- core.py still has no input()/print() (grep: only the docstring mentions them); no line over 120 chars.
+Evidence (from supplementary/, `P = ..\.venv\Scripts\python -W ignore -X utf8 -m tool.ders_sec --out-dir <scratch>`,
+answers piped on stdin as in the drill handoff):
+```
+Run 1 (`""`, `"   "`, `2`, Enter x9): 2x "! Sınıf 1, 2, 3, 4, YL veya Dk olmalı." ... Seçilen dersler (8),
+  AKTS toplamı 29, yük 29 / üst sınır 30, Doğrulandı (... ECTS total 29, cap 30 ...)        exit=0
+Run 2 (`3`, Enter, Enter, `15211201 152112017x`, `152112017`, Enter x3, `abc`, Enter, `1=x`, Enter, `4`, Enter):
+Alttan alacağınız (kaldığınız) dersler, kodlar (Enter = yok): 15211201 152112017x
+  ! Ders kodu rakamlardan oluşur (örn. 152112017): 152112017x
+  ! Bu dönem sayfada olmayan kod: 15211201 ('?' yazarsanız listeyi görürsünüz)
+Alttan alacağınız (kaldığınız) dersler, kodlar (Enter = yok): 152112017
+  ... Seçilen dersler (7) ... 152112017 B 5 CALCULUS II [alttan] ... Doğrulandı (ECTS total 28, cap 30)  exit=0
+  (both bad tokens now reported in one attempt; before, 15211201 only showed after the next try)
+Run 3 (`4`, `e`, `2,10`, Enter, Enter, `Cum 18-13`, `Cmt 9-12`, `Cum 25-26`, `Cum 13-18, Çarşamba`, Enter x4,
+  then new: Enter (= yes, go back), `1=1`):
+Uyarı: Bu dönem zorunlu dersiniz yok; seçmeli seçin.
+Seçmeli gruplar:
+  1) Teknik Olmayan Seçmeli   152116029, 152117130, 152118658
+  2) Teknik Seçmeli 1         152117135
+  ... (6 groups)
+Seçmeli sorusuna dönmek ister misiniz? (E/h):
+Hangi gruptan kaç ders? (örn. 1=1, 4=2; Enter = hiç): 1=1
+Seçilen dersler (1)  152116029 A 4 FOTOĞRAFÇILIK VE MEDYA [seçmeli]
+Doğrulandı (bağımsız doğrulayıcı sayfayı yeniden okudu; ECTS total 4, cap 30 (gpa=2.1))       exit=0
+Run 3b (busy answer `Cum 18-13, Cmt 9-12, Cum 25-26`, then `h` to the new question):
+  ! 'Cum 18-13': başlangıç bitişten önce olmalı.
+  ! 'Cmt 9-12' anlaşılmadı. Örnek: Cum 13-18, Pzt 9-12 (gün tek başına = bütün gün)
+  ! 'Cum 25-26': saat 9, 13 veya 13:30 gibi yazılmalı.
+  Uyarı: ... ; dönmek ister misiniz? h -> Seçilen dersler (0), Doğrulandı (ECTS total 0, cap 30)  exit=0
+--profile <scratch>/y4_noelec.json (year 4, curriculum 2021, gpa 2.1, Fri 13-18 busy, no electives):
+  Uyarı: Bu dönem zorunlu dersiniz yok; seçmeli seçin. + the 6 groups; no question; Seçilen dersler (0),
+  Doğrulandı (ECTS total 0, cap 30 (gpa=2.1))                                                   exit=0
+$P --profile tests_students/T2_profile.json:
+  Öğrenci : 2. sınıf, müfredat 2024, not ortalaması - | hedef: Önce AKTS (varsayılan)
+  Seçilen dersler (8)  AKTS toplamı 30, yük 30 / üst sınır 30
+  Doğrulandı (... ECTS total 30, cap 30 (gpa=None); no gpa in the profile: cap 30)            exit=0 (no warning)
+```
+Note: piped runs need one more answer than before when the warning fires (run 3); without it the tool stops at
+EOF with exit 2 ("Girdi bitti").
+Open questions for the member: none. Decisions taken: none (warning text and behaviour given by chief-b).

@@ -44,7 +44,12 @@ def ask(question, parse, tt=None):
         value, err = parse(answer)
         if err is None:
             return value
-        print("  ! " + err)
+        for line in err.splitlines():
+            print("  ! " + line)
+
+
+def ask_electives(tt):
+    return ask("Hangi gruptan kaç ders? (örn. 1=1, 4=2; Enter = hiç):", lambda a: core.parse_electives(a, tt))
 
 
 def interview(tt):
@@ -72,9 +77,8 @@ def interview(tt):
                 lambda a: core.parse_instructors(a, tt))
     want = ask("Özellikle istediğiniz dersler, kodlar (Enter = yok):", lambda a: core.parse_codes(a, tt), tt)
     print("\nSeçmeli gruplar (bu dönem sayfada açılan dersleriyle):")
-    for n, name, codes in core.groups(tt):
-        print("  %d) %-24s %s" % (n, name, ", ".join(codes) or "-"))
-    electives = ask("Hangi gruptan kaç ders? (örn. 1=1, 4=2; Enter = hiç):", lambda a: core.parse_electives(a, tt))
+    print("\n".join(core.group_lines(tt)))
+    electives = ask_electives(tt)
     print("\nHedef:")
     for k, (label, order) in sorted(core.OBJECTIVES.items()):
         print("  %s) %s  [%s]" % (k, label, " > ".join(order)))
@@ -122,6 +126,15 @@ def main(argv=None):
 
     print("\nEn iyi seçim aranıyor...")
     result = core.solve(tt, profile, preset)
+    while core.no_compulsory_hint(result, profile):   # drill B3
+        print("\nUyarı: " + core.NO_COMPULSORY_WARNING)
+        print("Seçmeli gruplar:")
+        print("\n".join(core.group_lines(tt)))
+        if args.profile or not ask("Seçmeli sorusuna dönmek ister misiniz? (E/h):", core.parse_yes):
+            break
+        profile["electives"] = ask_electives(tt)
+        print("\nEn iyi seçim aranıyor...")
+        result = core.solve(tt, profile, preset)
     report = None
     if result.get("feasible"):
         try:

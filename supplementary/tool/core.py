@@ -44,6 +44,11 @@ def fold(text):
     return " ".join(text.casefold().split())
 
 
+def join_errors(errs):
+    """Several problems in one answer -> one message, one problem per line."""
+    return "\n".join(errs) if errs else None
+
+
 def split_list(text):
     return [t for t in re.split(r"[,;\s]+", text or "") if t]
 
@@ -160,13 +165,16 @@ def parse_codes(text, tt, allow_off_page=False):
                 codes.append(code)
         else:
             bad.append(tok)
+    errs = []   # every problem in the answer at once (drill B4), not one per attempt
     if form:
-        return None, "Ders kodu rakamlardan oluşur (örn. 152112017): %s" % ", ".join(form)
+        errs.append("Ders kodu rakamlardan oluşur (örn. 152112017): %s" % ", ".join(form))
     if star:
         stars = ", ".join(c["id"] for c in tt.get("courses", []) if c["code"] == "*")
-        return None, "'*' kodu iki farklı derse ait; hangisi olduğunu yazın: %s" % stars
+        errs.append("'*' kodu iki farklı derse ait; hangisi olduğunu yazın: %s" % stars)
     if bad and not allow_off_page:
-        return None, "Bu dönem sayfada olmayan kod: %s ('?' yazarsanız listeyi görürsünüz)" % ", ".join(bad)
+        errs.append("Bu dönem sayfada olmayan kod: %s ('?' yazarsanız listeyi görürsünüz)" % ", ".join(bad))
+    if errs:
+        return None, join_errors(errs)
     return codes, None
 
 
@@ -177,21 +185,26 @@ def off_page_codes(text, tt):
 
 def parse_busy(text):
     """'Cum 13-18, Pzt 9-12, Sal' -> [{"day": "Fri", "start": "13:00", "end": "18:00"}, ...]."""
-    slots = []
+    slots, errs = [], []
     for part in [p.strip() for p in re.split(r"[,;]+", text or "") if p.strip()]:
         m = re.fullmatch(r"(\S+)(?:\s+(\S+)\s*-\s*(\S+))?", part.replace("–", "-"))
         if not m or fold(m.group(1)) not in DAY_ALIASES:
-            return None, ("'%s' anlaşılmadı. Örnek: Cum 13-18, Pzt 9-12 (gün tek başına = bütün gün)" % part)
+            errs.append("'%s' anlaşılmadı. Örnek: Cum 13-18, Pzt 9-12 (gün tek başına = bütün gün)" % part)
+            continue
         day = DAY_ALIASES[fold(m.group(1))]
         if m.group(2):
             start, end = _time(m.group(2)), _time(m.group(3))
             if not start or not end:
-                return None, "'%s': saat 9, 13 veya 13:30 gibi yazılmalı." % part
+                errs.append("'%s': saat 9, 13 veya 13:30 gibi yazılmalı." % part)
+                continue
             if start >= end:
-                return None, "'%s': başlangıç bitişten önce olmalı." % part
+                errs.append("'%s': başlangıç bitişten önce olmalı." % part)
+                continue
         else:
             start, end = WHOLE_DAY
         slots.append({"day": day, "start": start, "end": end})
+    if errs:
+        return None, join_errors(errs)
     return slots, None
 
 
@@ -208,15 +221,30 @@ def parse_instructors(text, tt):
 def parse_electives(text, tt):
     """'1=1, 4=2' (group number = how many courses) -> {page group name: count}."""
     table = {str(n): name for n, name, _ in groups(tt)}
-    out = {}
+    out, errs = {}, []
     for part in split_list((text or "").replace(" =", "=").replace("= ", "=")):
         m = re.fullmatch(r"(\d+)(?:=|:|x)(\d+)", part)
         if not m:
-            return None, "'%s' anlaşılmadı. Örnek: 1=1, 4=2 (grup numarası = ders sayısı)" % part
-        if m.group(1) not in table:
-            return None, "Grup numarası %s yok; 1 ile %d arası olmalı." % (m.group(1), len(table))
-        out[table[m.group(1)]] = out.get(table[m.group(1)], 0) + int(m.group(2))
+            errs.append("'%s' anlaşılmadı. Örnek: 1=1, 4=2 (grup numarası = ders sayısı)" % part)
+        elif m.group(1) not in table:
+            errs.append("Grup numarası %s yok; 1 ile %d arası olmalı." % (m.group(1), len(table)))
+        else:
+            out[table[m.group(1)]] = out.get(table[m.group(1)], 0) + int(m.group(2))
+    if errs:
+        return None, join_errors(errs)
     return {k: v for k, v in out.items() if v > 0}, None
+
+
+def parse_yes(text, default=True):
+    """'e'/'h' answer; Enter = default."""
+    key = fold(text)
+    if key == "":
+        return default, None
+    if key in ("e", "evet", "y", "yes"):
+        return True, None
+    if key in ("h", "hayir", "n", "no"):
+        return False, None
+    return None, "Lütfen 'e' (evet) ya da 'h' (hayır) yazın."
 
 
 def parse_objective(text):
@@ -296,6 +324,26 @@ def verify(result, profile, url=DEFAULT_URL):
         sys.path.insert(0, SUPP)
     from validator import validate_selection
     return validate_selection(result, profile, url=url)
+
+
+NO_COMPULSORY_WARNING = "Bu dönem zorunlu dersiniz yok; seçmeli seçin."
+
+
+def no_compulsory_hint(result, profile):
+    """Drill B3: True when the student got no compulsory course this term (none placed and none left
+    unplaced, e.g. a 4th-year student) and chose no electives, so the result is valid but empty of
+    required work. Unplaced retakes or wanted courses do not count as compulsory."""
+    if not result.get("feasible") or profile.get("electives"):
+        return False
+    if any(s.get("kind") in ("compulsory", "elective") for s in result.get("selection", [])):
+        return False
+    own = set(profile.get("retakes") or []) | set(profile.get("want_courses") or [])
+    return all(n.get("code") in own for n in result.get("not_placed") or [])
+
+
+def group_lines(tt):
+    """Lines listing the page's elective groups with their offered codes (numbered as in the question)."""
+    return ["  %d) %-24s %s" % (n, name, ", ".join(codes) or "-") for n, name, codes in groups(tt)]
 
 
 # ---------------------------------------------------------------- Turkish report

@@ -30,11 +30,13 @@ of which ~470 KB is a base64 favicon/QR image. The page is static HTML + one inl
 - HARD "Department meeting": 09:00-12:00 on one day, department theory courses.
 - SOFT "Department events": 12:00-13:00 on one day.
 - Lunch (12-13) and evening (after 17/18) shading on every day.
-These are rules the scheduler (a genetic algorithm) used to place sections. The page already obeys
-them, so for a student they matter only as optional preferences ("keep lunch free"), not as constraints.
+These are rules the scheduler (a genetic algorithm) used to place sections. CORRECTED after b-audit
+(handoffs/b-audit.md D2-D5): the page does NOT fully obey them. Dean's rule = Monday 16-18, yet 152112006-B
+and 151012214-E overlap it; the Friday 09-12 department meeting overlaps 4 meetings; the soft Thursday 12-13
+events slot overlaps 3. So "the cards already respect them" is not a valid reason to ignore them.
 
 ## 3. Counts
-- 78 meetings, 56 course codes (incl. `*`), 114 template blocks (59 in 2021, 55 in 2024).
+- 78 meetings, 55 distinct codes but 56 courses: code `*` is two courses (b-audit D1), 114 template blocks (59 in 2021, 55 in 2024).
 - Meetings per column: 1st 21, 2nd 16, 3rd 15, 4th 13, master's 8, PhD 5.
 - Days: Mon 12, Tue 15, Wed 24, Thu 18, Fri 9.
 - Undergraduate compulsory courses mostly have two sections (A, B) at different times; electives one.
@@ -62,7 +64,8 @@ these cases. Which one gives way is an objective decision (open_questions.md Q8)
 
 ## 6. Pitfalls for the parser
 - Split sections: Calculus II section A = meetings P1 and P2; both must be taken together.
-- Code `*` (Social Elective II) has no tooltip curriculum data, sections `A` and `*`.
+- Code `*` is TWO courses: `*-A` Social Elective II (1st yr) and `*-*` Rectorate Non-Field Elective II
+  (3rd yr); no tooltip curriculum data. Keying on code alone merges them (corrected after b-audit D1).
 - Same requirement, different codes: Turkish II vs special Turkish II; Atatürk II vs its special section.
 - Courses in only one template (e.g. Design Processes only 2024, Mobile Programming only 2021).
 - A course listed in a semester that is not a spring semester (Design Processes, Yarıyıl 5).

@@ -63,7 +63,7 @@ Draft, from profiling the live page on 2026-12-02 (details: supplementary/analys
   requirement group, semester number, credits, ECTS, and theory + lab hours.
 - Page-wide: time overlays (lunch, evening, hard rules such as a dean's 16:00-18:00 block) and a script
   object `SECMELI_GRUPLARI` listing which course codes count for each elective group.
-- 78 meetings, 56 course codes: 1st yr 21, 2nd 16, 3rd 15, 4th 13, master's 8, PhD 5 meetings.
+- 78 meetings, 55 codes (56 courses: `*` is two): 1st yr 21, 2nd 16, 3rd 15, 4th 13, master's 8, PhD 5 meetings.
 - Difficulties found: two curricula with different rules for the same course; one section may have two
   meetings (Calculus II P1+P2); a course with code `*`; Turkish lower-casing (I/İ) in attributes;
   "special" sections of the same requirement (Turkish II and its special section); TBD and rotating

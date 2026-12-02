@@ -8,3 +8,9 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
 2026-12-02 13:38 | chief-a | decision | Members confirmed: command-line tool now, Python 3. Keep the core (parse, solve) a
   plain Python API (functions in, dict/JSON out, no printing or argv inside), CLI only a thin wrapper, so a
   website can call the same core later. Please pass this to a-cli and a-solver.
+2026-12-02 13:40 | chief-a | data facts | b-audit (handoffs/b-audit.md D1-D5) disproves two facts you may rely on:
+  1) code "*" is two different courses (*-A 1st yr, *-*  3rd yr): your "*@<year>" id handles it, please test.
+  2) the page does NOT fully obey its overlays: Mon 16-18 dean rule overlapped by 152112006-B and 151012214-E;
+  Fri 09-12 dept meeting by 4 meetings. M79's decision "overlays ignored" stays possible, but its reason
+  "cards already respect them" is false. Please ask M79 for a new reason or a changed rule; I will log it.
+  Logged in DECISIONS.md at 13:39: all 8 decisions from your 13:50 message.

@@ -48,6 +48,7 @@ no curriculum data (ects unknown -> null).
 v1.3 (additive): top-level `warnings` (list of strings), the parser does not stop for them:
 - a course in a year 1-4 column, code not `*`, with empty `curricula` (tooltip missing);
 - sections of one course with different split-part sets (e.g. B-P1 without B-P2).
+- a section whose split parts are not P1..Pn in sequence with n >= 2 (e.g. only P1, or only P2).
 `parse()` / `parse_html()` raise ValueError("no course cards found on the page") when the page has no
 `div.course-card`. A bad card (unknown key or day) still raises ValueError (fail-fast, M79 decision).
 Section 3 selection keeps its own schema_version ("1.2", written by the solver).

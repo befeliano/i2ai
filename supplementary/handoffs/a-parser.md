@@ -96,3 +96,6 @@ mut_a1 (tooltips of 152114021 removed) -> "152114021 (year 2): no curriculum dat
 (152112017-B-P2 removed) -> "152112017: sections have different split parts (A: P1+P2; B: P1)"; mut_a2 (no cards)
 -> ValueError; via cli on a local http server -> "page: cannot read timetable ... (ValueError: no course cards
 found on the page)", exit 3. Open: A4 misses a one-section course with only P1 (no other section to compare).
+A4b (M79 via chief-a: option b): warn when a section's parts are not P1..Pn with n >= 2. Evidence (parse_html):
+mut_a4b_single (only 152112017-A-P1 left) -> "152112017-A: split parts not P1..Pn in sequence (P1)";
+mut_a4b_gap (both sections only P2) -> one warning per section (P2); live page: 56/55/76/78, warnings: 0.

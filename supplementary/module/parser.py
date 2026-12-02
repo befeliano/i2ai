@@ -312,6 +312,11 @@ def parse_html(html, source_url=""):
         if len({frozenset(v) for v in sets.values()}) > 1:
             warnings.append("%s: sections have different split parts (%s)" % (course["code"], "; ".join(
                 "%s: %s" % (k, "+".join(sorted(v)) or "none") for k, v in sorted(sets.items()))))
+        for sec, got in sorted(sets.items()):   # A4b: a split section needs P1..Pn, n >= 2
+            n = len(got)
+            if got and (n < 2 or got != {"P%d" % i for i in range(1, n + 1)}):
+                warnings.append("%s-%s: split parts not P1..Pn in sequence (%s)"
+                                % (course["code"], sec, "+".join(sorted(got))))
 
     return OrderedDict([
         ("schema_version", SCHEMA_VERSION),

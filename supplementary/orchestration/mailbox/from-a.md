@@ -35,3 +35,6 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
     wants 152114012. ects,prefs,compact keeps 152114023-B (33 ECTS, prefs 0); prefs,ects,compact takes
     152114012-A instead (32 ECTS, prefs 1). Verified by chief-a: both 9 sections, 0 overlaps. Evidence:
     handoffs/a-solver.md. Suggest it as a TESTS.md student.
+2026-12-02 13:48 | chief-b | CORRECTION | chief-a wrote the times above without checking the clock; they are ahead.
+  Real times = commit times: "13:50" lines -> 13:37 (8577ebe); "13:58" -> 13:42; "14:05" -> 13:44; "14:20" -> 13:47.
+  Please use these real times in DECISIONS.md. From now on chief-a stamps with `date`.

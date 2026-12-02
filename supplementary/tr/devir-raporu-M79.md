@@ -23,6 +23,35 @@ bir oturumda işi kaldığı yerden almak. Kodda değişiklik yok; Part 2 Step 1
 - Kurallar aynı: işçiler git kullanmaz, soruları şefe yollar; şef M79'a sorar, commit ve push eder.
   Mailbox: `supplementary/orchestration/mailbox/from-a.md` (yalnızca ekleme, saat `date` ile).
 
+## 2b. Dersten sonra — iş bölümü (M79 kararı, 2026-12-02 18:57)
+- Paralel çalışılmıyor, sırayla: önce **M79** kendi kısmını bitirip push eder, sonra **M40** GitHub'dan devam eder.
+- Dersten sonraki çalışma M79 tarafında 2026-12-02 18:57'de başladı (oturumlar `resume_a_agents.sh` ile açıldı).
+- **M79 (üye A):** `supplementary/module/baseline.py` (a-solver) — baseline seçimi, iki seçimin kendi hedefimizle
+  puanlanması, baseline'ın doğrulayıcı sonucu ve TESTS.md biçiminde hazır satırlar
+  (`python -m module.baseline --all tests_students`). İnceleme ajanı (reviewer) push'tan önce kontrol eder.
+- **M40 (üye B), M79'un push'undan sonra:** `run_all.py`'ye baseline skoru; TESTS.md'de her bloğa `Baseline:` ve
+  `Scores:` satırları; REPORT.md `## Checks` (kazanç ve kazanç olmayan durum) ve `## After the class` bölümü;
+  DECISIONS.md'ye ek süre ve nedeni; son olarak `Stage: end of work` raporları ve final zip'i M79'a bırakmak.
+- Final zip'i yine **M79** yükler (bkz. 3.6).
+
+### M79'un bitirdiği kısım (baseline) ve M40 için notlar
+- `supplementary/module/baseline.py`: (1) ödevin baseline'ı = bizim seçimdeki aynı dersler, kod sırası, sayfadaki
+  şube sırası, ilk çakışmasız kombinasyon, istekler yok; (2) güçlü baseline (M79 kararı) = yalnızca zorunluluklar
+  (tekrar + kendi yılın zorunluları + seçmeli kotası), istek yok, ECTS sınırına uyar. İkisi de bizim hedefimizle
+  puanlanır ve doğrulayıcıdan geçirilir; geçersizse karşılaştırma satırı bunu söyler.
+- Komutlar (`supplementary/` içinden): `../.venv/bin/python -m module.baseline --all tests_students` (tam çıktı),
+  `--all tests_students --compact` (TESTS.md için yalnızca Baseline/Scores + tek satır güçlü baseline;
+  etiket yok, blok sırası T1..T6, T7_nogpa, T7, T8).
+  T7'nin ikinci hedef sırası: `--profile tests_students/T7_profile.json --objective prefs,ects,compact`.
+- Sonuç özeti: ödevin baseline'ı 9 çalıştırmanın 7'sinde bizimkiyle aynı (aynı dersler, istekler ders kümesini
+  zaten belirliyor), T3 ve T5'te bizimki daha az boşluklu. Güçlü baseline'a göre bizimki ECTS, boşluk veya yerleşen
+  ders sayısında önde; T3'te baseline 1 ders fazla alıyor ama Cuma meşgul saatini çiğnediği için GEÇERSİZ, T5'te
+  kaçınılan hocanın dersini aldığı için GEÇERSİZ. "Kazanç yok" durumu: istekler ders kümesini zaten belirliyorsa ve
+  şube seçimi boşluk/gün değiştirmiyorsa (T1, T2, T4, T6, T7, T8 ödevin baseline'ında).
+- Dikkat (inceleme, handoffs/review.md "Part 2 baseline review"): TESTS.md 78/150 satır, tam çıktı 83 satır →
+  `--compact` kullan. REPORT'a `## After the class` eklenince `supplementary/tools/make_zip.py` SECTIONS listesi
+  14 başlığa güncellenmeli (M40'ın dosyası). `data/raw/` git'e girmez (bl_neg.json, sv_check.py zip'te yok).
+
 ## 3. Part 2 Step 2 — dersten sonra yapılacaklar (PDF'e göre)
 1. **Baseline:** Her test öğrencisi (T1–T8) için öğrencinin isteklerini kullanmayan basit bir seçim. Örnek:
    aynı dersler için kod sırasıyla ilk çakışmasız şube kombinasyonu. İki seçim **kendi hedefimizle** puanlanır

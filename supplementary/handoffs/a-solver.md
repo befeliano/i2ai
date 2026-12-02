@@ -135,6 +135,37 @@ each, validator valid x3. run_all 11 PASS 0 DRIFT; selftest 0 failed; sv_check 1
 mutation verdicts unchanged; T1-T8 scenarios=3 <= 0.01 s each, same scenarios as the old code.
 ("Teknik Seçmeli 1" has only 152117135 on the page, so it cannot give 3 different electives.)
 
+Part 2 step 2 (2026-12-02, after class; M79 via chief-a): supplementary/module/baseline.py (new; solver.py
+unchanged, last modified 15:35). baseline(): the courses of our selection, sorted by code, sections in page
+order, first clash-free combination; all wishes ignored. score(): the solver's key and score dict for any
+selection (model built with the hard wishes removed, prefs kept); compare() names the first key that differs.
+The validator judges the baseline on the same page copy (--html), so one fetch per run.
+Claim: on T1-T8 the baseline is never better; ours wins on gaps for T3 (1.0 vs 2.0 h) and T5 (5.0 vs 9.0 h),
+equal on every key for the other 7; every baseline is valid. Our score from score() equals the solver's for
+all 9 profiles. Because the baseline reuses OUR courses, wishes that drop a course (Friday, avoided
+instructor) also shape the baseline; a busy-hours profile shows the baseline breaking a hard wish:
+data/raw/bl_neg.json -> "Baseline valid: no (unavailable_avoided: 152114014-A Tue 11:00-13:00 ...)".
+Evidence (from supplementary/, ../.venv/bin/python):
+  -m module.baseline --all tests_students -> 9 blocks, 0 lines over 120 chars, 1.35 s wall in total
+  (one page fetch + 9 validator runs); solve + baseline + scoring 0.000-0.006 s per student
+  tests_students/run_all.py -> 11 PASS, 0 DRIFT, 0 INVALID of 11; validator/selftest.py -> 0 failed;
+  data/raw/sv_check.py -> 13/13 pruned==full:True
+
+Strong baseline (M79, 19:0x, keep both): baseline_required(): retakes + own-year compulsory slots (one
+course per curriculum group, solver's model) + elective quota (first N in code order); no wish at all; courses
+in code order, sections in page order, first section with no clash and within the load cap; else dropped
+(listed with the cause). Printed after the 3 TESTS lines as "Baseline (required, no wishes): ...".
+Claim (T1-T8): ours better on ects (T1, T5, T8: 27 vs 29/28/29 ECTS, cap drops 152114023), gaps (T2,
+T4, T7_nogpa), placed (T7: greedy retake section 152112017-A blocks 2 courses), wanted (T6, YL: no
+requirements, empty baseline). T3: the required baseline is better on placed (7 vs 6 courses) but INVALID
+(152116028-A in unavailable Friday hours); T5: also INVALID (avoided instructor teaches 152114012-A).
+Evidence: --all tests_students -> 0 lines over 120 chars, ~1.6 s wall (1 fetch, 18 validator runs);
+ours_matches_solver True x9; run_all 11 PASS 0 DRIFT; selftest 0 failed; sv_check 13/13; solver.py unchanged.
+Review fixes: Scores verdict names an invalid baseline ("baseline better on placed, but baseline INVALID
+(unavailable_avoided)"; "equal, but baseline INVALID (...)"); --compact = Baseline + Scores + one Required
+baseline line per student (35 lines for T1-T8 vs 102 in full form, 0 over 120 chars); score() matches by
+page id + section (code "*" = "*@1" / "*@3": a selection with "*"-A and "*"-* scores 2 courses).
+
 Open questions for the member:
 1. Graduate and '*' courses reach an undergraduate via want_courses too, not only extra_courses (M40 rule).
 2. T7 asks for Friday as a SOFT wish; the profile has only hard unavailability.

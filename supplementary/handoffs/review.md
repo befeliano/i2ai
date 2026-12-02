@@ -109,3 +109,73 @@ No BLOCKER. Limits, headings, zip pre-checks, all test runs pass. 4 MAJOR, about
   DECISIONS lines (29, 42) say "counts its T+U hours". Log the 2021 fallback as a decision or align.
 - Side effect of this review: running the documented `python -m tool.ders_sec --profile ... --hedef 2` created
   supplementary/tool/out/20261202_152636_{profil,secim}.json (git-ignored, not in the zip). Delete if unwanted.
+
+## Part 2 baseline review
+Date 2026-12-02, after class (reviewer session, read-only). Scope: module/baseline.py, handoffs/a-solver.md
+(part 2 section), tr/devir-raporu-M79.md section 2b, orchestration/resume_a_agents.sh. Runs from supplementary/
+with ../.venv/bin/python.
+
+### Verdict
+No BLOCKER. baseline.py does what the part 2 text and M79's second baseline ask, and the a-solver claims are true
+as written. 2 MAJOR (both about how the output goes into TESTS.md / REPORT.md, not about the code), 6 MINOR.
+
+### Findings
+1. MAJOR TESTS.md line budget: `--all tests_students` prints 83 content lines (headings and blank lines not
+   counted). TESTS.md has 78 lines now, so pasting everything gives about 160 > 150, and the file would not be
+   evaluated. Paste only `Baseline:` + `Scores:` (the `Selection:` line is already in each block) and at most a
+   one-line summary of the required baseline. Do not paste the `## Tn_profile.json (objective ...)` headings.
+   Then run check_limits.sh.
+2. MAJOR wording when the baseline is invalid: compare() ranks only on the objective key and ignores validity.
+   T3: "Scores: ours vs required baseline (...); baseline better on placed", but that baseline is INVALID
+   (152116028-A in unavailable Friday hours). data/raw/bl_neg.json: "equal on every key" for a baseline that
+   breaks busy hours. The next line says "valid: no", but a reader of only the Scores line (or REPORT Checks)
+   gets it wrong. Suggest the verdict text "baseline better on placed, but INVALID" (or rank invalid last), and
+   say it in REPORT Checks.
+3. MINOR T7 runs: --all uses one objective, so it covers T7a (T7_profile) and T7c (T7_nogpa) only. T7b and T7d
+   need `--profile tests_students/T7_profile.json --objective prefs,ects,compact` and
+   `--profile tests_students/T7_nogpa_profile.json --objective compact,ects,prefs` (all 3 objectives run fine,
+   see (2) of the checks).
+4. MINOR evidence outside the zip: data/raw/bl_neg.json and data/raw/sv_check.py are cited as evidence, but
+   data/raw/ is git-ignored and excluded from the zip. Either move them (e.g. tests_students/ or mutation/) or
+   cite them as local only.
+5. MINOR score() indexes options by (code, section): code `*` names two courses (both section A), so a `*`
+   course in a selection could be scored as the other one. No test student has one; note it or key by id.
+6. MINOR tr/devir-raporu-M79.md lines 27, 28, 39 are 125 / 121 / 122 characters. The limit is only for the three
+   graded files, but the brief asked for 120 here.
+7. MINOR devir-raporu 2b plans a REPORT.md section "## After the class". make_zip.py (SECTIONS, line 31/104)
+   accepts exactly the 13 part-1 headings, and the part-1 PDF fixes 13 sections. Add a 14th heading only if
+   the part 2 text asks for it, and then update make_zip.py SECTIONS too.
+8. MINOR baseline_required does not put retakes first (pure code order). Today the retake codes sort first,
+   and T7 shows the effect that is documented (152112017-A blocks 2 courses). A dropped retake would make
+   that baseline invalid (retake_placed); this is acceptable for a baseline, but say it in one line.
+
+### Checks against the brief
+(1) baseline() ignores every wish: `profile` is never read (baseline.py:52-92). Courses = our selection's codes,
+    sorted by (code, id); sections in page order. The parser keeps page order (152112005 is the one course
+    whose sections are not alphabetic). The first clash-free leaf of a depth-first search is returned; P1+P2
+    meetings are tested together. No load cap, which is right because the course set is ours. OK.
+(2) score() == solver: ours_matches_solver True for 27/27 (9 profiles x 3 objectives ects/prefs/compact
+    orders, --json). The key positions match solver._key (placed, wanted, then the order, then low); compare()
+    returns the first position that differs, with higher = better (days/gaps negated as in _key). OK. The
+    solver's late tie-break is not in the key, so "equal on every key" is correct.
+(3) baseline_required: build_model on {year, curriculum, gpa, retakes, exclude, electives}, so it uses the
+    solver's term logic. Fall page T1: 8 courses, equal to ours, valid. Optional slots are skipped; one course
+    per compulsory group (`filled`); the elective quota is checked per group; load cap checked per section
+    (o.load); otherwise dropped with reasons. Greedy = first section in page order that fits, as documented.
+    T4: quota met (short [], unfilled []). OK.
+(4) Runs: `-m module.baseline --all tests_students` exit 0, 9 blocks, 0 lines > 120 chars, 1.8 s. Numbers
+    plausible and equal to TESTS.md (T1 29, T2 30, T3 26, T4 23, T5 28, T6 9, T7 33, T7_nogpa 30, T8 29).
+    The a-solver claims (ours wins on gaps for T3 1.0 vs 2.0 and T5 5.0 vs 9.0, others equal, all baselines
+    valid; required-baseline results per student) all match the output. run_all: 11 PASS, 0 DRIFT, 0 INVALID.
+    selftest: 32 PASS, 0 failed. data/raw/sv_check.py: 13/13 pruned==full:True, overlaps 0.
+(5) No names, emails or user paths in the 4 files (grep). baseline.py is ASCII only, English, all lines <= 120;
+    a-solver.md and resume_a_agents.sh lines <= 120. resume_a_agents.sh: `bash -n` ok; idempotent (exits if
+    the tmux session exists); uses only `git rev-parse` (read-only); fallback path ~/projects/i2ai has no
+    user name in it.
+(6) TESTS lines are usable: "Selection:" / "Baseline:" / "Scores:" with an 11-space continuation indent, the
+    same as TESTS.md. Use them under findings 1-3.
+Re-check after fixes (a-solver): OK. --all and --all --compact exit 0, 0 lines > 120; compact = 35 lines. T3 and
+T5 now say "but baseline INVALID (...)"; Selection/Baseline lines unchanged vs the first run; run_all 11 PASS.
+Changed since the first review: only module/baseline.py, handoffs/a-solver.md, tr/devir-raporu-M79.md (+ this).
+MINOR: --compact prints no student label and sorts T7_nogpa before T7 (block 7 = T7_nogpa, block 8 = T7):
+map with care. tr/devir-raporu-M79.md now has 9 lines > 120 chars (27, 28, 39, 40, 45-48, 56; not graded).

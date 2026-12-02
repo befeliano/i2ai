@@ -1,0 +1,73 @@
+# Contract v1.0 — pair10_teamCluster (owner: chief-a / M79; changes only with a version bump + mailbox note)
+
+Three JSON shapes. Times are minutes from midnight (int). Days: "Mon" "Tue" "Wed" "Thu" "Fri".
+All text is Unicode NFC, original case from the card face / tooltip (not the lower-cased data-* text).
+
+## 1. Timetable (parser output: `parse(url) -> dict`, also `python -m module.parser URL` prints it)
+```json
+{
+  "schema_version": "1.0",
+  "source_url": "https://.../ders_programi.html",
+  "fetched_at": "2026-12-02T13:45:00Z",
+  "courses": [
+    {
+      "id": "152112017",                 // unique; equals code, except code "*" -> "*@<year>"
+      "code": "152112017",
+      "name": "CALCULUS II",
+      "year": "1",                       // data-sinif: "1".."4", "YL", "Dk"
+      "curricula": {                     // per tooltip template; a key is absent if the page lacks it
+        "2024": {"type": "compulsory", "group": "CALCULUS II", "semester": 2, "credit": null, "ects": 6,
+                 "theory": 4, "practice": 0},
+        "2021": {"type": "compulsory", "group": "...", "semester": 2, "credit": 4, "ects": 6,
+                 "theory": 4, "practice": 0}
+      },
+      "elective_groups": [],             // e.g. ["Teknik Seçmeli 1", "Teknik Seçmeli B"]
+      "sections": [
+        {
+          "section": "A",                // "A-P1"/"A-P2" collapse into section "A"
+          "instructors": ["Prof. Dr. ..."],
+          "instructor_external": false,
+          "instructor_tbd": false,
+          "rotation_with": [],           // other instructors when data-rotation-with is set
+          "meetings": [
+            {"key": "152112017-A-P1", "day": "Wed", "start": 780, "end": 960, "room": "386"},
+            {"key": "152112017-A-P2", "day": "Thu", "start": 540, "end": 720, "room": "386"}
+          ]
+        }
+      ]
+    }
+  ],
+  "elective_group_members": {"Teknik Seçmeli 1": ["152114xxx", "..."]},   // from SECMELI_GRUPLARI
+  "blocked": [{"name": "Dekanlık Kararı (Lisans)", "day": "Mon", "start": 960, "end": 1080, "kind": "hard"}]
+}
+```
+`blocked` is informational only (decision 13:45: overlays do not constrain students).
+
+## 2. Student profile (CLI input file, JSON)
+```json
+{
+  "year": 2,                              // 1-4, or "YL"/"Dk"
+  "curriculum": "2024",                   // "2024" | "2021"
+  "retakes": ["152112017"],               // failed lower-year course codes: hard, always placed
+  "exclude": [],                          // codes already passed / not to be offered
+  "unavailable": [{"day": "Fri", "start": "09:00", "end": "18:00"}],   // hard
+  "avoid_courses": [], "avoid_instructors": [],                         // hard (substring, case-insensitive)
+  "want_courses": [], "want_instructors": [],                           // soft: preference score
+  "electives": {"Teknik Seçmeli 1": 1},   // how many to take per group; missing = 0
+  "extra_courses": []                     // any other code the student wants considered (soft)
+}
+```
+
+## 3. Selection (solver/CLI output, JSON)
+```json
+{
+  "schema_version": "1.0",
+  "objective": ["ects", "prefs", "compact"],
+  "selection": [{"code": "152112017", "section": "A", "name": "CALCULUS II", "ects": 6,
+                 "meetings": [{"day": "Wed", "start": 780, "end": 960}]}],
+  "not_placed": [{"code": "152114015", "reason": "clashes with retake 152112017-A"}],
+  "score": {"ects": 30, "prefs": 2, "days": 4, "gaps": 3},
+  "feasible": true
+}
+```
+The validator needs only `selection[].code` + `selection[].section` plus the profile; the rest is explanation.

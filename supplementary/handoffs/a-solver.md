@@ -119,6 +119,14 @@ examples/profile_objective_demo.json has "gpa": 3.2 (M79 OK). sv_check 13 runs: 
 none over cap. Demo 33 (152114023) vs 32 (152114012), validator valid. Member B's T1-T7 (scratch profiles
 data/raw/T*_profile.json built from tests_students/*.md, no JSON profiles exist there): all valid.
 
+Round 5 (drill A3, b-drill.md): not_placed names every real cause per section: causes found before the
+search (unavailable hours, avoided instructor, no meetings) plus clash AND load cap for each admissible
+section; elective courses with no admissible section now appear in the group reason. Page
+`warnings` (contract v1.3) are copied into notes as "page: ...". Evidence: example ->
+"152114023-A: clashes with retake 152112017-B (Thu 11:00-13:00) and load cap 30 ECTS (selection 30 + 6 > 30)",
+"152117130-A: Fri 14:00-17:00 is in unavailable hours" (was missing); sv_check 13/13 pruned==full;
+mutation M0 survived, M1-M8 unchanged; validator on example valid.
+
 Open questions for the member:
 1. Graduate and '*' courses reach an undergraduate via want_courses too, not only extra_courses (M40 rule).
 2. T7 asks for Friday as a SOFT wish; the profile has only hard unavailability.

@@ -72,10 +72,11 @@ class Option(object):
 
 
 class Slot(object):
-    def __init__(self, kind, label, options, group=None):
+    def __init__(self, kind, label, options, group=None, rejected=None):
         self.kind = kind          # retake | compulsory | elective | optional
         self.label = label        # code(s) shown in not_placed
         self.options = options
+        self.rejected = list(rejected or [])    # sections refused before the search, with the cause
         self.group = group        # elective group name (cap applies) or None
         self.max_ects = max([o.ects for o in options] or [0])
         self.max_prefs = max([o.prefs for o in options] or [0])
@@ -219,7 +220,7 @@ def build_model(timetable, profile):
         if not opts:
             errors.append("retake %s has no admissible section (%s)" % (code, "; ".join(reasons)))
             continue
-        slots.append(Slot("retake", code, opts))
+        slots.append(Slot("retake", code, opts, rejected=reasons))
 
     # 2. own-year compulsory courses; same curriculum group = equivalent, one slot
     groups = {}
@@ -266,10 +267,11 @@ def build_model(timetable, profile):
         if not opts:
             not_placed.append({"code": label, "reason": "; ".join(reasons) or "no section"})
             continue
-        slots.append(Slot("compulsory", label, opts))
+        slots.append(Slot("compulsory", label, opts, rejected=reasons))
 
     # 3. electives: exactly N per group (fewer only if impossible)
     caps = {}
+    elective_rejected = {}    # group -> courses with no admissible section, with the cause
     members_map = timetable.get("elective_group_members") or {}
     for gname, n in (profile.get("electives") or {}).items():
         n = int(n or 0)
@@ -294,9 +296,12 @@ def build_model(timetable, profile):
             if course_avoided(c):
                 continue
             used.add(c["id"])
-            opts = options_for(c, pref_base(c), 0, [])
+            reasons = []
+            opts = options_for(c, pref_base(c), 0, reasons)
             if opts:
-                slots.append(Slot("elective", c["code"], opts, group=gname))
+                slots.append(Slot("elective", c["code"], opts, group=gname, rejected=reasons))
+            else:
+                elective_rejected.setdefault(gname, []).append("%s: %s" % (c["code"], "; ".join(reasons)))
 
     # 4. optional courses asked for by the student (soft); graduate ones ranked low
     for code in sorted(want | extra):
@@ -316,10 +321,10 @@ def build_model(timetable, profile):
             if not opts:
                 not_placed.append({"code": c["code"], "reason": "; ".join(reasons) or "no section"})
                 continue
-            slots.append(Slot("optional", c["code"], opts))
+            slots.append(Slot("optional", c["code"], opts, rejected=reasons))
 
     return {"slots": slots, "caps": caps, "notes": notes, "errors": errors, "not_placed": not_placed,
-            "cap": cap}
+            "cap": cap, "elective_rejected": elective_rejected}
 
 
 # ---------------------------------------------------------------- scoring
@@ -443,9 +448,14 @@ def search(slots, caps, objective, floor=True, prune=True, cap=None):
 
 # ---------------------------------------------------------------- explanation
 def _why_not(slot, chosen, cap=None):
-    """Reason a slot was left out: the chosen meetings each of its sections clashes with."""
+    """Why a slot was left out: every real cause for every section (drill A3).
+
+    Sections refused before the search (unavailable hours, avoided instructor, no meetings) keep the
+    cause found in options_for; each admissible section lists its clashes and the load cap, all that apply.
+    """
     taken = [(o, m) for o in chosen for m in o.meetings]
-    parts = []
+    load = sum(o.load for o in chosen)
+    parts = list(slot.rejected)
     for opt in slot.options:
         hits = []
         for m in opt.meetings:
@@ -454,13 +464,12 @@ def _why_not(slot, chosen, cap=None):
                     role = "retake " if o.kind == "retake" else ""
                     hits.append("%s%s-%s (%s)" % (role, o.code, o.section, meet_txt(tm)))
         tag = "%s-%s" % (opt.code, opt.section)
-        load = sum(o.load for o in chosen)
-        if not hits and cap is not None and load + opt.load > cap:
-            parts.append("%s: load cap %d ECTS (selection %d + %d > %d)" % (tag, cap, load, opt.load, cap))
-        elif hits:
-            parts.append("%s clashes with %s" % (tag, ", ".join(sorted(set(hits)))))
-        else:
-            parts.append("%s fits but lowers the objective" % tag)
+        causes = []
+        if hits:
+            causes.append("clashes with %s" % ", ".join(sorted(set(hits))))
+        if cap is not None and load + opt.load > cap:
+            causes.append("load cap %d ECTS (selection %d + %d > %d)" % (cap, load, opt.load, cap))
+        parts.append("%s: %s" % (tag, " and ".join(causes)) if causes else "%s fits but lowers the objective" % tag)
     return "; ".join(parts)
 
 
@@ -479,7 +488,7 @@ def solve(timetable, profile, objective=DEFAULT_OBJECTIVE, floor=True, prune=Tru
     slots, caps = model["slots"], model["caps"]
     out = {"schema_version": SCHEMA_VERSION, "objective": objective, "selection": [],
            "not_placed": list(model["not_placed"]), "score": {}, "feasible": False,
-           "notes": list(model["notes"])}
+           "notes": list(model["notes"]) + ["page: %s" % w for w in timetable.get("warnings") or []]}
     if model["errors"]:
         out["reason"] = "; ".join(model["errors"])
         return out
@@ -505,7 +514,8 @@ def solve(timetable, profile, objective=DEFAULT_OBJECTIVE, floor=True, prune=Tru
         got = sum(1 for o in pick for s in slots if s.group == g and o in s.options)
         if got < n:
             lst = [s for s in slots if s.group == g and not any(o in s.options for o in pick)]
-            why = "; ".join("%s: %s" % (s.label, _why_not(s, pick, cap)) for s in lst) or "no admissible course"
+            why = "; ".join(["%s: %s" % (s.label, _why_not(s, pick, cap)) for s in lst]
+                            + model["elective_rejected"].get(g, [])) or "no admissible course"
             out["not_placed"].append({"code": g, "reason": "elective group: %d of %d placed (%s)"
                                       % (got, n, why)})
     pick = sorted(pick, key=lambda o: o.tb)

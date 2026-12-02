@@ -516,7 +516,8 @@ def solve(timetable, profile, objective=DEFAULT_OBJECTIVE, floor=True, prune=Tru
                                               for m in o.meetings]})
     allm = [m for o in pick for m in o.meetings]
     days, gaps = day_gaps(allm) if allm else (0, 0)
-    out["score"] = {"placed": sum(1 for o in pick if o.kind != "optional"),
+    out["score"] = {"courses": len(pick),     # all chosen courses
+                    "placed": sum(1 for o in pick if o.kind != "optional"),   # required ones only (floor)
                     "ects": sum(o.ects for o in pick), "load": sum(o.load for o in pick),
                     "load_cap": cap, "prefs": sum(o.prefs for o in pick),
                     "days": days, "gaps": round(gaps / 60.0, 2)}

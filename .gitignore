@@ -1,9 +1,19 @@
+# regenerable or personal — keep out of git and the submission zip
 __pycache__/
 *.pyc
+.pytest_cache/
 .venv/
 venv/
 node_modules/
 .cache/
+supplementary/data/raw/
 *.html
 *.pdf
 *.zip
+*.png
+*.jpg
+*.jpeg
+*.gif
+.DS_Store
+CLAUDE.local.md
+.claude/settings.local.json

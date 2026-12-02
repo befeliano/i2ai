@@ -147,13 +147,14 @@ function meetingText(m) {
   return dayLabel(m.day) + " " + m.start + "–" + m.end + (m.room ? " · " + m.room : "");
 }
 
-const CURR_COLOR = { "2024": "#800000", "2021": "#1A237E" };
+const CURR_COLOR = { "2024": "var(--curr-2024)", "2021": "var(--curr-2021)" };
 const KIND = { retake: "Tekrar", compulsory: "Zorunlu", elective: "Seçmeli", optional: "İsteğe bağlı" };
-const KIND_FLAG = { compulsory: "💎", elective: "🧩", retake: "🔁", optional: "➕" };
+const KIND_FLAG = { compulsory: "💎", elective: "🧩" };  // the source page's flags; other kinds get a text tag
 
-function currColor(curriculum) { return CURR_COLOR[String(curriculum)] || "#34495e"; }
-function typeFlag(s) { return /\bLAB/i.test(s.name || "") ? "💻" : "📖"; }
-function flags(s) { return (KIND_FLAG[s.kind] || "") + " " + typeFlag(s); }
+function currColor(curriculum) { return CURR_COLOR[String(curriculum)] || "var(--curr-other)"; }
+function isLab(s) { return /\bLAB/i.test(s.name || ""); }
+function flags(s) { return KIND_FLAG[s.kind] || ""; }
+function tags(s) { return [KIND[s.kind] ? KIND[s.kind].toLocaleLowerCase("tr") : null, isLab(s) ? "lab" : null].filter(Boolean).join(" · "); }
 
 function weekGrid(selection, color) {
   const all = selection.flatMap((s) => s.meetings);
@@ -178,7 +179,7 @@ function weekGrid(selection, color) {
         col.append(h("div", {
           class: "block", title: s.name + " (" + s.code + ") — " + s.section + " — " + meetingText(m),
           style: "top:" + top + "px;height:" + ht + "px;border-left-color:" + color,
-        }, h("b", {}, h("i", { text: flags(s) + " " }), s.name || s.code),
+        }, h("b", {}, h("i", { text: flags(s) ? flags(s) + " " : "" }), s.name || s.code),
           h("span", { text: s.section + " · " + m.start + "–" + m.end + (m.room ? " · " + m.room : "") })));
       }
     }
@@ -203,7 +204,7 @@ function courseCard(s, color) {
     h("div", { class: "card-main" },
       h("div", { class: "c-code", style: "color:" + color, text: s.code }),
       h("div", { class: "c-name" }, s.name || s.code, h("span", { class: "c-sube", text: " (" + s.section + ")" })),
-      h("div", { class: "c-meta", text: flags(s) + " " + (KIND[s.kind] || "") + " · " + (s.ects ?? "-") + " AKTS" })),
+      h("div", { class: "c-meta", text: [flags(s), tags(s), (s.ects ?? "-") + " AKTS"].filter(Boolean).join(" · ") })),
     h("div", { class: "c-time-container" }, s.meetings.map((m) => h("div", { class: "c-time", text: dayLabel(m.day) + " " + m.start + "–" + m.end }))),
     h("div", { class: "c-room-container" }, s.meetings.map((m) => h("div", { class: "c-room", text: m.room || "-" }))));
 }
@@ -234,9 +235,8 @@ function renderResult(profile, r) {
     out.push(h("div", { class: "card" }, h("h3", { text: "Seçilen dersler" }),
       h("div", { class: "cards" }, r.selection.map((s) => courseCard(s, color))),
       h("div", { class: "legend-bar" },
-        h("span", { text: "Müfredat " + profile.curriculum, style: "color:" + color + ";font-weight:bold" }),
-        h("span", { text: "💎 zorunlu" }), h("span", { text: "🧩 seçmeli" }), h("span", { text: "🔁 tekrar" }),
-        h("span", { text: "➕ isteğe bağlı" }), h("span", { text: "📖 teori" }), h("span", { text: "💻 lab" }))));
+        h("span", { text: "Müfredat " + profile.curriculum, style: "color:" + color }),
+        h("span", { text: "💎 zorunlu" }), h("span", { text: "🧩 seçmeli" }))));
     out.push(h("div", { class: "card" }, h("h3", { text: "Haftalık program" }), weekGrid(r.selection, color)));
   }
 
@@ -304,3 +304,18 @@ $("reload-btn").addEventListener("click", async () => {
 });
 
 loadMeta();
+
+// ------------------------------------------------------------------ theme: Sistem -> Açık -> Koyu, saved in localStorage
+const THEMES = [["system", "Sistem"], ["light", "Açık"], ["dark", "Koyu"]];
+function savedTheme() { try { const t = localStorage.getItem("theme"); return t === "light" || t === "dark" ? t : "system"; } catch (e) { return "system"; } }
+function applyTheme(t) {
+  if (t === "system") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", t);
+  $("theme-btn").textContent = "Tema: " + THEMES.find((x) => x[0] === t)[1];
+}
+$("theme-btn").addEventListener("click", () => {
+  const cur = savedTheme(), next = THEMES[(THEMES.findIndex((x) => x[0] === cur) + 1) % THEMES.length][0];
+  try { if (next === "system") localStorage.removeItem("theme"); else localStorage.setItem("theme", next); } catch (e) { /* private mode */ }
+  applyTheme(next);
+});
+applyTheme(savedTheme());

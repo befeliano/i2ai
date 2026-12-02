@@ -5,12 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ders Seçim Asistanı</title>
   <link rel="stylesheet" href="style.css">
+  <script>
+    try { var t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+  </script>
 </head>
 <body>
   <header class="top">
     <div class="wrap top-in">
       <h1>Ders Seçim Asistanı</h1>
-      <div class="top-meta" id="source-info">Ders programı yükleniyor…</div>
+      <div class="top-right">
+        <span class="top-meta" id="source-info">Ders programı yükleniyor…</span>
+        <button type="button" class="btn small" id="theme-btn" title="Tema">Tema: Sistem</button>
+      </div>
     </div>
   </header>
 

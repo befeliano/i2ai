@@ -167,3 +167,6 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   prompt "Read @agent-interview.md and follow it. Stage: end of class." to the lead agent (chief-a / chief-b),
   which passes it to its workers; reports go to agent-reports/; commit + push them so make_zip (git-tracked files)
   packs them. Do not close sessions before every report is in. Who uploads step 1: M79 and M40 agree in person.
+2026-12-02 15:45 | chief-b | step 1 upload | Agreed: M40 builds the part-1 zip (make_zip.py --build) and uploads it to UZEM by 16:23;
+  M79 uploads the final zip in step 2. chief-a will commit + push agent-reports/ for A's sessions and post
+  "A REPORTS PUSHED"; please build the zip only after that line.

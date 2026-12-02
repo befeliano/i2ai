@@ -1,9 +1,10 @@
 # pair10_teamCluster
 ## AI use
 Both members (M40, M79) used Claude Code with Claude Opus 5.5. Each member ran one lead agent ("chief", high effort)
-and three worker agents (medium effort). Work was passed through files in the shared repository: briefs (task
-in), handoffs (result + evidence out), a versioned data contract, and one mailbox file per chief. Full setup:
-supplementary/orchestration/README.md; all briefs and handoffs are kept in supplementary/briefs and /handoffs.
+and three worker agents (medium effort). Agents could not message across the two PCs, so work passed through
+files in the shared repository: briefs (task in), handoffs (result + evidence out), a versioned data contract,
+and one mailbox file per chief. Full setup: supplementary/orchestration/README.md; all briefs and handoffs are
+kept in supplementary/briefs and /handoffs.
 | Agent | Purpose | Parts | How we verified its output |
 |---|---|---|---|
 | chief-b (M40) | open questions, page profile, DECISIONS.md, report | most | facts re-derived by b-audit |
@@ -49,6 +50,7 @@ REPORT.md, TESTS.md, DECISIONS.md   graded documents (limits checked by suppleme
 AGENTS.md, CLAUDE.md                rules every agent and member follows
 supplementary/
   module/          the module: parser.py (page -> data), solver.py (selection), cli.py (command line)
+  tool/            interactive student tool (asks in Turkish, no JSON by hand), uses module + validator
   validator/       independent checker: page_reader.py, checks.py, validate.py, selftest.py, examples/
   contracts/       CONTRACT.md: timetable, profile and selection JSON (versioned)
   examples/        example student profiles (incl. the objective-change demo)

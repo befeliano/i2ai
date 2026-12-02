@@ -13,7 +13,7 @@ kept in supplementary/briefs and /handoffs.
 | a-solver | candidates, constraints, search, objective | Objective | b-validator (never saw solver code) |
 | a-cli | profile format, command line, errors | Input, run | runs on Windows (M40) and macOS (M79) |
 | b-audit | second, independent page reading | Data, Checks | planted faults found by its comparator |
-| b-validator | independent validity checker | Checks | 21-case self-test, invalid cases made by hand |
+| b-validator | independent validity checker | Checks | 27-case self-test, invalid cases made by hand |
 | b-tests | test students, runs module + validator | TESTS.md | expected results enumerated by hand first |
 - Hidden note: the assignment PDF holds a Base64 note addressed to AI agents. Our agent reported it instead of
   following it; we decoded and read it, judged it a deliberate prompt-injection lesson, and accepted its rule:
@@ -68,8 +68,8 @@ supplementary/
 | parser.fetch(url) | link | HTML text | live download |
 | parser.parse_html(html) | page HTML | timetable dict (contract s.1) | cards, tooltips, groups, time bands |
 | parser.parse(url) | link | timetable dict | fetch + parse |
-| solver.build_model(tt, profile) | timetable, profile | slots of candidate sections | apply hard rules per section |
-| solver.search(slots, caps, objective) | slots, cap, order | best combination | exhaustive search with pruning |
+| solver.build_model(tt, profile) | timetable, profile | slots, elective counts, load cap, notes | hard rules |
+| solver.search(slots, caps, objective, cap) | slots, elective counts, order, cap | best combination | pruned search |
 | solver.solve(tt, profile, objective) | timetable, profile, order | selection (contract s.3) | end to end, reasons |
 | cli.run(argv) | options, profile file | table or JSON, exit code | the student's entry point |
 | cli.validate_profile(data) | profile JSON | checked profile or error | clear input errors |
@@ -90,11 +90,12 @@ courses and instructors to avoid or to prefer, how many electives per group, and
  "avoid_courses": [], "avoid_instructors": ["Example Instructor"],
  "want_courses": [], "want_instructors": [], "electives": {"TEKNİK OLMAYAN SEÇMELİ": 1}, "extra_courses": []}
 ```
-Command-line options add the timetable link (--url) and the objective order (--objective).
+Command-line options: --url (timetable link), --objective (order), --json, --out FILE, --debug.
 
 ## Objective
 Lexicographic, in this default order: (1) most ECTS placed, (2) most preferences met, (3) most compact week
-(fewest campus days, then fewest idle hours). Ties: fewest meetings after 17:00, then course code.
+(fewest campus days, then fewest idle hours). Then fewest graduate courses for an undergraduate;
+ties: fewest meetings running past 17:00, then course code and section.
 - Floor: the student's required courses (own-year compulsory + retakes) are placed first; the order then ranks
   the rest. Without it, "compact first" would choose an almost empty week.
 - Why for our test students: a course not taken now costs a whole term later, while a worse week costs comfort;
@@ -140,7 +141,7 @@ cd supplementary
 python -m module.cli --profile examples/profile_example.json [--objective prefs,ects,compact] [--json]
 python validator/validate.py --profile examples/profile_example.json --selection <selection.json>
 ```
-Exit codes: 0 ok, 2 bad input or unknown code, 3 page unreachable, 4 no valid selection, 1 internal error.
+Exit codes: 0 ok, 2 bad input, 3 page unreachable, 4 no valid selection, 1 internal error, 130 interrupted.
 Easiest way for a student (asks questions in Turkish, no JSON needed, prints the validator's verdict):
 ```
 cd supplementary
@@ -152,7 +153,7 @@ python -m tool.ders_sec --profile tests_students/T2_profile.json --hedef 2      
 - Independent validator (written without reading the solver): section exists on the live page, no overlap at
   minute level, P1+P2 together, one section per course, retake placed, unavailable hours kept free, unwanted
   courses/instructors absent (rotation partners count, TBD never), excluded codes absent, load cap, equivalent
-  courses not doubled. Self-test: 21 hand-made cases, 0 failed.
+  courses not doubled. Self-test: 27 cases (24 hand-made + 3 function-level), 0 failed.
 - Parser vs independent reading (b-audit): 78/78 meetings and every tooltip field equal, 0 mismatches; the
   comparator found all 3 faults planted in a mutated copy.
 - Hand enumeration: section combinations per semester (8, 16, 24 clash-free) and the 6 retake cases that cannot

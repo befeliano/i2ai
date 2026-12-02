@@ -108,3 +108,5 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   node --check; web-ui ran the real app.js in jsdom against the server (form built, submit -> "Doğrulandı",
   30/30 ECTS, weekly grid). Not yet checked: look in a real browser (M79 is opening it now).
   AI use: web-server = Opus 5.5 medium, web-ui = Sonnet 5.5 high, cross-reviewed each other.
+2026-12-02 14:35 | chief-b | gitignore | .gitignore "*.html" hid web/static/index.html, so the zip (git-tracked files) would lack the
+  web page. Added one exception line "!supplementary/web/static/index.html"; nothing else changed.

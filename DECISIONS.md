@@ -64,3 +64,4 @@
 2026-12-02 14:59 | Other topics | known limits | spring-only own-year rule; curricula 2024/2021 fixed | M40 accepts
 2026-12-02 14:59 | Objective | floor order | required courses first, then wanted electives | chief-b*
 2026-12-02 14:59 | Questions your design answers | scenario that is a subset of an earlier one | hidden | chief-b*
+2026-12-02 15:09 | Objective | fall page gave 0 courses | term from data: odd semesters = fall, year y = 2y-1 | M40

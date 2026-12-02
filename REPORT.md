@@ -155,6 +155,8 @@ python -m tool.ders_sec --profile tests_students/T2_profile.json --hedef 2      
 ```
 Web interface (same core, same validator): `python -m web.server --port 8000`, then open http://127.0.0.1:8000/
 A new term's page (e.g. 2027-28) can be loaded from the page's link field; the rest of the pipeline is unchanged.
+The term is read from the data (mostly odd semesters = fall), so fall and spring pages both work: on the
+2026-27 fall page years 1-3 get 10, 8 and 6 courses, all valid.
 
 ## Checks
 - Independent validator (written without reading the solver): section exists on the live page, no overlap at

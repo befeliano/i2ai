@@ -4,100 +4,237 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ders Seçim Asistanı</title>
+  <meta name="description" content="Ders programı sayfasını canlı okuyup tercihlerinize göre en iyi ders seçimini bulan asistan.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
   <link rel="stylesheet" href="style.css">
   <script>
     try { var t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
   </script>
 </head>
-<body>
-  <header class="top">
-    <div class="wrap top-in">
-      <h1>Ders Seçim Asistanı</h1>
-      <div class="top-right">
-        <span class="top-meta" id="source-info">Ders programı yükleniyor…</span>
-        <button type="button" class="btn small" id="theme-btn" title="Tema">Tema: Sistem</button>
-      </div>
+<body data-route="home">
+  <a class="skip-link" href="#main">Ana içeriğe geç</a>
+
+  <header id="topbar">
+    <div class="topbar-in">
+      <button type="button" id="sidebar-toggle" aria-expanded="false" aria-controls="sidebar" aria-label="Menüyü aç veya kapat"><span class="burger"></span></button>
+      <nav id="main-nav" aria-label="Ana gezinme">
+        <div class="nav-group nav-left">
+          <a class="nav-link" data-route="home" href="#/">Ana sayfa</a>
+          <a class="nav-link" data-route="panel" href="#/panel">Panel</a>
+        </div>
+        <a id="brand" href="#/" aria-label="ESOGU, ana sayfa"><span id="brand-text">ESOGU</span></a>
+        <div class="nav-group nav-right">
+          <a class="nav-link" data-route="about" href="#/hakkinda">Hakkında</a>
+          <a class="nav-link" data-route="contact" href="#/iletisim">İletişim</a>
+        </div>
+      </nav>
     </div>
   </header>
 
-  <main class="wrap layout">
-    <section class="card" id="form-card">
-      <h2>Tercihleriniz</h2>
-      <div id="load-error" class="msg error" hidden></div>
-      <div class="field source">
-        <label for="source-url"><span>Ders programı linki</span></label>
-        <div class="source-row">
-          <input id="source-url" type="text" inputmode="url" placeholder="https://…/ders_programi.html">
-          <button type="button" class="btn" id="reload-btn">Yükle</button>
-        </div>
-        <div class="err" id="err-url" role="alert" hidden></div>
-        <div class="hint" id="loaded-at"></div>
+  <aside id="sidebar" aria-label="Yan menü">
+    <p class="side-title">Ders Seçim Asistanı</p>
+    <nav class="side-nav" aria-label="Sayfalar">
+      <a class="side-link" data-route="home" href="#/">Ana Sayfa</a>
+      <a class="side-link" data-route="panel" href="#/panel">Panel</a>
+      <a class="side-link" data-route="about" href="#/hakkinda">Hakkında</a>
+      <a class="side-link" data-route="contact" href="#/iletisim">İletişim</a>
+    </nav>
+    <div id="side-anchors">
+      <p class="side-title">Panel bölümleri</p>
+      <div class="side-anchors-list">
+        <a class="side-anchor" data-anchor="form-card" href="#/panel">Tercihler</a>
+        <a class="side-anchor" data-anchor="sec-weekly" href="#/panel">Haftalık program</a>
+        <a class="side-anchor" data-anchor="sec-scenarios" href="#/panel">Senaryolar</a>
+        <a class="side-anchor" data-anchor="sec-notplaced" href="#/panel">Yerleştirilemeyenler</a>
       </div>
-      <form id="form" autocomplete="off" novalidate>
-        <div class="row2">
-          <label class="field"><span>Sınıf</span><select id="year"></select></label>
-          <label class="field"><span>Müfredat</span><select id="curriculum"></select></label>
+    </div>
+    <div class="side-foot">
+      <button type="button" class="btn small" id="theme-btn" title="Tema">Tema: Sistem</button>
+      <span>pair10_teamCluster</span>
+    </div>
+  </aside>
+  <div id="sidebar-backdrop"></div>
+
+  <main id="main" tabindex="-1">
+    <!-- ============ ANA SAYFA ============ -->
+    <section class="page" id="page-home" aria-labelledby="home-title">
+      <div class="hero">
+        <div>
+          <span class="eyebrow">Ders Seçim Asistanı</span>
+          <h1 id="home-title">Dönemlik ders seçiminizi birkaç adımda planlayın.</h1>
+          <p class="lead">Bölümün güncel ders programını canlı okur, boş saatlerinizi ve tercihlerinizi dikkate alır, çakışmasız ve doğrulanmış bir ders seçimi önerir.</p>
+          <a id="go-panel" class="btn primary big" data-route="panel" href="#/panel">Panele git</a>
         </div>
-
-        <fieldset class="field">
-          <legend>Hedef</legend>
-          <div id="objective" class="radios"></div>
-        </fieldset>
-
-        <details class="group" open>
-          <summary>Meşgul olduğunuz saatler</summary>
-          <p class="hint">Derse gidemeyeceğiniz gün ve saat aralıkları.</p>
-          <div id="busy-rows"></div>
-          <div class="err" id="err-busy" role="alert" hidden></div>
-          <button type="button" class="btn small" id="busy-add">Aralık ekle</button>
-        </details>
-
-        <details class="group">
-          <summary>Seçmeli dersler</summary>
-          <p class="hint">Her grup için kaç ders istediğinizi yazın (0 = istemiyorum).</p>
-          <div id="electives" class="electives"></div>
-          <div class="err" id="err-electives" role="alert" hidden></div>
-        </details>
-
-        <details class="group">
-          <summary>İstediğim dersler <span class="count" id="c-want"></span></summary>
-          <p class="hint">Seçmeli ve ek dersler kesin yerleşir. Kendi sınıfınızın zorunlu dersi için bu bir tercihtir.</p>
-          <div id="p-want"></div>
-        </details>
-
-        <details class="group">
-          <summary>Tekrar alınacak dersler <span class="count" id="c-retakes"></span></summary>
-          <div id="p-retakes"></div>
-        </details>
-
-        <details class="group" id="advanced">
-          <summary>Gelişmiş</summary>
-          <label class="field adv-field"><span>Not ortalaması (isteğe bağlı)</span>
-            <input id="gpa" type="text" inputmode="decimal" placeholder="örn. 2,85" aria-describedby="err-gpa">
-            <div class="err" id="err-gpa" role="alert" hidden></div></label>
-          <p class="sub">Geçilmiş dersler <span class="count" id="c-passed"></span></p>
-          <div id="p-passed"></div>
-          <p class="sub">Kaçınılacak öğretim üyeleri <span class="count" id="c-avoid"></span></p>
-          <div id="p-avoid"></div>
-        </details>
-
-        <div class="err" id="err-courses" role="alert" hidden></div>
-        <div id="form-errors" class="msg error" role="alert" hidden></div>
-        <div class="actions">
-          <button type="submit" class="btn primary" id="solve-btn">En iyi seçimi bul</button>
+        <div class="hero-art" aria-hidden="true">
+          <i class="n t"></i><i></i><i class="n2 t"></i><i></i><i class="n t3"></i>
+          <i></i><i class="n2"></i><i></i><i class="n t"></i><i></i>
+          <i class="n2 t"></i><i></i><i class="n"></i><i class="n2 t"></i><i></i>
+          <i></i><i class="n t"></i><i></i><i></i><i class="n2"></i>
         </div>
-      </form>
+      </div>
+
+      <ol class="steps" aria-label="Üç adımda kullanım">
+        <li class="reveal"><h3>Linki yükle</h3><p>Ders programı sayfasının bağlantısını girin; sayfa her seferinde canlı okunur.</p></li>
+        <li class="reveal"><h3>Tercihlerini gir</h3><p>Sınıfınızı, meşgul saatlerinizi, istediğiniz ve kaçınmak istediğiniz dersleri belirtin.</p></li>
+        <li class="reveal"><h3>Programını al</h3><p>Haftalık programınızı ve alternatif senaryoları görün, isterseniz yazdırın.</p></li>
+      </ol>
+
+      <div class="feature-row">
+        <div class="card reveal"><h3>Canlı ders programı</h3><p>Hiçbir kopya kullanılmaz; güncel sayfa her çalıştırmada yeniden okunur.</p></div>
+        <div class="card reveal"><h3>Bağımsız doğrulayıcı</h3><p>Her seçim, çözücüden ayrı yazılmış bir doğrulayıcıdan geçer.</p></div>
+        <div class="card reveal"><h3>Alternatif senaryolar</h3><p>En iyi seçimin yanında geçerli diğer şube ve ders kombinasyonları sunulur.</p></div>
+      </div>
     </section>
 
-    <section id="results" aria-live="polite">
-      <div class="card placeholder" id="placeholder">
-        <p>Tercihlerinizi girip <strong>En iyi seçimi bul</strong> düğmesine basın.</p>
+    <!-- ============ PANEL ============ -->
+    <section class="page" id="page-panel" aria-labelledby="panel-title" hidden>
+      <div class="page-head">
+        <h1 id="panel-title">Panel</h1>
+        <span class="top-meta" id="source-info">Ders programı yükleniyor…</span>
       </div>
-      <div id="result-body" hidden></div>
+      <div class="panel-layout">
+        <section class="card" id="form-card">
+          <h2>Tercihleriniz</h2>
+          <div id="load-error" class="msg error" hidden></div>
+          <div class="field source">
+            <label for="source-url"><span>Ders programı linki</span></label>
+            <div class="source-row">
+              <input id="source-url" type="text" inputmode="url" placeholder="https://…/ders_programi.html">
+              <button type="button" class="btn" id="reload-btn">Yükle</button>
+            </div>
+            <div class="err" id="err-url" role="alert" hidden></div>
+            <div class="hint" id="loaded-at"></div>
+          </div>
+          <form id="form" autocomplete="off" novalidate>
+            <div class="row2">
+              <label class="field"><span>Sınıf</span><select id="year"></select></label>
+              <label class="field"><span>Müfredat</span><select id="curriculum"></select></label>
+            </div>
+
+            <fieldset class="field">
+              <legend>Hedef</legend>
+              <div id="objective" class="radios"></div>
+            </fieldset>
+
+            <details class="group" open>
+              <summary>Meşgul olduğunuz saatler</summary>
+              <p class="hint">Derse gidemeyeceğiniz gün ve saat aralıkları.</p>
+              <div id="busy-rows"></div>
+              <div class="err" id="err-busy" role="alert" hidden></div>
+              <button type="button" class="btn small" id="busy-add">Aralık ekle</button>
+            </details>
+
+            <details class="group">
+              <summary>Seçmeli dersler</summary>
+              <p class="hint">Her grup için kaç ders istediğinizi yazın (0 = istemiyorum).</p>
+              <div id="electives" class="electives"></div>
+              <div class="err" id="err-electives" role="alert" hidden></div>
+            </details>
+
+            <details class="group">
+              <summary>İstediğim dersler <span class="count" id="c-want"></span></summary>
+              <p class="hint">Seçmeli ve ek dersler kesin yerleşir. Kendi sınıfınızın zorunlu dersi için bu bir tercihtir.</p>
+              <div id="p-want"></div>
+            </details>
+
+            <details class="group">
+              <summary>Tekrar alınacak dersler <span class="count" id="c-retakes"></span></summary>
+              <div id="p-retakes"></div>
+            </details>
+
+            <details class="group" id="advanced">
+              <summary>Gelişmiş</summary>
+              <label class="field adv-field"><span>Not ortalaması (isteğe bağlı)</span>
+                <input id="gpa" type="text" inputmode="decimal" placeholder="örn. 2,85" aria-describedby="err-gpa">
+                <div class="err" id="err-gpa" role="alert" hidden></div></label>
+              <p class="sub">Geçilmiş dersler <span class="count" id="c-passed"></span></p>
+              <div id="p-passed"></div>
+              <p class="sub">Kaçınılacak öğretim üyeleri <span class="count" id="c-avoid"></span></p>
+              <div id="p-avoid"></div>
+            </details>
+
+            <div class="err" id="err-courses" role="alert" hidden></div>
+            <div id="form-errors" class="msg error" role="alert" hidden></div>
+            <div class="actions">
+              <button type="submit" class="btn primary" id="solve-btn">En iyi seçimi bul</button>
+            </div>
+          </form>
+        </section>
+
+        <section id="results" aria-live="polite">
+          <div class="card placeholder" id="placeholder">
+            <p>Tercihlerinizi girip <strong>En iyi seçimi bul</strong> düğmesine basın.</p>
+          </div>
+          <div id="result-body" hidden></div>
+        </section>
+      </div>
     </section>
+
+    <!-- ============ HAKKINDA ============ -->
+    <section class="page" id="page-about" aria-labelledby="about-title" hidden>
+      <div class="page-head">
+        <span class="eyebrow">Hakkında</span>
+        <h1 id="about-title">Ders Seçim Asistanı ne yapar?</h1>
+      </div>
+      <div class="card prose">
+        <h2>Amaç</h2>
+        <p>Asistan, bölümün ders programı sayfasını okur ve sizin tercihlerinize göre dönem için en uygun ders ve şube seçimini bulur. Çıktı; ders kodları, şubeler ve haftalık programdır.</p>
+
+        <h2>Nasıl çalışır?</h2>
+        <ul>
+          <li><strong>Canlı sayfa:</strong> Ders programı sayfası her çalıştırmada bağlantıdan yeniden okunur; elde saklanan bir kopya girdi olarak kullanılmaz.</li>
+          <li><strong>Tercihler:</strong> Sınıf, müfredat, meşgul saatler, istenen ve istenmeyen dersler, öğretim üyeleri, tekrar alınacak ve geçilmiş dersler dikkate alınır.</li>
+          <li><strong>Hedef:</strong> AKTS, tercihler ve sıkışık hafta arasından hangisinin öncelikli olacağını siz seçersiniz.</li>
+          <li><strong>Bağımsız doğrulayıcı:</strong> Her seçim, çözücüden ayrı yazılmış bir doğrulayıcı tarafından yeniden kontrol edilir; sonuç &quot;Doğrulandı&quot; ya da ihlal listesi olarak gösterilir.</li>
+          <li><strong>Senaryolar:</strong> En iyi seçimin yanında geçerli alternatifler (aynı dersler farklı şubelerde, ya da farklı ders kümeleri) ayrı sekmelerde sunulur.</li>
+        </ul>
+
+        <h2>Sınırlar</h2>
+        <p>Ders programı sayfasında belirtilmeyen konularda takım kendi kararını verir ve kayıt altına alır. Sayfadaki içerik veri olarak okunur, hiçbir zaman komut olarak işlenmez. Sonuçlar bir öneridir; resmî kayıt için bölümün duyurularını da kontrol edin.</p>
+
+        <h2>Takım</h2>
+        <p><span class="tagline">pair10_teamCluster</span></p>
+      </div>
+    </section>
+
+    <!-- ============ İLETİŞİM ============ -->
+    <section class="page" id="page-contact" aria-labelledby="contact-title" hidden>
+      <div class="page-head">
+        <span class="eyebrow">İletişim</span>
+        <h1 id="contact-title">Ders ve takım</h1>
+      </div>
+      <div class="info-grid">
+        <div class="card reveal">
+          <h2>Takım</h2>
+          <dl class="facts">
+            <dt>Takım adı</dt><dd>pair10_teamCluster</dd>
+            <dt>Proje</dt><dd>Ders Seçim Asistanı</dd>
+            <dt>Kurum</dt><dd>ESOGU</dd>
+          </dl>
+        </div>
+        <div class="card reveal">
+          <h2>Ders</h2>
+          <dl class="facts">
+            <dt>Kapsam</dt><dd>Ders projesi: ders programından ders seçimi</dd>
+            <dt>Kaynak</dt><dd>Bölüm ders programı sayfası (canlı okunur)</dd>
+            <dt>Sürüm</dt><dd>Arayüz v3, API v1.2</dd>
+          </dl>
+        </div>
+        <div class="card reveal">
+          <h2>Geri bildirim</h2>
+          <p>Hata ya da öneri için ders kapsamında takımla iletişime geçin. Bu sayfada kişisel ad ve e-posta adresi paylaşılmaz.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer id="footer">Ders programı sayfası her çalıştırmada canlı okunur; her seçim bağımsız doğrulayıcıdan geçer.</footer>
   </main>
 
-  <footer class="wrap foot">Ders programı sayfası her çalıştırmada canlı okunur; her seçim bağımsız doğrulayıcıdan geçer.</footer>
+  <div id="toast-region" role="region" aria-label="Bildirimler" aria-live="polite"></div>
+  <script src="toast.js"></script>
+  <script src="router.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

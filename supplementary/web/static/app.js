@@ -1,6 +1,19 @@
 "use strict";
 // Ders Seçim Asistanı — plain JS, no framework. Page data is rendered with textContent only (never innerHTML).
 
+// toast.js and router.js are normally loaded by index.html; if not, load them here (toasts wait for toast.js).
+function loadScript(src) {
+  return new Promise((res) => {
+    const el = document.createElement("script");
+    el.src = src; el.onload = res; el.onerror = res; document.head.append(el);
+  });
+}
+const SCRIPTS_READY = Promise.all([
+  window.Toast ? null : loadScript("toast.js"),
+  window.Router ? null : loadScript("router.js"),
+]);
+function toast(kind, ...args) { return SCRIPTS_READY.then(() => window.Toast && window.Toast[kind](...args)); }
+
 const HOUR_PX = 48;
 let META = null;
 let LAST = null; // {profile, result}
@@ -295,7 +308,7 @@ function verdictBadge(feasible, v) {
     : h("span", { class: "badge bad", text: "İhlal var (" + v.violations.length + ")" });
 }
 
-function scenarioPanel(profile, r, sc, idx, all) {
+function scenarioPanel(profile, r, sc, idx, all, dir) {
   const color = currColor(profile.curriculum);
   const v = sc.verdict || { valid: false, violations: [], notes: [] };
   const out = [];
@@ -314,27 +327,28 @@ function scenarioPanel(profile, r, sc, idx, all) {
       h("div", { class: "legend-bar" },
         h("span", { text: "Müfredat " + profile.curriculum, style: "color:" + color }),
         h("span", { text: "Renk çubuğu ve ders kodu müfredatı gösterir." })),
-      h("h3", { text: "Haftalık program" }), weekGrid(sc.selection, color));
+      h("h3", { text: "Haftalık program", id: "sec-weekly" }), weekGrid(sc.selection, color));
   }
   if (sc.not_placed && sc.not_placed.length) {
-    out.push(h("h3", { text: "Yerleştirilemeyenler" }), h("div", { class: "scroll" }, h("table", {},
+    out.push(h("h3", { text: "Yerleştirilemeyenler", id: "sec-notplaced" }), h("div", { class: "scroll" }, h("table", {},
       h("thead", {}, h("tr", {}, h("th", { text: "Kod" }), h("th", { text: "Neden" }))),
       h("tbody", {}, sc.not_placed.map((n) => h("tr", {}, h("td", { text: n.code }), h("td", { text: n.reason })))))));
   }
   const notes = [...(idx === 0 ? (r.notes || []) : []), ...(v.notes || [])];
   if (notes.length) out.push(msgBox("note", "Notlar", notes));
-  return h("div", { class: "panel fade", id: "scenario-panel", role: "tabpanel" }, out);
+  return h("div", { class: "panel fade" + (dir > 0 ? " slide-next" : dir < 0 ? " slide-prev" : ""), id: "scenario-panel", role: "tabpanel" }, out);
 }
 
 function renderResult(profile, r) {
   const all = (r.scenarios && r.scenarios.length) ? r.scenarios.map((s, i) => Object.assign({ label: "Senaryo " + (i + 1) }, s))
     : [{ label: "Senaryo 1", selection: r.selection, not_placed: r.not_placed, score: r.score, verdict: r.verdict }];
   let cur = 0;
-  const sticky = h("div", { class: "sticky-summary" });
+  const sticky = h("div", { class: "sticky-summary", id: "sec-scenarios" });
   const holder = h("div", {});
   const label = r.objective ? r.objective.label : null;
 
   function show(i, focusTab) {
+    const dir = i === cur ? 0 : i > cur ? 1 : -1;
     cur = i;
     const sc = all[i];
     const summary = h("div", { class: "summary" }, verdictBadge(r.feasible, sc.verdict || { valid: false, violations: [] }),
@@ -353,7 +367,7 @@ function renderResult(profile, r) {
       kids.push(tabs);
     }
     sticky.replaceChildren(...kids);
-    holder.replaceChildren(scenarioPanel(profile, r, sc, i, all));
+    holder.replaceChildren(scenarioPanel(profile, r, sc, i, all, dir));
     if (focusTab) $("tab-" + i).focus();
   }
 
@@ -420,6 +434,7 @@ async function loadMeta() {
       } })));
     box.hidden = false;
     $("source-info").textContent = "Ders programı yüklenemedi";
+    toast("error", e.status === 503 ? "Ders sayfasına ulaşılamadı (503)" : e.message || "Ders programı yüklenemedi.", (e.details || []).slice(0, 1));
     return false;
   }
 }
@@ -441,11 +456,21 @@ async function runSolve() {
     const result = await api("/api/solve", { profile, objective: sel ? sel.value : "1", scenarios: 3 });
     LAST = { profile, result };
     renderResult(profile, result);
+    const v = result.verdict || {};
+    if (!result.feasible) toast("error", "Çözüm bulunamadı", (result.warnings || []).slice(0, 1));
+    else if (v.valid) toast("success", "Program hazır", (result.scenarios || []).length + " senaryo, doğrulandı");
+    else toast("error", "Doğrulayıcı seçimi geçersiz buldu", (v.violations || []).slice(0, 3));
   } catch (e) {
     if (e.status === 400) {
       showFormErrors(e.message || "Profil geçersiz.", e.details);
+      const dd = e.details || [];
+      toast("error", e.message || "Profil geçersiz.", dd.length ? [dd[0]] : [],
+        dd.length > 1 ? "(" + dd.length + " sorun)" : dd.length === 1 ? "(1 sorun)" : "");
       if (LAST) renderResult(LAST.profile, LAST.result); else { $("result-body").hidden = true; $("placeholder").hidden = false; }
-    } else renderError(e, runSolve);
+    } else {
+      renderError(e, runSolve);
+      toast("error", e.status === 503 ? "Ders sayfasına ulaşılamadı (503)" : e.message || "Bir hata oluştu.", (e.details || []).slice(0, 1));
+    }
   } finally { SOLVING = false; btn.disabled = false; btn.textContent = "En iyi seçimi bul"; }
 }
 
@@ -462,6 +487,7 @@ async function reloadSource() {
   try {
     await api("/api/reload", { url });
     const ok = await loadMeta();   // fresh /api/meta; the form is rebuilt only after a successful reload
+    if (ok) toast("success", "Sayfa yüklendi", META.courses.length + " ders");
     if (ok && META.source_url && META.source_url !== url) {
       err.textContent = "Sunucu bu bağlantıyı kullanmadı; yüklenen sayfa: " + META.source_url;
       err.hidden = false;
@@ -469,12 +495,15 @@ async function reloadSource() {
   } catch (e) {
     err.replaceChildren(e.message || "Yüklenemedi.", ...(e.details || []).map((d) => h("div", { text: d })));
     err.hidden = false;   // the old timetable stays in use
+    const dd = e.details || [];
+    toast("error", e.status === 503 ? "Sayfa yüklenemedi (503)" : e.message || "Yüklenemedi.", dd.length ? [dd[0]] : [],
+      dd.length > 1 ? "(" + dd.length + " ayrıntı)" : "");
   } finally { btn.disabled = false; btn.textContent = "Yükle"; }
 }
 $("reload-btn").addEventListener("click", reloadSource);
 $("source-url").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); reloadSource(); } });
 
-loadMeta();
+loadMeta().then((ok) => { if (ok) toast("success", "Sayfa yüklendi", META.courses.length + " ders"); });
 
 // ------------------------------------------------------------------ theme: Sistem -> Açık -> Koyu, saved in localStorage
 const THEMES = [["system", "Sistem"], ["light", "Açık"], ["dark", "Koyu"]];

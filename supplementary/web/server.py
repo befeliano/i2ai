@@ -22,7 +22,7 @@ from tool import core
 STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 CONTENT_TYPES = {
     ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
-    ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".png": "image/png",
     ".txt": "text/plain; charset=utf-8", ".ico": "image/x-icon",
 }
 YEAR_COLUMNS = ("1", "2", "3", "4", "YL", "Dk")

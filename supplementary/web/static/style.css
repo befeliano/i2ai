@@ -125,3 +125,27 @@ th { color: var(--muted); font-weight: 400; font-size: 12px; }
 .block span { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .foot { color: var(--muted); font-size: 12px; padding-bottom: 24px; }
 .dl { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* results: sticky summary, tabs, states */
+.sticky-summary { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
+.tabs { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+.tab { font: inherit; padding: 4px 16px; border: 1px solid var(--border); border-radius: 4px; background: transparent; color: var(--text); cursor: pointer; }
+.tab[aria-selected="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.diff { margin: 0 0 12px; color: var(--muted); }
+.panel h3 { margin-top: 16px; }
+.panel h3:first-child { margin-top: 0; }
+.empty { color: var(--muted); padding: 24px 0; text-align: center; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fade { animation: fade-in .18s ease-out; }
+@keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.sk { background: var(--border); border-radius: 4px; animation: pulse 1.2s ease-in-out infinite; }
+.sk-line { height: 16px; width: 40%; margin-bottom: 12px; } .sk-line.wide { width: 70%; }
+.sk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(256px, 1fr)); gap: 8px; margin-bottom: 16px; }
+.sk-card { height: 64px; } .sk-grid { height: 240px; }
+@keyframes pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .fade, .sk { animation: none; } }
+#form-errors ul { margin: 4px 0 0; }
+.err { color: var(--bad); font-size: 12px; margin-top: 4px; }
+.source { padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+.source-row { display: flex; gap: 8px; }
+.source-row .btn { white-space: nowrap; }

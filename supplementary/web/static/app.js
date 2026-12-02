@@ -30,13 +30,12 @@ async function api(path, body) {
   };
   let res;
   try { res = await fetch(path, opt); }
-  catch (e) { throw { message: "Sunucuya ulaşılamadı.", details: [String(e)] }; }
+  catch (e) { throw { message: "Sunucuya ulaşılamadı.", details: [String(e)], status: 0 }; }
   let data = null;
   try { data = await res.json(); } catch (e) { /* not JSON */ }
   if (!res.ok) {
     const details = (data && data.details) || [];
-    if (res.status === 503) details.push("Ders programı sayfasına ulaşılamadı; “Sayfayı yeniden yükle” ile tekrar deneyin.");
-    throw { message: (data && data.error) || ("HTTP " + res.status), details };
+    throw { message: (data && data.error) || ("HTTP " + res.status), details, status: res.status };
   }
   return data;
 }
@@ -212,57 +211,139 @@ function courseCard(s, color) {
     h("div", { class: "c-room-container" }, s.meetings.map((m) => h("div", { class: "c-room", text: m.room || "-" }))));
 }
 
-function renderResult(profile, r) {
-  const out = [];
-  const v = r.verdict || { valid: false, violations: [] };
-  const sc = r.score || {};
-  const ects = sc.ects, cap = sc.load_cap;
-  const verdictBadge = !r.feasible ? h("span", { class: "badge bad", text: "Çözüm bulunamadı" })
-    : v.valid ? h("span", { class: "badge ok", text: "Doğrulandı" })
+// scenario helpers
+function changesVs(base, sc) {
+  const bySec = (sel) => new Map(sel.map((x) => [x.code, x.section]));
+  const a = bySec(base), b = bySec(sc), out = [];
+  for (const [code, sec] of b) {
+    if (!a.has(code)) out.push("+" + code + " " + sec);
+    else if (a.get(code) !== sec) out.push(code + " " + a.get(code) + "→" + sec);
+  }
+  for (const code of a.keys()) if (!b.has(code)) out.push("−" + code);
+  return out;
+}
+
+function statLine(sc, label) {
+  return [
+    h("span", { class: "stat" }, "AKTS ", h("b", { text: String(sc.ects ?? "-") }), sc.load_cap ? " / " + sc.load_cap : ""),
+    sc.load_cap ? h("span", { class: "bar" + (sc.ects > sc.load_cap ? " over" : ""), title: "AKTS / üst sınır" },
+      h("i", { style: "width:" + Math.min(100, Math.round(100 * sc.ects / sc.load_cap)) + "%" })) : null,
+    h("span", { class: "stat" }, "Gün ", h("b", { text: String(sc.days ?? "-") })),
+    h("span", { class: "stat" }, "Boşluk ", h("b", { text: String(sc.gaps ?? "-") })),
+    h("span", { class: "stat" }, "Tercih ", h("b", { text: String(sc.prefs ?? "-") })),
+    label ? h("span", { class: "stat" }, "Hedef ", h("b", { text: label })) : null,
+  ];
+}
+
+function verdictBadge(feasible, v) {
+  if (!feasible) return h("span", { class: "badge bad", text: "Çözüm bulunamadı" });
+  return v.valid ? h("span", { class: "badge ok", text: "Doğrulandı" })
     : h("span", { class: "badge bad", text: "İhlal var (" + v.violations.length + ")" });
-  const pct = cap ? Math.min(100, Math.round(100 * ects / cap)) : 0;
-  out.push(h("div", { class: "card" },
-    h("div", { class: "summary" }, verdictBadge, !r.feasible ? null : [
-      h("span", { class: "stat" }, "AKTS ", h("b", { text: String(ects ?? "-") }), cap ? " / " + cap : ""),
-      cap ? h("span", { class: "bar" + (ects > cap ? " over" : ""), title: "AKTS / üst sınır" }, h("i", { style: "width:" + pct + "%" })) : null,
-      h("span", { class: "stat" }, "Gün: ", h("b", { text: String(sc.days ?? "?") })),
-      h("span", { class: "stat" }, "Boşluk: ", h("b", { text: String(sc.gaps ?? "?") })),
-      h("span", { class: "stat" }, "Tercih: ", h("b", { text: String(sc.prefs ?? "?") })),
-      r.objective ? h("span", { class: "stat" }, "Hedef: ", h("b", { text: r.objective.label })) : null]),
-    v.violations.length ? msgBox("error", "Doğrulayıcı ihlalleri:", v.violations) : null));
+}
 
-  if (r.warnings && r.warnings.length) out.push(msgBox("warn", "Uyarılar", r.warnings));
-
-  if (r.selection.length) {
-    const color = currColor(profile.curriculum);
-    out.push(h("div", { class: "card" }, h("h3", { text: "Seçilen dersler" }),
-      h("div", { class: "cards" }, r.selection.map((s) => courseCard(s, color))),
+function scenarioPanel(profile, r, sc, idx, all) {
+  const color = currColor(profile.curriculum);
+  const v = sc.verdict || { valid: false, violations: [], notes: [] };
+  const out = [];
+  if (all.length > 1) {
+    const ch = idx === 0 ? [] : changesVs(all[0].selection, sc.selection);
+    const text = idx === 0 ? "En iyi seçim." : ch.length ? "Senaryo 1'den farklar: " + ch.slice(0, 8).join(", ") + (ch.length > 8 ? " …" : "")
+      : "Senaryo 1 ile aynı dersler.";
+    out.push(h("p", { class: "diff", text }));
+  }
+  if (v.violations && v.violations.length) out.push(msgBox("error", "Doğrulayıcı ihlalleri", v.violations));
+  if (!sc.selection.length) {
+    out.push(h("div", { class: "empty" }, r.feasible ? "Bu dönem için yerleştirilecek ders yok." : "Seçim üretilemedi; uyarılara bakın."));
+  } else {
+    out.push(h("h3", { text: "Seçilen dersler" }),
+      h("div", { class: "cards" }, sc.selection.map((s) => courseCard(s, color))),
       h("div", { class: "legend-bar" },
         h("span", { text: "Müfredat " + profile.curriculum, style: "color:" + color }),
-        h("span", { text: "Renk çubuğu ve ders kodu müfredatı gösterir." }))));
-    out.push(h("div", { class: "card" }, h("h3", { text: "Haftalık program" }), weekGrid(r.selection, color)));
+        h("span", { text: "Renk çubuğu ve ders kodu müfredatı gösterir." })),
+      h("h3", { text: "Haftalık program" }), weekGrid(sc.selection, color));
   }
-
-  if (r.not_placed && r.not_placed.length) {
-    out.push(h("div", { class: "card" }, h("h3", { text: "Yerleştirilemeyenler" }), h("div", { class: "scroll" }, h("table", {},
+  if (sc.not_placed && sc.not_placed.length) {
+    out.push(h("h3", { text: "Yerleştirilemeyenler" }), h("div", { class: "scroll" }, h("table", {},
       h("thead", {}, h("tr", {}, h("th", { text: "Kod" }), h("th", { text: "Neden" }))),
-      h("tbody", {}, r.not_placed.map((n) => h("tr", {}, h("td", { text: n.code }), h("td", { text: n.reason }))))))));
+      h("tbody", {}, sc.not_placed.map((n) => h("tr", {}, h("td", { text: n.code }), h("td", { text: n.reason })))))));
+  }
+  const notes = [...(idx === 0 ? (r.notes || []) : []), ...(v.notes || [])];
+  if (notes.length) out.push(msgBox("note", "Notlar", notes));
+  return h("div", { class: "panel fade", id: "scenario-panel", role: "tabpanel" }, out);
+}
+
+function renderResult(profile, r) {
+  const all = (r.scenarios && r.scenarios.length) ? r.scenarios.map((s, i) => Object.assign({ label: "Senaryo " + (i + 1) }, s))
+    : [{ label: "Senaryo 1", selection: r.selection, not_placed: r.not_placed, score: r.score, verdict: r.verdict }];
+  let cur = 0;
+  const sticky = h("div", { class: "sticky-summary" });
+  const holder = h("div", {});
+  const label = r.objective ? r.objective.label : null;
+
+  function show(i, focusTab) {
+    cur = i;
+    const sc = all[i];
+    const summary = h("div", { class: "summary" }, verdictBadge(r.feasible, sc.verdict || { valid: false, violations: [] }),
+      r.feasible ? statLine(sc.score || {}, label) : null);
+    const kids = [summary];
+    if (all.length > 1) {
+      const tabs = h("div", { class: "tabs", role: "tablist", "aria-label": "Senaryolar" }, all.map((x, k) => h("button", {
+        type: "button", class: "tab", role: "tab", id: "tab-" + k, "aria-selected": String(k === i), tabindex: k === i ? "0" : "-1",
+        "aria-controls": "scenario-panel", text: x.label,
+        onclick: () => show(k, false),
+        onkeydown: (ev) => {
+          const d = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
+          if (d) { ev.preventDefault(); show((i + d + all.length) % all.length, true); }
+        },
+      })));
+      kids.push(tabs);
+    }
+    sticky.replaceChildren(...kids);
+    holder.replaceChildren(scenarioPanel(profile, r, sc, i, all));
+    if (focusTab) $("tab-" + i).focus();
   }
 
-  const notes = [...(r.notes || []), ...((v.notes) || [])];
-  if (notes.length) out.push(msgBox("note", "Notlar", notes));
-
-  out.push(h("div", { class: "card" }, h("h3", { text: "İndir" }), h("div", { class: "dl" },
-    h("button", { type: "button", class: "btn secondary", text: "Profil (JSON)", onclick: () => download("profil.json", profile) }),
-    h("button", { type: "button", class: "btn secondary", text: "Seçim (JSON)", onclick: () => download("secim.json", r) }))));
-
+  const out = [];
+  if (r.warnings && r.warnings.length) out.push(msgBox("warn", "Uyarılar", r.warnings));
+  out.push(sticky, h("div", { class: "card" }, holder));
+  out.push(h("div", { class: "card no-print" }, h("div", { class: "dl" },
+    h("button", { type: "button", class: "btn", text: "Profil (JSON)", onclick: () => download("profil.json", profile) }),
+    h("button", { type: "button", class: "btn", text: "Seçim (JSON)", onclick: () => download("secim.json", Object.assign({}, r, { shown: all[cur].label })) }),
+    h("button", { type: "button", class: "btn", text: "Yazdır", onclick: () => window.print() }))));
+  show(0, false);
   $("result-body").replaceChildren(...out);
+  $("result-body").hidden = false;
+  $("result-body").removeAttribute("aria-busy");
+  $("placeholder").hidden = true;
+}
+
+function showSkeleton() {
+  $("result-body").replaceChildren(
+    h("div", { class: "card skeleton", role: "status" }, h("span", { class: "sr", text: "Hesaplanıyor…" }),
+      h("div", { class: "sk sk-line wide" }), h("div", { class: "sk sk-line" }),
+      h("div", { class: "sk-cards" }, [1, 2, 3, 4].map(() => h("div", { class: "sk sk-card" }))),
+      h("div", { class: "sk sk-grid" })));
+  $("result-body").setAttribute("aria-busy", "true");
   $("result-body").hidden = false;
   $("placeholder").hidden = true;
 }
 
-function renderError(e) {
-  $("result-body").replaceChildren(msgBox("error", e.message || "Bir hata oluştu.", e.details));
+function showFormErrors(title, details) {
+  const box = $("form-errors");
+  box.replaceChildren(title, ...(details || []).length ? [h("ul", {}, details.map((d) => h("li", { text: d })))] : []);
+  box.hidden = false;
+  box.scrollIntoView({ block: "nearest" });
+}
+function clearFormErrors() { $("form-errors").hidden = true; $("form-errors").replaceChildren(); }
+
+function renderError(e, retry) {
+  const box = msgBox("error", e.message || "Bir hata oluştu.", e.details);
+  const kids = [box];
+  if (retry && (e.status === 503 || e.status === 0 || e.status >= 500)) {
+    kids.push(h("button", { type: "button", class: "btn", text: "Tekrar dene", onclick: retry }));
+  }
+  $("result-body").replaceChildren(h("div", { class: "card" }, kids));
+  $("result-body").removeAttribute("aria-busy");
   $("result-body").hidden = false;
   $("placeholder").hidden = true;
 }
@@ -273,38 +354,62 @@ async function loadMeta() {
     META = await api("/api/meta");
     $("load-error").hidden = true;
     buildForm(META);
+    $("source-url").value = META.source_url || "";
+    $("loaded-at").textContent = "Yüklendi: " + fmtDate(META.fetched_at);
+    return true;
   } catch (e) {
     const box = $("load-error");
-    box.replaceChildren(e.message || "Ders programı yüklenemedi.", ...(e.details || []).map((d) => h("div", { text: d })));
+    box.replaceChildren(e.message || "Ders programı yüklenemedi.", ...(e.details || []).map((d) => h("div", { text: d })),
+      h("div", {}, h("button", { type: "button", class: "btn small", text: "Tekrar dene", onclick: async () => {
+        try { await api("/api/reload", {}); } catch (e2) { /* meta below reports the problem */ }
+        loadMeta();
+      } })));
     box.hidden = false;
     $("source-info").textContent = "Ders programı yüklenemedi";
+    return false;
   }
 }
 
 $("busy-add").addEventListener("click", () => { if (META) addBusyRow(); });
 
-$("form").addEventListener("submit", async (ev) => {
-  ev.preventDefault();
-  if (!META) return;
+let SOLVING = false;
+async function runSolve() {
+  if (!META || SOLVING) return;
   const btn = $("solve-btn");
+  clearFormErrors();
   const profile = collectProfile();
   const sel = document.querySelector("input[name=objective]:checked");
-  btn.disabled = true; btn.textContent = "Hesaplanıyor…";
+  SOLVING = true; btn.disabled = true; btn.textContent = "Hesaplanıyor…";
+  showSkeleton();
   try {
-    const result = await api("/api/solve", { profile, objective: sel ? sel.value : "1" });
+    const result = await api("/api/solve", { profile, objective: sel ? sel.value : "1", scenarios: 3 });
     LAST = { profile, result };
     renderResult(profile, result);
-  } catch (e) { renderError(e); }
-  finally { btn.disabled = false; btn.textContent = "En iyi seçimi bul"; }
-});
+  } catch (e) {
+    if (e.status === 400) {
+      showFormErrors(e.message || "Profil geçersiz.", e.details);
+      if (LAST) renderResult(LAST.profile, LAST.result); else { $("result-body").hidden = true; $("placeholder").hidden = false; }
+    } else renderError(e, runSolve);
+  } finally { SOLVING = false; btn.disabled = false; btn.textContent = "En iyi seçimi bul"; }
+}
 
-$("reload-btn").addEventListener("click", async () => {
-  const btn = $("reload-btn");
+$("form").addEventListener("submit", (ev) => { ev.preventDefault(); runSolve(); });
+
+async function reloadSource() {
+  const btn = $("reload-btn"), url = $("source-url").value.trim(), err = $("err-url");
+  err.hidden = true;
+  if (!url) { err.textContent = "Bir bağlantı yazın."; err.hidden = false; return; }
   btn.disabled = true; btn.textContent = "Yükleniyor…";
-  try { await api("/api/reload", {}); await loadMeta(); }
-  catch (e) { renderError(e); }
-  finally { btn.disabled = false; btn.textContent = "Sayfayı yeniden yükle"; }
-});
+  try {
+    await api("/api/reload", { url });
+    await loadMeta();   // fresh /api/meta; the form is rebuilt only after a successful reload
+  } catch (e) {
+    err.replaceChildren(e.message || "Yüklenemedi.", ...(e.details || []).map((d) => h("div", { text: d })));
+    err.hidden = false;   // the old timetable stays in use
+  } finally { btn.disabled = false; btn.textContent = "Yükle"; }
+}
+$("reload-btn").addEventListener("click", reloadSource);
+$("source-url").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); reloadSource(); } });
 
 loadMeta();
 

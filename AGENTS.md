@@ -58,7 +58,8 @@ logged in DECISIONS.md with a timestamp. Agents never decide these silently.
 - Member B (Windows): chief-b + b-audit, b-validator, b-tests via supplementary/orchestration/*.bat.
 - Member A (macOS): chief-a = M79's main session (git, mailbox). Workers a-parser, a-solver, a-cli are
   named Claude Code sessions in tmux: `tmux -L a-agents attach`; resume one with `claude -r <role>`.
-  They talk to M79 directly, write only their brief's paths, never run git; chief-a commits for them.
+  They send questions and results to chief-a (SendMessage "wayt-ef"); chief-a asks M79 and answers. They
+  write only their brief's paths, never run git; chief-a commits for them.
 
 ## Git
 - `git pull --rebase` before you push. Small commits, clear messages. Never force-push, never rewrite

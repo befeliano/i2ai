@@ -80,3 +80,6 @@ in CONTRACT.md; Q3 a) both rules to a-solver (sent by chief-a); no example file 
 Done: CONTRACT.md -> v1.2 (header, gpa line, v1.2 note); parser.py SCHEMA_VERSION "1.2". Status: done.
 Evidence: `../.venv/bin/python -W ignore -m module.parser <URL> --out data/raw/timetable.json --summary` ->
 courses (ids): 56 distinct codes: 55 sections: 76 meetings: 78 (unchanged); schema_version in output: 1.2.
+Fix (chief-a request, B audit): parser.py fetched_at uses datetime.now(timezone.utc), same "YYYY-MM-DDTHH:MM:SSZ"
+format; CONTRACT.md has no line over 120 chars. Evidence: run with -W error::DeprecationWarning -> 56/55/76/78,
+fetched_at 2026-12-02T11:01:15Z; `awk 'length>120' contracts/CONTRACT.md | wc -l` -> 0.

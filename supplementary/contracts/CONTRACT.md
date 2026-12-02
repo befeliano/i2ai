@@ -42,7 +42,8 @@ All text is Unicode NFC, original case from the card face / tooltip (not the low
 }
 ```
 v1.1 (additive): `blocked` kind also "lunch"/"evening"/"soft"; optional `target` field. `*` courses have
-no curriculum data (ects unknown -> null). `blocked` is informational only (decision 13:45: overlays do not constrain students).
+no curriculum data (ects unknown -> null).
+`blocked` is informational only (decision 13:45: overlays do not constrain students).
 
 ## 2. Student profile (CLI input file, JSON)
 ```json

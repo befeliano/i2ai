@@ -298,7 +298,7 @@ def parse_html(html, source_url=""):
     return OrderedDict([
         ("schema_version", SCHEMA_VERSION),
         ("source_url", source_url),
-        ("fetched_at", datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z"),
+        ("fetched_at", datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")),
         ("courses", out_courses),
         ("elective_group_members", group_members),
         ("blocked", _blocked(soup)),

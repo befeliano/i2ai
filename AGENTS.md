@@ -43,9 +43,8 @@ logged in DECISIONS.md with a timestamp. Agents never decide these silently.
 ## Ownership (write only in your own area; report bugs to the owner with evidence)
 | Area | Owner |
 |---|---|
-| `supplementary/` code, `AGENTS.md`, `CLAUDE.md`, `.claude/` | M<xx> (member A) |
-| `REPORT.md`, `DECISIONS.md` | M<yy> (member B) |
-| `TESTS.md` | to be agreed — record in DECISIONS.md |
+| `supplementary/module/`, `contracts/`, `examples/`, `AGENTS.md`, `CLAUDE.md`, `.claude/` | M79 (member A) |
+| `REPORT.md`, `DECISIONS.md`, `TESTS.md`, `supplementary/validator/` | M40 (member B) |
 
 ## Working protocol (files persist, messages do not)
 - Contract first: the parser's output schema lives in `supplementary/contracts/`; change it only with
@@ -54,6 +53,12 @@ logged in DECISIONS.md with a timestamp. Agents never decide these silently.
   (what was done, the claim, the evidence: command + output).
 - "Tests pass" is a claim; the evidence is the command and its output.
 - Independent check: the validator that judges a selection is written without reading the solver code.
+
+## Sessions (who runs where)
+- Member B (Windows): chief-b + b-audit, b-validator, b-tests via supplementary/orchestration/*.bat.
+- Member A (macOS): chief-a = M79's main session (git, mailbox). Workers a-parser, a-solver, a-cli are
+  named Claude Code sessions in tmux: `tmux -L a-agents attach`; resume one with `claude -r <role>`.
+  They talk to M79 directly, write only their brief's paths, never run git; chief-a commits for them.
 
 ## Git
 - `git pull --rebase` before you push. Small commits, clear messages. Never force-push, never rewrite

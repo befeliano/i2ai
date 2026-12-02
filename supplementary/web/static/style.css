@@ -47,8 +47,7 @@ select, input[type=text], input[type=time], input[type=number] {
   border: 1px solid var(--border); border-radius: 4px; padding: 4px 8px;
 }
 select:focus, input:focus, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.row3 { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; }
-@media (max-width: 520px) { .row3 { grid-template-columns: 1fr; } }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .radios { display: grid; gap: 4px; }
 .radios label { display: flex; gap: 8px; align-items: center; padding: 4px 0; cursor: pointer; }
 .radios small { color: var(--muted); margin-left: auto; font-size: 12px; }
@@ -149,3 +148,50 @@ th { color: var(--muted); font-weight: 400; font-size: 12px; }
 .source { padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
 .source-row { display: flex; gap: 8px; }
 .source-row .btn { white-space: nowrap; }
+.sub { margin: 12px 0 4px; color: var(--muted); }
+.adv-field { margin-top: 8px; max-width: 200px; }
+[aria-invalid="true"] { border-color: var(--bad); }
+
+/* phones */
+@media (max-width: 640px) {
+  .wrap { padding: 0 12px; }
+  .layout { padding-top: 12px; gap: 12px; }
+  .card { padding: 12px; }
+  .top-in { padding-top: 8px; padding-bottom: 8px; }
+  .top-meta { display: none; }
+  .source-row { flex-wrap: wrap; }
+  .source-row input { flex: 1 1 100%; }
+  .busy-row { grid-template-columns: 1fr 1fr 1fr auto; gap: 4px; }
+  .cards, .sk-cards { grid-template-columns: 1fr; }
+  .grid { min-width: 600px; grid-template-columns: 40px repeat(5, minmax(100px, 1fr)); }
+  .summary { gap: 4px 12px; }
+  .bar { width: 80px; }
+  .btn, select, input[type=text], input[type=time], input[type=number] { min-height: 40px; }
+  .btn.small { min-height: 32px; }
+  .actions .btn { flex: 1; }
+}
+
+/* print: only the active scenario, in light colours */
+@media print {
+  :root:not([data-theme="print-x"]), :root[data-theme="dark"] {
+    --bg: #fff; --surface: #fff; --border: #999; --text: #000; --muted: #333;
+    --accent: #000; --curr-2024: #800000; --curr-2021: #1A237E; --curr-other: #333;
+    --ok: #000; --ok-bg: #fff; --bad: #000; --bad-bg: #fff; --warn: #000; --warn-bg: #fff;
+    color-scheme: light;
+  }
+  @page { size: A4 landscape; margin: 12mm; }
+  body { font-size: 11px; }
+  .top-right, #form-card, .tabs, .no-print, .foot, .btn, #placeholder { display: none !important; }
+  .top { border: 0; } .top-in { padding: 0 0 8px; }
+  .layout { display: block; padding: 0; }
+  .wrap { max-width: none; padding: 0; }
+  .card { border: 0; padding: 0; margin: 0 0 8px; }
+  .sticky-summary { position: static; border: 0; padding: 0; }
+  .fade { animation: none; }
+  .scroll { overflow: visible; }
+  .grid { min-width: 0; grid-template-columns: 40px repeat(5, 1fr); }
+  .course-card, .block, tr, .msg { break-inside: avoid; }
+  .card-color-bar, .block { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .cards { grid-template-columns: repeat(3, 1fr); }
+  .panel h3 { break-after: avoid; }
+}

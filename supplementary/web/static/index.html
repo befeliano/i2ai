@@ -34,11 +34,9 @@
         <div class="hint" id="loaded-at"></div>
       </div>
       <form id="form" autocomplete="off" novalidate>
-        <div class="row3">
+        <div class="row2">
           <label class="field"><span>Sınıf</span><select id="year"></select></label>
           <label class="field"><span>Müfredat</span><select id="curriculum"></select></label>
-          <label class="field"><span>Not ortalaması (isteğe bağlı)</span>
-            <input id="gpa" type="text" inputmode="decimal" placeholder="örn. 2,85"></label>
         </div>
 
         <fieldset class="field">
@@ -50,13 +48,15 @@
           <summary>Meşgul olduğunuz saatler</summary>
           <p class="hint">Derse gidemeyeceğiniz gün ve saat aralıkları.</p>
           <div id="busy-rows"></div>
-          <button type="button" class="btn secondary small" id="busy-add">+ Aralık ekle</button>
+          <div class="err" id="err-busy" role="alert" hidden></div>
+          <button type="button" class="btn small" id="busy-add">Aralık ekle</button>
         </details>
 
         <details class="group">
           <summary>Seçmeli dersler</summary>
           <p class="hint">Her grup için kaç ders istediğinizi yazın (0 = istemiyorum).</p>
           <div id="electives" class="electives"></div>
+          <div class="err" id="err-electives" role="alert" hidden></div>
         </details>
 
         <details class="group">
@@ -70,16 +70,18 @@
           <div id="p-retakes"></div>
         </details>
 
-        <details class="group">
-          <summary>Geçilmiş dersler <span class="count" id="c-passed"></span></summary>
+        <details class="group" id="advanced">
+          <summary>Gelişmiş</summary>
+          <label class="field adv-field"><span>Not ortalaması (isteğe bağlı)</span>
+            <input id="gpa" type="text" inputmode="decimal" placeholder="örn. 2,85" aria-describedby="err-gpa">
+            <div class="err" id="err-gpa" role="alert" hidden></div></label>
+          <p class="sub">Geçilmiş dersler <span class="count" id="c-passed"></span></p>
           <div id="p-passed"></div>
-        </details>
-
-        <details class="group">
-          <summary>Kaçınılacak öğretim üyeleri <span class="count" id="c-avoid"></span></summary>
+          <p class="sub">Kaçınılacak öğretim üyeleri <span class="count" id="c-avoid"></span></p>
           <div id="p-avoid"></div>
         </details>
 
+        <div class="err" id="err-courses" role="alert" hidden></div>
         <div id="form-errors" class="msg error" role="alert" hidden></div>
         <div class="actions">
           <button type="submit" class="btn primary" id="solve-btn">En iyi seçimi bul</button>

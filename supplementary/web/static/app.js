@@ -56,6 +56,10 @@ function makePicker(boxId, countId, items) {
     return { row, cb };
   });
   function update() { const n = rows.filter((r) => r.cb.checked).length; count.textContent = n ? String(n) : ""; }
+  filter.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") ev.preventDefault();
+    if (ev.key === "Escape" && filter.value) { ev.stopPropagation(); filter.value = ""; filter.dispatchEvent(new Event("input")); }
+  });
   filter.addEventListener("input", () => {
     const q = filter.value.toLocaleLowerCase("tr").trim();
     rows.forEach((r) => { r.row.hidden = q && !r.row._key.includes(q); });
@@ -132,6 +136,56 @@ function collectProfile() {
     electives,
     extra_courses: [],
   };
+}
+
+// ------------------------------------------------------------------ inline validation
+function setErr(id, msg, inputs) {
+  const el = $(id);
+  el.textContent = msg || ""; el.hidden = !msg;
+  for (const i of inputs || []) { if (msg) i.setAttribute("aria-invalid", "true"); else i.removeAttribute("aria-invalid"); }
+  return msg ? { id, el: (inputs && inputs[0]) || el } : null;
+}
+
+function validateForm() {
+  const bad = [];
+  const add = (x) => { if (x) bad.push(x); };
+  // gpa: empty, or a number 0.00-4.00 written with . or ,
+  const g = $("gpa").value.trim().replace(",", ".");
+  add(setErr("err-gpa", g === "" || (/^\d(\.\d{1,2})?$/.test(g) && +g >= 0 && +g <= 4) ? "" : "Not ortalaması 0,00 ile 4,00 arasında olmalı.", [$("gpa")]));
+  // busy rows: both times set and end after start
+  let busyMsg = "", busyIn = [];
+  [...document.querySelectorAll("#busy-rows .busy-row")].forEach((r, i) => {
+    const [st, en] = r.querySelectorAll("input");
+    st.removeAttribute("aria-invalid"); en.removeAttribute("aria-invalid");
+    if (!st.value || !en.value) { busyMsg = busyMsg || "Aralık " + (i + 1) + ": başlangıç ve bitiş saatini yazın."; busyIn.push(!st.value ? st : en); en.setAttribute("aria-invalid", "true"); }
+    else if (toMin(en.value) <= toMin(st.value)) { busyMsg = busyMsg || "Aralık " + (i + 1) + ": bitiş saati başlangıçtan sonra olmalı."; busyIn.push(en); en.setAttribute("aria-invalid", "true"); }
+  });
+  const be = $("err-busy"); be.textContent = busyMsg; be.hidden = !busyMsg;
+  if (busyMsg) bad.push({ id: "err-busy", el: busyIn[0] });
+  // elective counts: whole numbers 0-9
+  const ev = [...document.querySelectorAll("#electives input[data-group]")].filter((i) => !/^[0-9]$/.test(i.value.trim()));
+  add(setErr("err-electives", ev.length ? "Seçmeli ders sayısı 0 ile 9 arasında bir sayı olmalı." : "",
+    [...document.querySelectorAll("#electives input[data-group]")].map((i) => i)));
+  ev.forEach((i) => i.setAttribute("aria-invalid", "true"));
+  [...document.querySelectorAll("#electives input[data-group]")].filter((i) => !ev.includes(i)).forEach((i) => i.removeAttribute("aria-invalid"));
+  // a course cannot be both a retake and already passed
+  const both = pickers.retakes.values().filter((c) => pickers.passed.values().includes(c));
+  const bothW = pickers.want.values().filter((c) => pickers.passed.values().includes(c));
+  const names = (codes) => codes.map((c) => { const m = META.courses.find((x) => x.id === c); return m ? m.name : c; }).join(", ");
+  add(setErr("err-courses", both.length ? "Hem tekrar hem geçilmiş seçildi: " + names(both) + "."
+    : bothW.length ? "Hem istediğim hem geçilmiş seçildi: " + names(bothW) + "." : "", []));
+  if (bad.length && bad[0].id === "err-courses") bad[0].el = $("err-courses");
+  return bad;
+}
+
+function focusFirst(bad) {
+  const adv = $("advanced");
+  const first = bad[0];
+  if (first.id === "err-gpa") adv.open = true;
+  const t = first.el;
+  if (t && t.closest) { const d = t.closest("details"); if (d) d.open = true; }
+  if (t && t.focus) t.focus();
+  if (t && t.scrollIntoView) t.scrollIntoView({ block: "center" });
 }
 
 // ------------------------------------------------------------------ results
@@ -377,6 +431,8 @@ async function runSolve() {
   if (!META || SOLVING) return;
   const btn = $("solve-btn");
   clearFormErrors();
+  const bad = validateForm();
+  if (bad.length) { focusFirst(bad); return; }
   const profile = collectProfile();
   const sel = document.querySelector("input[name=objective]:checked");
   SOLVING = true; btn.disabled = true; btn.textContent = "Hesaplanıyor…";
@@ -394,6 +450,9 @@ async function runSolve() {
 }
 
 $("form").addEventListener("submit", (ev) => { ev.preventDefault(); runSolve(); });
+// validate while editing, but only fields already shown with an error are re-checked live
+$("form").addEventListener("input", () => { if (META && [...document.querySelectorAll(".err")].some((e) => !e.hidden && e.closest("#form"))) validateForm(); });
+$("form").addEventListener("change", () => { if (META) validateForm(); });
 
 async function reloadSource() {
   const btn = $("reload-btn"), url = $("source-url").value.trim(), err = $("err-url");
@@ -402,7 +461,11 @@ async function reloadSource() {
   btn.disabled = true; btn.textContent = "Yükleniyor…";
   try {
     await api("/api/reload", { url });
-    await loadMeta();   // fresh /api/meta; the form is rebuilt only after a successful reload
+    const ok = await loadMeta();   // fresh /api/meta; the form is rebuilt only after a successful reload
+    if (ok && META.source_url && META.source_url !== url) {
+      err.textContent = "Sunucu bu bağlantıyı kullanmadı; yüklenen sayfa: " + META.source_url;
+      err.hidden = false;
+    }
   } catch (e) {
     err.replaceChildren(e.message || "Yüklenemedi.", ...(e.details || []).map((d) => h("div", { text: d })));
     err.hidden = false;   // the old timetable stays in use

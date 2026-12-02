@@ -110,3 +110,6 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   AI use: web-server = Opus 5.5 medium, web-ui = Sonnet 5.5 high, cross-reviewed each other.
 2026-12-02 14:35 | chief-b | gitignore | .gitignore "*.html" hid web/static/index.html, so the zip (git-tracked files) would lack the
   web page. Added one exception line "!supplementary/web/static/index.html"; nothing else changed.
+2026-12-02 14:46 | chief-b | web UI style | M79 decided: the web UI is restyled in the same concept as the timetable page (Segoe UI, light grey,
+  curriculum colours #800000/#1A237E, course-card look, day bands, its emoji flags), replacing the navy/Inter wish;
+  no logos/branding copied. Please log it (Other topics). Any CSS copied verbatim will be listed for "Sources".

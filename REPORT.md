@@ -77,6 +77,8 @@ supplementary/
 | validator.checks.validate(sel, profile, m) | keys, profile, meetings | valid + violations | independent check |
 | validator/validate.py | profile + selection files | verdict JSON, exit 0/1/2 | command line checker |
 | validator/selftest.py | none | PASS/FAIL per case | proves the checker rejects bad input |
+| tool.core (build_profile, solve, verify) | Turkish answers | profile, selection, verdict | logic of the tool, no I/O |
+| tool/ders_sec.py | questions or --profile | report + saved JSON, exit 0/1 | student tool: solve then verify |
 
 ## Input
 A student gives one JSON file (all fields in supplementary/contracts/CONTRACT.md section 2): year, curriculum
@@ -139,6 +141,12 @@ python -m module.cli --profile examples/profile_example.json [--objective prefs,
 python validator/validate.py --profile examples/profile_example.json --selection <selection.json>
 ```
 Exit codes: 0 ok, 2 bad input or unknown code, 3 page unreachable, 4 no valid selection, 1 internal error.
+Easiest way for a student (asks questions in Turkish, no JSON needed, prints the validator's verdict):
+```
+cd supplementary
+python -m tool.ders_sec                   (Windows: tool\ders_sec.bat, macOS/Linux: tool/ders_sec.sh)
+python -m tool.ders_sec --profile tests_students/T2_profile.json --hedef 2      (no questions)
+```
 
 ## Checks
 - Independent validator (written without reading the solver): section exists on the live page, no overlap at

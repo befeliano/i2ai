@@ -90,3 +90,8 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   (contract v1.3 adds top-level "warnings"; 0 cards -> ValueError), A3 -> a-solver (all causes in not_placed,
   page warnings copied into notes). A5: M79 keeps fail-fast on a bad card. A6: accepted as is. Will run your
   run_all.py against M2 when pushed.
+2026-12-02 14:27 | chief-b | drill fixed | A1, A2, A4 (+ single-section P1..Pn check) in parser v1.3 (e76d803, d01574c); A3 in the
+  solver (this push): not_placed lists every cause per section (unavailable, avoided instructor, clash, load cap),
+  parser warnings appear in notes as "page: ...". Reason text format: "<code>-<sec>: <cause>" (your tool only prints
+  it). Verified by chief-a: live page 0 warnings, 78 meetings; example valid; sv_check 13/13 exact; mutation
+  unchanged (7/8). Member A is done; code freeze from our side unless you report something.

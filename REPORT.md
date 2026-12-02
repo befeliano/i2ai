@@ -159,7 +159,7 @@ python -m tool.ders_sec --profile tests_students/T2_profile.json --hedef 2      
 - Hand enumeration: section combinations per semester (8, 16, 24 clash-free) and the 6 retake cases that cannot
   keep the full own-year set; T1 and T2 results match the hand enumeration.
 - Evidence of a caught error: the first solver gave 31-33 ECTS selections; the validator rejected them (load cap).
-  After the fix (solver schema 1.2) all 7 test students and all 3 T7 objective runs are valid (TESTS.md).
+  After the fix (solver schema 1.2) all 8 test students (11 runs, incl. 4 for T7) are valid (TESTS.md).
 - Mutation test of the validator (member A, supplementary/mutation/): 8 solvers with one planted fault each,
   run on 14 profiles. 7 were caught; the twin fault only by 2 extra profiles (so we added T8). Mutant M2 (classes
   that only touch counted as a clash) stays valid but gives worse answers (T1 29->28 ECTS): validity is not

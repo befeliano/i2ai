@@ -176,3 +176,9 @@ python -m tool.ders_sec --profile tests_students/T2_profile.json --hedef 2      
   graduate and `*` courses are offered to undergraduates only if named (extra or wanted courses).
 - Who did what: M79 led the module (parser, solver, CLI); M40 led documents, validator, data audit and tests.
 - The design keeps the core as plain Python functions so a web front end can call it later; the CLI is a wrapper.
+- Figure for the presentation (described, not included): four weekly grids side by side, one per T7 run in
+  "When the objective changes". Columns Mon-Fri, rows 09:00-21:00 in hours; each chosen meeting is a box with its
+  code-section; boxes that differ from the default run are highlighted. Data: the four selection JSON files.
+- Figure 2 (described): the agent setup as two columns (M40 left, M79 right), member on top, chief below, three
+  workers at the bottom; the only link between columns is the repository box at the top (briefs, handoffs,
+  contract, mailboxes). Data: supplementary/orchestration/README.md.

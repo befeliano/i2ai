@@ -170,9 +170,10 @@ function weekGrid(selection) {
         const ht = Math.max(18, (toMin(m.end) - toMin(m.start)) * HOUR_PX / 60 - 2);
         const hue = hueOf(s.code);
         col.append(h("div", {
-          class: "block", title: s.name + " — " + meetingText(m),
+          class: "block", title: s.name + " (" + s.code + ") — " + s.section + " — " + meetingText(m),
           style: "top:" + top + "px;height:" + ht + "px;background:hsl(" + hue + ",45%,90%);border-left-color:hsl(" + hue + ",40%,35%)",
-        }, h("b", { text: s.code + " · " + s.section }), h("span", { text: m.start + "–" + m.end + (m.room ? " · " + m.room : "") })));
+        }, h("b", { text: s.name || s.code }),
+          h("span", { text: s.section + " · " + m.start + "–" + m.end + (m.room ? " · " + m.room : "") })));
       }
     }
     return col;

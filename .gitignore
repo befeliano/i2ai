@@ -20,4 +20,4 @@ CLAUDE.local.md
 .claude/settings.local.json
 supplementary/tool/out/
 supplementary/tools/private_words.txt
-supplementary/web/static/assets/
+!supplementary/web/static/assets/esoguLogo.png

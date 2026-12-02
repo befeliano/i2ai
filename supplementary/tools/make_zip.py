@@ -33,7 +33,8 @@ SECTIONS = ["AI use", "Problem design", "Questions your design answers", "Projec
             "Other topics"]
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".bmp"}
 EXCLUDE_DIRS = {".venv", "venv", "__pycache__", ".git"}            # any path component
-EXCLUDE_PREFIXES = ("supplementary/data/raw/", "supplementary/tool/out/")
+EXCLUDE_PREFIXES = ("supplementary/data/raw/", "supplementary/tool/out/",
+                    "supplementary/web/static/assets/")   # logo: in the repo, never in the zip (no images)
 EXCLUDE_EXT = {".zip", ".pdf"}
 PRIVATE_WORDS = Path("supplementary/tools/private_words.txt")
 

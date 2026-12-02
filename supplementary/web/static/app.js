@@ -10,7 +10,7 @@ function loadScript(src) {
 }
 const SCRIPTS_READY = Promise.all([
   window.Toast ? null : loadScript("toast.js"),
-  window.Router ? null : loadScript("router.js"),
+  (window.Router || document.querySelector('script[src="router.js"]')) ? null : loadScript("router.js"),
 ]);
 function toast(kind, ...args) { return SCRIPTS_READY.then(() => window.Toast && window.Toast[kind](...args)); }
 

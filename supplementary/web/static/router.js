@@ -68,9 +68,11 @@
   // Logo: the PNG is optional (git-ignored). Insert it only after a successful load; otherwise keep the text wordmark.
   function initLogo() {
     const brand = $("brand");
-    if (!brand) return;
+    if (!brand || brand.dataset.logoInit) return;   // guard: router.js may be loaded twice
+    brand.dataset.logoInit = "1";
     const img = new Image();
     img.onload = () => {
+      if ($("brand-logo")) return;
       const el = document.createElement("img");
       el.id = "brand-logo";
       el.alt = "ESOGU";

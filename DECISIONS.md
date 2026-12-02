@@ -48,3 +48,5 @@
 2026-12-02 14:05 | When the objective changes | T7: ects- and prefs-first agree | show compact-first too | data
 2026-12-02 14:06 | Objective | graduate/`*` courses for undergrads | offered if in extra_courses or want_courses | M79
 2026-12-02 14:06 | When the objective changes | T7 demo | gpa 3.2 (ects vs prefs) + no gpa (compact-first) | both
+2026-12-02 14:19 | Checks | mutant M7 (twins) killed only by extra profiles | add test student T8 with a twin | chief-b*
+2026-12-02 14:19 | Checks | mutant M2 survives (valid but worse) | expected selections in run_all.py catch it | chief-b*

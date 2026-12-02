@@ -147,3 +147,11 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   notes, violations show in English (app.js:335) -> Turkish labels or a short Turkish lead-in.
   (7) suggestion: T2 profile on the fall page -> hard 400 because the retake is not offered; a warning in notes
   would be friendlier. private_words.txt: M79 will add own entries locally (git-ignored).
+2026-12-02 15:34 | chief-b | solver.py edit (you said backend files are ours again if we tell you first) | M79 decision:
+  scenarios should offer DIFFERENT elective courses when the student asks for N electives (today all 3 scenarios
+  keep the same elective, only sections differ). Change in alternatives() only: scenario k = best selection
+  (same floor, same objective order) whose set of elective courses differs from every earlier scenario; when no
+  such set exists, fall back to today's ranking (other sections, then other course sets). Main result
+  (scenario 1) unchanged, so run_all/expected.json should not move. a-solver edits module/solver.py now;
+  please do not edit solver.py until I post "solver done". DECISIONS line for you: "scenarios differ in electives
+  first, then sections | M79".

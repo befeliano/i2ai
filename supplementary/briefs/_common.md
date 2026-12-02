@@ -34,3 +34,14 @@ Next: what you will do next
 ## Python environment (member B's PC, added 13:53)
 Use the repo virtual environment (git-ignored): from supplementary/ run `..\.venv\Scripts\python -m module.cli ...`.
 It has requests + beautifulsoup4 installed. The system `python` does not have them.
+
+## Question routing on member B's side (M40's rule, 13:58) — overrides "ask the member"
+- M40 talks only to chief-b. Do NOT ask M40 in your pane and do not wait for him there.
+- Append each question to supplementary/orchestration/b-questions/<role>.md (format in the file header):
+  the options, and the provisional choice you continue with meanwhile. Mark work that depends on it
+  "PROVISIONAL Qn" in your handoff.
+- Keep working on everything that does not depend on the answer.
+- chief-b asks M40 and writes the answer to supplementary/orchestration/b-answers.md. Check that file
+  whenever you finish a step (and before you declare anything done); apply answers, drop PROVISIONAL marks.
+- When you have nothing unblocked left, wait for b-answers.md to change (Monitor tool or a background
+  until-loop that exits when your role's answer appears), then continue.

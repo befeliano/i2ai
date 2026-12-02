@@ -226,6 +226,12 @@ def render(result, profile, timetable):
         out.append("Not placed (%d)" % len(not_placed))
         for item in not_placed:
             out.append("  %-11s %s" % (item.get("code"), item.get("reason", "")))
+    notes = result.get("notes") or []
+    if notes:
+        out.append("")
+        out.append("Notes (%d)" % len(notes))
+        for note in notes:
+            out.append("  " + (note if isinstance(note, str) else json.dumps(note, ensure_ascii=False)))
     score = result.get("score")
     if score:
         out.append("")

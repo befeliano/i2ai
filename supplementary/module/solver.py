@@ -186,7 +186,12 @@ def build_model(timetable, profile):
     order = []
     for c in courses:
         tpl = (c.get("curricula") or {}).get(cur)
-        if str(c.get("year")) != year or not tpl or tpl.get("type") != "compulsory":
+        if not tpl or tpl.get("type") != "compulsory":
+            continue
+        if undergrad:     # own year = spring semester of that year in the student's template (M79, Q2)
+            if str(tpl.get("semester")) != str(2 * int(year)):
+                continue
+        elif str(c.get("year")) != year:      # YL / Dk: no semester numbering, use the page column
             continue
         if c["id"] in used or c["code"] in exclude or c["id"] in exclude:
             continue

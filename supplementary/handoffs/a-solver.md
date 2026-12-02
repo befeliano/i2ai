@@ -1,45 +1,47 @@
-# a-solver handoff — 2026-12-02 14:10
-Status: done (waiting for M79 on the open questions below)
+# a-solver handoff — 2026-12-02 14:35
+Status: done (round 2: M79 decisions Q1-Q5 applied, objective demo added)
 
 Done:
 - supplementary/module/solver.py — `solve(timetable, profile, objective=("ects","prefs","compact"),
   floor=True, prune=True) -> dict` (contract v1.0 section 3, plus explanation fields `kind`, `notes`,
   `search`, `reason`). Also `python -m module.solver TIMETABLE.json PROFILE.json [order] [--no-prune]
-  [--no-floor]`. Stdlib only, Python 3.9. Matches the call made by module/cli.py.
-- Scratch (git-ignored): data/raw/sv_{a,b,c,d}.json (profiles), sv_*.out.json, sv_check.py (exactness
-  + overlap check), sv_show.py (pretty print). Run on data/raw/timetable.json from the a-parser.
+  [--no-floor]`. Stdlib only, Python 3.9. Called by module/cli.py unchanged.
+- supplementary/examples/profile_objective_demo.json — student whose selection changes with the objective.
+- Scratch (git-ignored): data/raw/sv_{a,b,c,d,e}.json profiles, sv_*.out.json, sv_check.py (exactness +
+  overlap check), sv_show.py (pretty print). Input data/raw/timetable.json from the a-parser.
 
-How it works (for M79):
-- Slots: each retake (no "skip" option), each own-year compulsory course (equivalent courses = same
-  curriculum `group` share one slot, e.g. 151012213/151012214 Turkish II), each course of a requested
-  elective group (group cap = N), each want/extra course. Options = admissible sections (avoid rules,
-  unavailable hours and avoided instructors already filtered; TBD never matches; P1+P2 are one option).
-- Key (maximised, lexicographic): [placed requirements] + user order + [graduate extras] ; then the
-  tie-break: smallest sorted list of (code, section). "compact" = fewest days, then fewest gap minutes.
-- Exact: depth-first branch and bound. A branch is cut only (1) on a real clash, or (2) when an
-  admissible upper bound of the key (remaining slots at their best ECTS/prefs, days can only grow,
-  gaps bounded by 0) is strictly below the best key found. Neither cut can remove the optimum.
-  Checked: `prune=False` enumerates every clash-free assignment and returns the same answer.
+How it works:
+- Slots: each retake (cannot be skipped); each own-year compulsory course = `type` compulsory in the
+  student's template with `semester == 2*year` (spring; YL/Dk students: page column); courses with the same
+  curriculum `group` share one slot (one of them); each course of a requested elective group (cap N); each
+  want/extra course. Options = admissible sections (avoid courses/instructors, unavailable hours filtered;
+  TBD never matches; P1+P2 are one option).
+- Key (maximised, lexicographic): [placed requirements] (floor, default on) + user order + [graduate extras].
+  "compact" = fewest days, then fewest idle gap minutes.
+- Graduate courses (Q4, kept): offered to an undergraduate only if in want/extra; 0 ECTS, 0 prefs, own
+  lowest key level, so taken only if nothing above gets worse.
+- Tie-break (Q5, kept): among equal keys, the smallest sorted list of (code, section); so A beats B.
+- Missing ECTS (Q3): counted 0 and one note per course in result `notes`, e.g.
+  `'152118658: no ECTS in curriculum 2024, counted as 0'` (sv_d run). module/cli.py does not print
+  `notes` today (grep finds no "notes" in cli.py) — for the cli owner to add if wanted.
+- Exact: depth-first branch and bound. A branch is cut only (1) on a real clash, or (2) when an admissible
+  upper bound of the key (remaining slots at their best ECTS/prefs, days can only grow, gaps >= 0) is
+  strictly below the best key found. Neither removes the optimum. `prune=False` enumerates every
+  clash-free assignment and returns the same answer (sv_check.py below).
 
-Claim: on the real timetable, (a), (b), (c) each return a feasible selection with zero overlaps, and
-the pruned search equals full enumeration on 6 profile/objective runs.
+Claim: on the real timetable, (a), (b), (c) each give a feasible selection with zero overlaps; pruned search
+== full enumeration on 6 runs; the demo profile gives different selections for ects,prefs,compact and
+prefs,ects,compact.
 
-Evidence:
+Evidence (from supplementary/, P=../.venv/bin/python):
 ```
-$ P=../.venv/bin/python   # from supplementary/
 $ $P -m module.solver data/raw/timetable.json data/raw/sv_a.json > data/raw/sv_a.out.json
-$ $P data/raw/sv_show.py data/raw/sv_a.out.json          # (a) {"year":2,"curriculum":"2024"}
-['ects', 'prefs', 'compact'] feasible=True {'placed': 8, 'ects': 31, 'prefs': 0, 'days': 4, 'gaps': 3.0}
-  152114004-A compulsory 5ECTS Tue 09-12
-  152114012-A compulsory 5ECTS Thu 13-16
-  152114014-B compulsory 2ECTS Tue 15-17
-  152114015-A compulsory 5ECTS Mon 13-16
-  152114020-B compulsory 2ECTS Tue 13-15
-  152114021-A compulsory 4ECTS Wed 09-12
-  152114023-A compulsory 6ECTS Thu 09-12
-  152114024-B compulsory 2ECTS Wed 13-15
-$ ... sv_b.json   # (b) same + "retakes":["152112017"]
-['ects', 'prefs', 'compact'] feasible=True {'placed': 8, 'ects': 31, 'prefs': 0, 'days': 4, 'gaps': 2.0}
+$ $P data/raw/sv_show.py data/raw/sv_a.out.json            # (a) {"year":2,"curriculum":"2024"}
+['ects', 'prefs', 'compact'] feasible=True {'placed': 9, 'ects': 33, 'prefs': 0, 'days': 4, 'gaps': 6.0}
+  (the 8 sections of the column-rule run below + 151014212-A compulsory 2ECTS Thu 19-21)
+$ ... sv_b.json                                              # (b) + "retakes":["152112017"]
+['ects', 'prefs', 'compact'] feasible=True {'placed': 9, 'ects': 33, 'prefs': 0, 'days': 4, 'gaps': 5.0}
+  151014212-A compulsory 2ECTS Thu 19-21
   152112017-B retake 5ECTS Wed 15-17 Thu 11-13
   152114004-A compulsory 5ECTS Tue 09-12
   152114014-B compulsory 2ECTS Tue 15-17
@@ -50,53 +52,63 @@ $ ... sv_b.json   # (b) same + "retakes":["152112017"]
   152114024-B compulsory 2ECTS Wed 13-15
   NOT PLACED 152114012: 152114012-A clashes with 152114023-B (Thu 13:00-16:00); 152114012-B clashes
     with retake 152112017-B (Thu 11:00-13:00)
-$ ... sv_c.json compact,ects,prefs   # (c) = (b) + Friday 08:00-22:00 unavailable
-['compact', 'ects', 'prefs'] feasible=True {'placed': 8, 'ects': 31, 'prefs': 0, 'days': 4, 'gaps': 2.0}
-  (same 8 sections as (b), same NOT PLACED 152114012)
-$ ... sv_c.json compact,ects,prefs --no-floor     # literal order, no "placed" level first
-['compact', 'ects', 'prefs'] feasible=True {'placed': 3, 'ects': 13, 'prefs': 0, 'days': 2, 'gaps': 0.0}
-  152112017-B retake, 152114023-B, 152114024-B ; 6 own-year courses NOT PLACED ("fits but lowers the objective")
+$ ... sv_c.json compact,ects,prefs                          # (c) = (b) + Friday 08:00-22:00 unavailable
+['compact', 'ects', 'prefs'] feasible=True {'placed': 9, 'ects': 33, 'prefs': 0, 'days': 4, 'gaps': 5.0}
+c selection == b selection        (2nd year has no Friday class; 4 days is the minimum)
+$ ... sv_c.json compact,ects,prefs --no-floor               # literal order, kept as an option (Q1)
+  -> placed 3, ects 13, 2 days: the "take almost nothing" answer the floor prevents
 $ $P data/raw/sv_check.py
-sv_a.json ects,prefs,compact feasible=True score={'placed': 8, 'ects': 31, 'prefs': 0, 'days': 4, 'gaps': 3.0}
-  overlaps=0 pruned==full:True leaves 32 vs 2499 (0.00s vs 0.01s)
-sv_b.json ects,prefs,compact ... 'gaps': 2.0} overlaps=0 pruned==full:True leaves 88 vs 1224
-sv_c.json compact,ects,prefs ... 'gaps': 2.0} overlaps=0 pruned==full:True leaves 106 vs 1224
-sv_c.json prefs,compact,ects ... 'gaps': 2.0} overlaps=0 pruned==full:True leaves 106 vs 1224
-sv_d.json ects,prefs,compact ... {'placed': 5, 'ects': 26, 'prefs': 1, 'days': 3, 'gaps': 0.0} overlaps=0
-  pruned==full:True leaves 4 vs 95
-sv_d.json compact,ects,prefs ... same, overlaps=0 pruned==full:True leaves 4 vs 95
+sv_a.json ects,prefs,compact ... 'ects': 33 ... overlaps=0 pruned==full:True
+sv_b.json ects,prefs,compact ... 'ects': 33 ... overlaps=0 pruned==full:True
+sv_c.json compact,ects,prefs ... 'ects': 33 ... overlaps=0 pruned==full:True
+sv_c.json prefs,compact,ects ... 'ects': 33 ... overlaps=0 pruned==full:True
+sv_d.json ects,prefs,compact ... 'ects': 26 ... overlaps=0 pruned==full:True
+sv_d.json compact,ects,prefs ... 'ects': 26 ... overlaps=0 pruned==full:True
 ```
-(sv_d = 4th year, retake 152114015, 3 of "Teknik Seçmeli 2" + 1 non-technical, avoid TBD, want/extra,
-Monday morning unavailable.) Also checked by hand: a retake whose every section is in unavailable hours
-gives feasible:false with the reason; an unknown objective key raises ValueError; 1st year 2024 takes
-only one of each equivalent pair (Turkish II, Atatürk II).
+Q2 change (own year = template semester 2*year instead of the page column), all years and both templates:
+```
+2024 1 only column: ['151014212'] only semester: []      2021 1 only column: ['151014212'] only semester: []
+2024 2 only column: [] only semester: ['151014212']      2021 2 only column: [] only semester: ['151014212']
+2024 3 only column: ['152115037'] only semester: []      2021 3 only column: [] only semester: []
+2024 4 / 2021 4: no difference
+```
+- 2nd year 2024: Atatürk II special section 151014212 (1st-year column, Yarıyıl 4) is now compulsory and
+  placed (Thu 19-21): 8 -> 9 courses, 31 -> 33 ECTS, gaps 3 -> 6 h. It is alone in its group for semester 4
+  (the regular 151012209 is Yarıyıl 2), so no "one of" choice applies. 1st year loses it (they take 151012209).
+- 3rd year 2021 (sv_e): identical before and after (7 courses, 28 ECTS, 5 days, gaps 1 h).
+- 3rd year 2024: Design Processes 152115037 (Yarıyıl 5, autumn) is no longer offered as compulsory.
 
-Why (b) drops 152114012 (Formal Languages, 5 ECTS): with either Calculus II section, Formal Languages
-and OOP II (152114023) cannot both fit on Thursday, so one goes; losing 5 ECTS beats losing 6.
+Objective demo (examples/profile_objective_demo.json: 2nd year 2024, retake Calculus II, wants Formal
+Languages 152114012). The retake forces one of Formal Languages (5 ECTS) / OOP II 152114023 (6 ECTS) out.
+```
+$ python -m module.cli --profile examples/profile_objective_demo.json --objective ects,prefs,compact
+  ... 152114023 B 6 OBJECT ORIENTED PROGRAMMING II ... total 33
+Not placed (1)
+  152114012   152114012-A clashes with 152114023-B (Thu 13:00-16:00); 152114012-B clashes with retake
+    152112017-B (Thu 11:00-13:00)
+Score: placed=9, ects=33, prefs=0, days=4, gaps=5.0
+exit=0
+$ python -m module.cli --profile examples/profile_objective_demo.json --objective prefs,ects,compact
+  ... 152114012 A 5 BİÇİMSEL DİLLER VE OTOMATA ... total 32
+Not placed (1)
+  152114023   152114023-A clashes with retake 152112017-B (Thu 11:00-13:00); 152114023-B clashes with
+    152114012-A (Thu 13:00-16:00)
+Score: placed=9, ects=32, prefs=1, days=4, gaps=5.0
+exit=0
+```
+(The other 8 sections are the same in both runs: 151014212-A, 152112017-B, 152114004-A, 152114014-B,
+152114015-A, 152114020-B, 152114021-A, 152114024-B. Both runs fetched the live page.)
 
-Open questions for the member (M79):
-1. Requirement floor (I added it; please confirm). Read literally, ["compact","ects","prefs"] prefers
-   "take almost nothing" (output above: 3 courses, 2 days). Options: a) keep the floor: first maximise
-   the number of placed requirements (retakes + compulsory + elective quota), then the chosen order
-   (current default, `floor=True`); b) literal order (`--no-floor`), accept degenerate answers;
-   c) compact may only cost up to k ECTS. With the floor, (c) gives the same selection as (b) on this
-   page (Friday is empty for 2nd year; 4 days is the minimum), so to show "the objective changes the
-   selection" we need another student: e.g. a 3rd year with electives, or option c.
-2. Own-year = page column (`data-sinif`) == student year (current). Alternative: curriculum Yarıyıl
-   == 2*year. Difference: Atatürk II special 151014212 sits in the 1st-year column with Yarıyıl 4.
-3. ECTS missing in the student's template (non-technical electives, `*` courses, 4th-year technical
-   electives not in 2024): counted 0 (your rule) — which means electives are placed only through the
-   floor/quota, never for ECTS. Options: a) keep 0; b) use the other template's ECTS; c) a fixed default.
-4. Graduate courses (only if in want/extra): currently 0 ECTS, 0 prefs, own lowest key level (taken only
-   if nothing above gets worse). Options: a) keep; b) give them prefs credit like other wanted courses.
-5. Tie-break reading: smallest sorted (code, section) list, so section A wins over B when all else ties.
-   OK, or prefer another rule (e.g. earlier start times)?
+Open questions for the member: none new.
+Note for the cli owner: show result `notes` (missing ECTS, equivalent courses) in the text output.
 
-Decisions taken (given in the brief, implemented; for chief-b to log):
-2026-12-02 13:50 | M79 | lexicographic objective, default ects > prefs > compact (days, then gaps), order is a
-  parameter; hard: no minute overlap, P1+P2 together, retakes always placed (else feasible:false + reason),
-  unavailable hours, avoid courses/instructors (substring, Turkish casefold, TBD never matches); overlays ignored;
-  one section per course; same curriculum group = one course; electives exactly N per group (fewer if impossible);
-  graduate courses only if asked, ranked low; deterministic tie-break code then section; exact search.
+Decisions taken (for chief-b to log):
+- 13:50 | M79 | brief decisions: lexicographic ects > prefs > compact (days, gaps), order a parameter; hard
+  rules (no overlap, P1+P2, retakes, unavailable, avoid courses/instructors, TBD never matches); overlays
+  ignored; same group = one course; N electives per group; graduate only if asked, ranked low; exact search.
+- 14:20 | M79 | Q1: required-first floor stays the default; --no-floor kept; objective demo uses prefs.
+- 14:20 | M79 | Q2: own-year compulsory = template semester == 2*year (spring), not the page column.
+- 14:20 | M79 | Q3: missing ECTS counts 0, a note per course in the result.
+- 14:20 | M79 | Q4/Q5: keep graduate rank (lowest level, 0 ECTS/prefs) and tie-break (smallest code/section).
 
-Next: wait for M79 on Q1-Q5; adjust defaults; help the validator owner with fixtures if asked.
+Next: idle; available for validator fixtures or further objective demos.

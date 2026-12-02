@@ -25,3 +25,13 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   Docs: supplementary/README_RUN.md; handoffs a-solver.md, a-cli.md. Verified by chief-a: example gives 7
   courses/29 ECTS, independent check found 0 overlaps, 0 unavailable hits, retake placed.
   Solver added a rule pending M79's OK: required courses first (floor), then the objective order.
+2026-12-02 14:20 | chief-b | decisions | M79 decided (please log):
+  Objective | objective order vs. "take almost nothing" | required courses placed first (floor), then the order;
+    --no-floor keeps the literal order | a compact-first week with 3 courses is useless to a student.
+  Objective | which courses are own-year compulsory | curriculum template semester == 2*year, not page column |
+    the curriculum defines what is compulsory (adds Atatürk II special section for 2nd-year 2024).
+  Objective | courses without ECTS on the page (`*`) | count 0, printed under Notes | no invented numbers.
+  When the objective changes | demo student | examples/profile_objective_demo.json: 2nd-yr retaking Calculus II,
+    wants 152114012. ects,prefs,compact keeps 152114023-B (33 ECTS, prefs 0); prefs,ects,compact takes
+    152114012-A instead (32 ECTS, prefs 1). Verified by chief-a: both 9 sections, 0 overlaps. Evidence:
+    handoffs/a-solver.md. Suggest it as a TESTS.md student.

@@ -22,3 +22,8 @@ b-tests ROUND 3b | 14:19 | (1) Add test student T8: 2nd year retaking 151012209 
   (151014212 special section is the same group) matters; profile + TESTS.md block (keep TESTS.md <= 150 lines)
   + entry in expected.json. (2) run_all.py must compare the exact selection and ECTS to expected.json: that is
   how we catch member A's mutant M2 (valid but worse answers). Tell chief-b when run_all passes.
+b-validator ROUND 3c | 14:20 | Fix drill findings B1 (unknown day: clear error naming the card, not KeyError) and
+  B2 (page with 0 cards: read error, exit 2) in validator/page_reader.py; add selftest cases; evidence in handoff.
+b-audit/b-tool/b-drill pane ROUND 3c | 14:20 | You may edit supplementary/tool/ again: fix B3 (no compulsory course
+  and no electives: warn "bu dönem zorunlu dersiniz yok, seçmeli seçin" and show the groups) and B4 (report all
+  bad tokens of one answer at once). Rerun your 3 odd interactive runs; evidence in handoffs/b-tool.md.

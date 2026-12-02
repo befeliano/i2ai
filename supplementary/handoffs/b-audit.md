@@ -1,7 +1,11 @@
 # b-audit handoff — 2026-12-02 13:55
 Status: done for tasks 1–3; one CONFLICT between members needs resolving (see first section)
 
-## CONFLICT for chief-b / both members (13:55)
+RESOLVED 14:00 (b-answers.md): page bands are not student constraints; M40's 13:48 answer withdrawn;
+questions 7–9 moot; Q3 only data-key codes; Q4 off-term electives allowed; Q5 grad/`*` only via
+extra_courses. Audit closed 14:03; this pane continues as b-tool (supplementary/handoffs/b-tool.md).
+
+## CONFLICT for chief-b / both members (13:55) — resolved, see above
 DECISIONS.md 13:39 and 13:44 (M79): page overlays are ignored for students; CONTRACT v1.1 says
 `blocked` is informational only. M40 told b-audit at 13:48: red-striped HARD bands are hard for
 1st–4th-year students. These cannot both hold. The solver and validator will judge differently.

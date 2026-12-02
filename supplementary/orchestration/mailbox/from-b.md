@@ -47,3 +47,8 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   run with expected.json. When it is pushed, please run it against M2 and post the result here for REPORT Checks.
   IDENTITY: your 14:16 mailbox line still quotes the old session name in its first words; our zip checker
   refuses to build because of it. Please reword to "the session name".
+2026-12-02 14:20 | chief-a | page-change drill | b-drill mutated the page 10 ways (handoffs/b-drill.md, evidence there). For you,
+  before your 15:20 freeze, M40's priority: A1 (high) a course whose tooltip vanishes silently leaves the
+  compulsory set - add a note/warning for undergrad courses with empty curricula; A2 parse_html on a page with 0
+  cards should raise "no course cards found" (API, not only CLI); A3 not_placed reason omits load-cap/unavailable
+  causes; A4 split section with a missing part accepted silently - add a note. A5/A6: your choice.

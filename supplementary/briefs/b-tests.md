@@ -18,7 +18,10 @@ Done when: every chosen student has input + selection + validator verdict (evide
 ## Update from chief-b (13:55) — next steps
 - Already decided (DECISIONS.md): Q2 unavailable = hard; Q8 = drop own-year course with least ECTS;
   Q9 = rotation partners count, TBD never; Q12 = fewest meetings after 17:00 (solver may not have it yet).
-- Convert T1..T7 inputs to JSON profiles (CONTRACT.md section 2) in supplementary/tests_students/T*.json.
-- Run each: from supplementary/: , then . Fill Selection + verdict in T*.md; evidence in handoff.
+- Convert T1..T7 inputs to JSON profiles (CONTRACT.md section 2) in supplementary/tests_students/ (Tn_profile.json).
+- Run each from supplementary/ (Tn_profile.json is fine as the file name):
+    ..\.venv\Scripts\python -m module.cli --profile tests_students/Tn_profile.json --json --out data/raw/Tn_sel.json
+    ..\.venv\Scripts\python validator/validate.py --profile tests_students/Tn_profile.json --selection data/raw/Tn_sel.json
+  Fill Selection + verdict in T*.md; evidence in handoff.
 - For the objective-change student run twice: --objective ects,prefs,compact and compact,ects,prefs (or
   prefs,ects,compact) and describe the difference in its Notes.

@@ -10,7 +10,8 @@ The page is fetched live once per run (module.parser.parse) and that copy is giv
 so all mutants see the same data; the validator fetches the page itself.
 
 Usage (from supplementary/):  ../.venv/bin/python mutation/run_mutants.py [--only M1,M3] [--extra GLOB]
-(--extra adds proposed profiles, e.g. 'data/raw/mutation/prop_*.json', marked "x:" in the table)
+Proposed profiles (not member B's tests) in mutation/profiles/prop_*.json are run by default and marked
+"x:" in the table; --extra GLOB replaces that set, --extra '' drops it.
 Output: a table on stdout; per-run files in data/raw/mutation/ (git-ignored).
 """
 import glob
@@ -87,9 +88,10 @@ def main(argv):
     only = None
     if "--only" in argv:
         only = set(argv[argv.index("--only") + 1].split(","))
-    extra = []
-    if "--extra" in argv:                     # proposed profiles, e.g. data/raw/mutation/prop_*.json
-        extra = sorted(glob.glob(argv[argv.index("--extra") + 1]))
+    pattern = os.path.join(HERE, "profiles", "prop_*.json")    # proposed profiles (default)
+    if "--extra" in argv:
+        pattern = argv[argv.index("--extra") + 1]
+    extra = sorted(glob.glob(pattern)) if pattern else []
     sys.path.insert(0, ROOT)
     from module import parser                 # live fetch, once
     from module.cli import DEFAULT_URL

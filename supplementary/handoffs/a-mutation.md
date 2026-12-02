@@ -11,7 +11,8 @@ every output with validator/validate.py as a black box (validator code not read)
 judged invalid. M0 (no change) is the control and must survive.
 
 Runs per mutant (14): tests_students T1..T6, T7_nogpa, T7 (T7* also with prefs,ects,compact),
-examples/profile_example, examples/profile_objective_demo, and 2 PROPOSED profiles (marked x:):
+examples/profile_example, examples/profile_objective_demo, and 2 PROPOSED profiles (marked x:), kept in
+mutation/profiles/ (in the repo, so the run is reproducible) and run by default:
 - x:prop_equiv_retake = {"year": 2, "curriculum": "2024", "retakes": ["151012209"]}
 - x:prop_equiv_year1  = {"year": 1, "curriculum": "2024"}
 
@@ -20,7 +21,7 @@ changes the result but the selection stays valid, so no validity check can catch
 
 Evidence (from supplementary/):
 ```
-$ ../.venv/bin/python mutation/run_mutants.py --extra 'data/raw/mutation/prop_*.json'
+$ ../.venv/bin/python mutation/run_mutants.py      # runs mutation/profiles/prop_*.json by default
 | mutant | description                                   | result   | first kill (run: check)                   |
 | M0 | original solver (control)                         | survived | -                                         |
 | M1 | clash check between chosen sections off           | KILLED 13| T1: no_overlap 152114004-A / 152114014-A  |

@@ -1,4 +1,4 @@
-# Contract v1.0 — pair10_teamCluster (owner: chief-a / M79; changes only with a version bump + mailbox note)
+# Contract v1.1 — pair10_teamCluster (owner: chief-a / M79; changes only with a version bump + mailbox note)
 
 Three JSON shapes. Times are minutes from midnight (int). Days: "Mon" "Tue" "Wed" "Thu" "Fri".
 All text is Unicode NFC, original case from the card face / tooltip (not the lower-cased data-* text).
@@ -6,7 +6,7 @@ All text is Unicode NFC, original case from the card face / tooltip (not the low
 ## 1. Timetable (parser output: `parse(url) -> dict`, also `python -m module.parser URL` prints it)
 ```json
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "source_url": "https://.../ders_programi.html",
   "fetched_at": "2026-12-02T13:45:00Z",
   "courses": [
@@ -41,7 +41,8 @@ All text is Unicode NFC, original case from the card face / tooltip (not the low
   "blocked": [{"name": "Dekanlık Kararı (Lisans)", "day": "Mon", "start": 960, "end": 1080, "kind": "hard"}]
 }
 ```
-`blocked` is informational only (decision 13:45: overlays do not constrain students).
+v1.1 (additive): `blocked` kind also "lunch"/"evening"/"soft"; optional `target` field. `*` courses have
+no curriculum data (ects unknown -> null). `blocked` is informational only (decision 13:45: overlays do not constrain students).
 
 ## 2. Student profile (CLI input file, JSON)
 ```json

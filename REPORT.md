@@ -138,7 +138,8 @@ Test student T7: 2nd year, 2024 curriculum, retaking Calculus II, wants 15211401
 - Where the page is silent we decided (DECISIONS.md): load cap, elective counts, bands not student constraints.
 
 ## How to run it
-Needs Python 3.9+ and internet access. From the repository root:
+One click: `baslat.bat` (Windows) or `./baslat.sh` (macOS/Linux) in the repository root sets up .venv, starts
+the web server and opens http://127.0.0.1:8000/. Needs Python 3.9+ and internet access. Step by step, from the root:
 ```
 python -m venv .venv
 .venv\Scripts\activate            (macOS/Linux: source .venv/bin/activate)

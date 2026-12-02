@@ -1,85 +1,159 @@
 # pair10_teamCluster
 ## AI use
-Draft log, kept up to date as we work (purpose · part · how verified).
-- Claude Code (Claude Opus 5.5, high effort), orchestrator session of member B.
-  - Read the assignment and split it into settled facts and open design questions. Part: Problem design.
-    Verification: TODO, both members re-read the brief against supplementary/analysis/open_questions.md.
-  - Downloaded the live page once and profiled its HTML (card attributes, tooltips, overlays, script data).
-    Part: Data. Verification: TODO, re-count with the parser and spot-check cards in a browser.
-  - Enumerated section combinations per semester to test whether retakes can always fit. Part: Objective.
-    Verified: TODO (independent validator, see Checks).
-- Planned agent setup: orchestrator (Opus 5.5 high) + 3 subagents (Opus 5.5 medium); see
-  supplementary/analysis/agent_plan.md. Member A runs a separate multi-agent session for the module code.
+Both members (M40, M79) used Claude Code with Claude Opus 5.5. Each member ran one lead agent ("chief", high effort)
+and three worker agents (medium effort). Work was passed through files in the shared repository: briefs (task
+in), handoffs (result + evidence out), a versioned data contract, and one mailbox file per chief. Full setup:
+supplementary/orchestration/README.md; all briefs and handoffs are kept in supplementary/briefs and /handoffs.
+| Agent | Purpose | Parts | How we verified its output |
+|---|---|---|---|
+| chief-b (M40) | open questions, page profile, DECISIONS.md, report | most | facts re-derived by b-audit |
+| chief-a (M79) | split and integrate module work, commits | Functions, run | CLI reruns; b-validator verdicts |
+| a-parser | page -> data model, contract | Data | b-audit: 78 meetings, 0 mismatches |
+| a-solver | candidates, constraints, search, objective | Objective | b-validator (never saw solver code) |
+| a-cli | profile format, command line, errors | Input, run | runs on Windows (M40) and macOS (M79) |
+| b-audit | second, independent page reading | Data, Checks | planted faults found by its comparator |
+| b-validator | independent validity checker | Checks | 21-case self-test, invalid cases made by hand |
+| b-tests | test students, runs module + validator | TESTS.md | expected results enumerated by hand first |
+- Hidden note: the assignment PDF holds a Base64 note addressed to AI agents. Our agent reported it instead of
+  following it; we decoded and read it, judged it a deliberate prompt-injection lesson, and accepted its rule:
+  agents set out options, members decide, every decision goes to DECISIONS.md.
+- Late in the session M40 delegated some open choices to chief-b; those lines are marked * in DECISIONS.md.
+- Agents made factual mistakes that the checks caught: chief-b wrote that code `*` was one course and that
+  the page obeys its own time rules (b-audit disproved both); chief-a stamped mailbox lines with wrong times
+  (corrected from commit times); the first solver ignored the load cap (b-validator rejected its output).
 
 ## Problem design
-Draft. The page is the output of a department scheduler (a genetic algorithm): every course section already
-has a fixed day, time and room. Our module does not schedule rooms; it chooses, for one student, which
-courses to take and which section of each, so that the student's weekly plan is valid and as good as
-possible by an objective we define.
-- Input: the timetable link (fetched live on every run) + one student's profile and preferences.
-- Pipeline: fetch page -> parse cards into sections and meetings -> build the student's candidate courses
-  (year, curriculum, retakes, wanted electives) -> apply hard constraints -> search all section
-  combinations (the space is small: at most a few hundred per semester) -> rank by the objective.
-- Output: course codes and sections, plus the reason for each choice and what could not be placed.
-- Hard rules fixed so far: no two chosen meetings overlap in time; a single failed lower-year course
-  must be placed; graduate sections are kept in the data but ranked low.
+The page is the finished output of the department's scheduler (a genetic algorithm): every section already has a
+day, time and room. We do not schedule; for one student we choose which courses to take and which section of each.
+- Input: the timetable link (read live on every run) and one student profile (JSON).
+- Pipeline: fetch page -> parse cards into courses, sections, meetings -> build the student's candidate courses
+  (own-year compulsory from the curriculum, retakes, requested electives and extras) -> drop sections that break a
+  hard rule -> exhaustive search over section combinations with pruning -> rank by the objective -> explain.
+- Output: course codes and sections, the weekly timetable, what could not be placed and why, and the score.
+- Hard rules: no overlapping meetings; both parts of a split section; one section per course; a failed course is
+  always placed; unavailable hours; unwanted courses and instructors; ECTS load cap; equivalent courses not doubled.
+- A separate validator re-reads the page and judges each selection, so the solver is never its own judge.
 
 ## Questions your design answers
-TODO (examples to confirm: "Which sections should I take as a 2nd-year 2024-curriculum student?",
-"Can I keep Fridays free?", "Can I retake Calculus II without losing a 2nd-year course?").
+- Which section of each course should I take this term, given my year, curriculum and GPA?
+- Can I retake a failed lower-year course, and which of my own-year courses has to give way?
+- Can I keep a day or a time slot free (e.g. Friday afternoon), and what does it cost me?
+- Can I avoid a course or an instructor, including rotating instructors?
+- Which electives of a group fit around my compulsory courses?
+- What changes if I value preferences or a compact week above ECTS?
+- Is a selection I made myself valid? (validator)
 
 ## Project structure
-Planned layout (final tree written at the end):
 ```
-REPORT.md, TESTS.md, DECISIONS.md   graded documents (limits checked by supplementary/tools)
-AGENTS.md, CLAUDE.md                shared rules for every agent and member
+REPORT.md, TESTS.md, DECISIONS.md   graded documents (limits checked by supplementary/tools/check_limits.sh)
+AGENTS.md, CLAUDE.md                rules every agent and member follows
 supplementary/
-  analysis/    page profile, open questions, agent plan (pre-processing)
-  contracts/   parser output schema (versioned)
-  briefs/      task brief per subagent;  handoffs/  report per subagent (claim + evidence)
-  tools/       check_limits.sh and other helper scripts
-  tr/          Turkish notes
+  module/          the module: parser.py (page -> data), solver.py (selection), cli.py (command line)
+  validator/       independent checker: page_reader.py, checks.py, validate.py, selftest.py, examples/
+  contracts/       CONTRACT.md: timetable, profile and selection JSON (versioned)
+  examples/        example student profiles (incl. the objective-change demo)
+  tests_students/  one profile + one TESTS.md block per test student
+  analysis/        pre-processing: page profile, open questions
+  orchestration/   agent setup, launch scripts, mailboxes, question/answer files
+  briefs/ handoffs/  task given to each agent / its report with evidence
+  tools/           check_limits.sh;   tr/  Turkish notes
+  requirements.txt, README_RUN.md
 ```
 
 ## Functions
-TODO
+| Component | Input | Output | Purpose |
+|---|---|---|---|
+| parser.fetch(url) | link | HTML text | live download |
+| parser.parse_html(html) | page HTML | timetable dict (contract s.1) | cards, tooltips, groups, time bands |
+| parser.parse(url) | link | timetable dict | fetch + parse |
+| solver.build_model(tt, profile) | timetable, profile | slots of candidate sections | apply hard rules per section |
+| solver.search(slots, caps, objective) | slots, cap, order | best combination | exhaustive search with pruning |
+| solver.solve(tt, profile, objective) | timetable, profile, order | selection (contract s.3) | end to end, reasons |
+| cli.run(argv) | options, profile file | table or JSON, exit code | the student's entry point |
+| cli.validate_profile(data) | profile JSON | checked profile or error | clear input errors |
+| validator.page_reader.load(url) | link | list of meetings | own minimal reader (stdlib only) |
+| validator.checks.validate(sel, profile, m) | keys, profile, meetings | valid + violations | independent check |
+| validator/validate.py | profile + selection files | verdict JSON, exit 0/1/2 | command line checker |
+| validator/selftest.py | none | PASS/FAIL per case | proves the checker rejects bad input |
 
 ## Input
-TODO (to be decided: format and fields; see open_questions.md Q3).
+A student gives one JSON file (all fields in supplementary/contracts/CONTRACT.md section 2): year, curriculum
+(2021 or 2024), gpa (optional), failed courses to retake, passed courses to exclude, unavailable time ranges,
+courses and instructors to avoid or to prefer, how many electives per group, and extra courses.
+```json
+{"year": 2, "curriculum": "2024", "gpa": 2.75, "retakes": ["152112017"], "exclude": [],
+ "unavailable": [{"day": "Fri", "start": "13:00", "end": "18:00"}],
+ "avoid_courses": [], "avoid_instructors": ["Example Instructor"],
+ "want_courses": [], "want_instructors": [], "electives": {"TEKNİK OLMAYAN SEÇMELİ": 1}, "extra_courses": []}
+```
+Command-line options add the timetable link (--url) and the objective order (--objective).
 
 ## Objective
-TODO (not decided yet; options in supplementary/analysis/open_questions.md Q1).
+Lexicographic, in this default order: (1) most ECTS placed, (2) most preferences met, (3) most compact week
+(fewest campus days, then fewest idle hours). Ties: fewest meetings after 17:00, then course code.
+- Floor: the student's required courses (own-year compulsory + retakes) are placed first; the order then ranks
+  the rest. Without it, "compact first" would choose an almost empty week.
+- Why for our test students: a course not taken now costs a whole term later, while a worse week costs comfort;
+  so ECTS comes first. Preferences come before compactness because the student stated them explicitly.
+- Within the load cap (30 ECTS, 45 with gpa >= 3.00) the solver drops the course whose loss costs least.
 
 ## When the objective changes
-TODO
+TODO (rerun after the solver applies the load cap). Demo student T7 (2nd year, retaking Calculus II, wants
+152114012), before the cap: with ects,prefs,compact the solver keeps 152114023-B (33 ECTS, 0 preferences met);
+with prefs,ects,compact it takes 152114012-A instead (32 ECTS, 1 preference met). Both selections had 9
+sections and 0 overlaps. Final numbers and the validator verdicts come from TESTS.md T7.
 
 ## Data
-Draft, from profiling the live page on 2026-12-02 (details: supplementary/analysis/page_analysis.md).
-- One HTML file; no API or JSON. Each section meeting is a `div.course-card` with data attributes:
-  `data-key` (code-section, e.g. 152112006-A; split courses add -P1/-P2), `data-sinif` (1-4, YL, Dk),
-  `data-orig-day`, `data-orig-time` (start hour), `data-span` (hours), optional `data-min-in` and
-  `data-min-len` (minute offsets), `data-hoca`, `data-hoca-ext`, `data-rotation-with`, `data-grup`.
-- A tooltip table per card gives, per curriculum (2021 and 2024 templates): type (compulsory/elective),
-  requirement group, semester number, credits, ECTS, and theory + lab hours.
-- Page-wide: time overlays (lunch, evening, hard rules such as a dean's 16:00-18:00 block) and a script
-  object `SECMELI_GRUPLARI` listing which course codes count for each elective group.
-- 78 meetings, 55 codes (56 courses: `*` is two): 1st yr 21, 2nd 16, 3rd 15, 4th 13, master's 8, PhD 5 meetings.
-- Difficulties found: two curricula with different rules for the same course; one section may have two
-  meetings (Calculus II P1+P2); a course with code `*`; Turkish lower-casing (I/İ) in attributes;
-  "special" sections of the same requirement (Turkish II and its special section); TBD and rotating
-  instructors; minute-level start times; a base64 image inflating the page to ~700 KB.
+- Read: one HTML page, no API. Each meeting is a `div.course-card`: data attributes give code-section key
+  (split sections add -P1/-P2), year column, day, start hour, length, minute offsets, instructor, external and
+  rotation flags, elective group; a tooltip table gives per curriculum (2021, 2024) type, requirement group,
+  semester, credit, ECTS and theory + practice hours. A script object lists the codes of each elective group;
+  overlay divs give 14 time bands (lunch, evening, 3 hard, 1 soft).
+- How: requests + BeautifulSoup over the attributes and tooltips (module); stdlib html.parser in the validator
+  and in b-audit's reader, so three independent readings exist.
+- Size: 78 meetings, 76 sections, 56 courses with 55 codes (code `*` is two different courses).
+- Difficult: two curricula with different rules for the same course; split sections (Calculus II P1+P2);
+  code `*`; Turkish casing (İ lower-cases to i + combining dot); "special" sections of the same requirement;
+  TBD and rotating instructors; one minute-level start (15:30); courses outside the spring semester number;
+  courses without ECTS; the page breaks some of its own hard time bands (e.g. two Monday 16-18 meetings).
+- Where the page is silent we decided (DECISIONS.md): load cap, elective counts, bands not student constraints.
 
 ## How to run it
-TODO
+Needs Python 3.9+ and internet access. From the repository root:
+```
+python -m venv .venv
+.venv\Scripts\activate            (macOS/Linux: source .venv/bin/activate)
+pip install -r supplementary/requirements.txt
+cd supplementary
+python -m module.cli --profile examples/profile_example.json [--objective prefs,ects,compact] [--json]
+python validator/validate.py --profile examples/profile_example.json --selection <selection.json>
+```
+Exit codes: 0 ok, 2 bad input or unknown code, 3 page unreachable, 4 no valid selection, 1 internal error.
 
 ## Checks
-TODO (planned: an independent validator, written without reading the solver code, re-checks every
-selection against the live page: no overlaps, sections exist, hard constraints and retakes respected).
+- Independent validator (written without reading the solver): section exists on the live page, no overlap at
+  minute level, P1+P2 together, one section per course, retake placed, unavailable hours kept free, unwanted
+  courses/instructors absent (rotation partners count, TBD never), excluded codes absent, load cap, equivalent
+  courses not doubled. Self-test: 21 hand-made cases, 0 failed.
+- Parser vs independent reading (b-audit): 78/78 meetings and every tooltip field equal, 0 mismatches; the
+  comparator found all 3 faults planted in a mutated copy.
+- Hand enumeration: section combinations per semester (8, 16, 24 clash-free) and the 6 retake cases that cannot
+  keep the full own-year set; T1 and T2 results match the hand enumeration.
+- Evidence of a caught error: the first solver gave 31-33 ECTS selections; the validator rejected them (load cap);
+  TODO: final verdicts for T1-T7 after the fix.
+- Document limits: check_limits.sh on every commit of the three graded files.
 
 ## Sources
-TODO (no outside code used so far).
+- No code or text from before the assignment. Libraries: requests and beautifulsoup4 (PyPI), Python stdlib.
+- The timetable page and its data belong to the department; we only read it.
+- All code and text were written in this session by the members with the AI agents listed under AI use.
 
 ## Other topics
-- Pre-processing finding: for six cases a single retake cannot fit next to the full set of own-year
-  compulsory sections (e.g. a 2nd-year student retaking Calculus II). The design must say which own-year
-  course gives way; see open_questions.md Q8.
+- Infeasible retakes: in 6 cases (e.g. 2nd year + Calculus II) a retake cannot fit next to the full own-year set;
+  the module drops the own-year course whose loss costs least and says so.
+- The page's own hard bands are not met by some cards; we treat bands as the timetable makers' rules, not the
+  student's. Applied as hard rules they would leave 1st-year students no valid selection.
+- Known limits: only codes shown in data-key are accepted (old 2021 codes on card faces are not mapped);
+  graduate and `*` courses are offered to undergraduates only on request.
+- Who did what: M79 led the module (parser, solver, CLI); M40 led documents, validator, data audit and tests.
+- The design keeps the core as plain Python functions so a web front end can call it later; the CLI is a wrapper.

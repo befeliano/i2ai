@@ -1,0 +1,4 @@
+{"year": 1, "curriculum": "2024", "gpa": 2.5, "retakes": [], "exclude": [],
+ "unavailable": [{"day": "Fri", "start": "09:00", "end": "10:00"}],
+ "avoid_courses": [], "avoid_instructors": [], "want_courses": [], "want_instructors": [],
+ "electives": {}, "extra_courses": []}

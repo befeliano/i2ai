@@ -1,0 +1,5 @@
+{"schema_version": "1.0", "selection": [
+ {"code": "152112020", "section": "A"}, {"code": "152112006", "section": "B"},
+ {"code": "152112014", "section": "A"}, {"code": "152112017", "section": "B"},
+ {"code": "152112019", "section": "A"}, {"code": "152112011", "section": "A"},
+ {"code": "151012214", "section": "E"}, {"code": "151012209", "section": "F"}, {"code": "*", "section": "A"}]}

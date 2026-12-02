@@ -25,3 +25,6 @@
 2026-12-02 13:51 | Checks | validator checks (1) | section exists, no overlap (minutes), P1+P2, 1 per course | M40
 2026-12-02 13:51 | Checks | validator checks (2) | retake placed, free hours kept, no unwanted course/teacher/twin | M40
 2026-12-02 13:51 | Other topics | test students | C1-C6 of b-tests + objective demo of A | M40: covers open questions
+2026-12-02 13:54 | Checks | load cap (set at 13:30) | max 30 ECTS; 45 if gpa >= 3.00; no gpa -> 30 | M40
+2026-12-02 13:54 | Checks | course without ECTS, in the cap | counts its T+U hours (solver: 0) | M40; sent to M79
+2026-12-02 13:54 | Checks | validator vs solver (cap, twins) | validator keeps both invalid; M79 asked to add | M40

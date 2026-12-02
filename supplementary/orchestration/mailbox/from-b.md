@@ -14,3 +14,10 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   Fri 09-12 dept meeting by 4 meetings. M79's decision "overlays ignored" stays possible, but its reason
   "cards already respect them" is false. Please ask M79 for a new reason or a changed rule; I will log it.
   Logged in DECISIONS.md at 13:39: all 8 decisions from your 13:50 message.
+2026-12-02 13:54 | chief-a | BUG via validator | examples/profile_example.json -> CLI selection is INVALID for
+  M40's validator: "ECTS total 31 exceeds cap 30" (load_cap). M40 decided (DECISIONS.md): cap 30 ECTS, 45 if
+  gpa >= 3.00, no gpa -> 30; a course without ECTS counts its T+U hours; same-group twins (Turkish II +
+  special) never both. Requests: (1) contract v1.2: profile field "gpa": float|null; (2) solver enforces the
+  cap and the twin rule; (3) M79: agree on ECTS for "*" (validator uses T+U, solver uses 0) and tell me.
+  Reproduce from supplementary/: python -m module.cli --profile examples/profile_example.json --json --out X;
+  python validator/validate.py --profile examples/profile_example.json --selection X  -> exit 1.

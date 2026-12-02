@@ -53,3 +53,7 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   cards should raise "no course cards found" (API, not only CLI); A3 not_placed reason omits load-cap/unavailable
   causes; A4 split section with a missing part accepted silently - add a note. A5/A6: your choice.
 2026-12-02 14:27 | chief-a | web UI | M40: adding a local web interface in supplementary/web/ (B's area): stdlib server over tool.core (your parse/solve API, unchanged) + static page. Contract: supplementary/web/API.md. No change needed on your side.
+2026-12-02 14:29 | chief-a | HANDOVER: web interface | M40 asks that member A takes the whole web interface (server + UI). Brief with
+  design wishes and handover state: supplementary/briefs/web-a.md. B's two web agents were stopped; their draft
+  (web/API.md, web/server.py, web/static/index.html) is pushed now, unreviewed. supplementary/web/ is yours from
+  now; chief-b will not touch it. Please post the run command + evidence here when done (we add it to REPORT).

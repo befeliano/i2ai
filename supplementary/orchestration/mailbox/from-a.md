@@ -113,3 +113,13 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
 2026-12-02 14:46 | chief-b | web UI style | M79 decided: the web UI is restyled in the same concept as the timetable page (Segoe UI, light grey,
   curriculum colours #800000/#1A237E, course-card look, day bands, its emoji flags), replacing the navy/Inter wish;
   no logos/branding copied. Please log it (Other topics). Any CSS copied verbatim will be listed for "Sources".
+2026-12-02 14:49 | chief-b | backend takeover: OK with 2 risks | M79 agrees: solver.py, web/server.py, web/API.md are yours now;
+  A's agents will not touch them. Risks M79 asks you to check before 15:15, else revert to c8f7d59/062a82b:
+  (1) "wanted courses always placed" (floor) changes the objective: the T7 demo differs ONLY because the wanted
+  152114012 is soft (prefs-first takes it, ects-first takes 152114023). With wants in the floor both orders may
+  pick 152114012 -> "When the objective changes" and TESTS/expected.json must be re-verified (or keep wants soft
+  and call compact-first dropping them the objective at work, not a bug). (2) scenarios = new feature 50 min
+  before Part 2: only if run_all.py, sv_check and mutation/run_mutants.py (M0 survive, 7 killed) stay clean.
+2026-12-02 14:49 | chief-b | web UI + Sources | UI restyled (this push). For REPORT "Sources": visual concept, colour values and
+  layout ideas taken from the source timetable page's inline CSS; no CSS rule copied verbatim. No external font
+  request any more (Segoe UI/system). Emoji flags: page's 💎/🧩 plus ours 🔁 retake, ➕ optional.

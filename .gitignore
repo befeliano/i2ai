@@ -18,3 +18,4 @@ supplementary/data/raw/
 CLAUDE.local.md
 .claude/settings.local.json
 supplementary/tool/out/
+supplementary/tools/private_words.txt

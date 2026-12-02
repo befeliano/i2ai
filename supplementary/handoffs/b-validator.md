@@ -1,5 +1,5 @@
-# b-validator handoff — 2026-12-02 14:09
-Status: done (brief updates 13:51, 13:55, 14:03 all applied); no open questions
+# b-validator handoff — 2026-12-02 14:17
+Status: done (validator + round 3 packager, dry run only); no open questions
 
 Done (all in supplementary/validator/):
 - page_reader.py: live page -> list of meetings (stdlib only: urllib + html.parser). Written from
@@ -50,6 +50,38 @@ Evidence 3 (solver at 0b302b6, 14:08). From supplementary/:
   The earlier load-cap disagreement (14:00) is gone: the solver now enforces the cap.
   Note for b-tests: T6 now gives 3 courses / 9 ECTS (chief-a reported 8 / 24 at 14:05); the T6 profile was
   changed after that (fix (2) in mailbox 14:05). Check T6.md matches.
+
+## Round 3 (brief update 14:15): submission packager — 14:17
+Done: supplementary/tools/make_zip.py (stdlib only; run from the repo root).
+- Default and `--dry-run`: pre-checks + file list, no zip. `--build` writes pair10_teamCluster.zip (folder
+  pair10_teamCluster/ inside) only if every check passes. Exit 0 ok, 1 a check failed, 2 no git repo.
+  Dry run is the default on purpose so nobody builds the real zip by accident before Part 2.
+- Pre-checks: line limits (REPORT 250, TESTS 150, DECISIONS 100; 120 chars per line); REPORT line 1;
+  the 13 "## " headings exactly, in order (extra or missing ones fail, with a per-heading diff); no image
+  files and no Markdown/HTML image tags; no email address; no word from supplementary/tools/private_words.txt
+  (optional, case-insensitive; hits are shown as "file:line (word #k)", the word itself is never printed);
+  FAIL if private_words.txt itself is tracked.
+- Files: `git ls-files` minus .venv/venv, __pycache__, .git, supplementary/data/raw/, supplementary/tool/out/,
+  *.zip, *.pdf, private_words.txt; tracked files deleted in the working tree are listed and skipped.
+- All rules are constants at the top of the file, so a Part 2 change is a one-line edit.
+Claim: the real repo passes every pre-check now; every check fails when its rule is broken; --build is
+refused on any FAIL and builds the right layout when clean.
+Evidence 1 (repo root): `python -X utf8 supplementary/tools/make_zip.py --dry-run` -> 12 x ok (REPORT 178/250,
+  TESTS 69/150, DECISIONS 50/100, all lines <= 120, title, 13 headings, no images/tags, no emails),
+  note "private_words.txt not found: only the email check runs", "75 files (0 tracked files excluded)",
+  "all checks ok; dry run, zip not built"; exit 0; `ls *.zip` -> none.
+Evidence 2 (scratchpad test, git not run: tracked_files() replaced by a list; temp dirs deleted after):
+  broken copy (title pair99, "## Source", 270 lines, 130-char line, ![fig], a.png, email, private word,
+  tracked private_words.txt, raw page / __pycache__ / old.zip in the list) -> 9 x FAIL, each with file:line;
+  the 3 excluded paths not listed; "zip not built", exit 1, no zip.
+  clean copy, --build -> all ok, exit 0, zip entries ['pair10_teamCluster/DECISIONS.md', '.../REPORT.md',
+  '.../TESTS.md'].
+For chief-b:
+1. supplementary/tools/private_words.txt is NOT git-ignored yet (`git check-ignore` exit 1). Please add it to
+   .gitignore (not my file). The packager fails if it is ever tracked.
+2. The members should create it (names, full student numbers, account handles such as the session name
+   chief-a flagged at 14:15). The email check alone cannot catch names.
+Not done on purpose: the real zip (brief: wait for Part 2).
 
 Earlier findings (already passed on): code "*" is two different courses ("*-A" year 1, "*-*" year 3);
   P1/P2 collapse in the contract makes "P1+P2 together" a guard only.

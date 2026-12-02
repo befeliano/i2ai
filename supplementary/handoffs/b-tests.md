@@ -46,3 +46,29 @@ Open questions for the member: none.
 Decisions taken: 14:06 (DECISIONS) T7 demo = gpa 3.2 (ects vs prefs) + no gpa (compact-first); M40 asked
   b-tests to assemble TESTS.md and fix T6, T7 (this step).
 Next: rerun the 10 commands if the solver or the page changes before the deadline.
+
+## Round 3b (chief-b subagent)
+Status: done
+Done:
+- tests_students/run_all.py: children run with env PYTHONUTF8=1, PYTHONIOENCODING=utf-8 and "-X utf8";
+  subprocess.run uses encoding="utf-8", errors="replace" (fixes the UnicodeDecodeError 0xdc traceback in the
+  reader thread on Windows). Run T8 added to RUNS.
+- tests_students/T8_profile.json: year 2, curriculum 2024, gpa null, retakes ["151012209"].
+- tests_students/expected.json: T8 entry added (by hand, not --update).
+- TESTS.md: "## T8: ..." block appended (78/150 lines).
+Claim: the twin rule holds: retake 151012209-F placed, special section 151014212 not taken (same group).
+Evidence:
+  cd supplementary
+  ..\.venv\Scripts\python -W ignore -X utf8 -m module.cli --profile tests_students/T8_profile.json --json --out data/raw/T8_sel.json
+    selection 151012209-F 152114004-A 152114012-A 152114014-B 152114015-A 152114020-B 152114023-A 152114024-A
+    score ects 29, cap 30, days 4, gaps 2.0; not_placed 152114021 (load cap)
+    notes ["151014212: equivalent to a retake (same group in curriculum 2024), not taken twice"]
+  cd validator; ..\..\.venv\Scripts\python -W ignore -X utf8 validate.py --profile ../tests_students/T8_profile.json --selection ../data/raw/T8_sel.json
+    {"valid": true, "violations": [], notes: "ECTS total 29, cap 30 (gpa=None)"}  exit 0
+  ..\.venv\Scripts\python -W ignore -X utf8 -m tests_students.run_all
+    PASS T1 29 | T2 30 | T3 26 | T4 23 | T5 28 | T6 9 | T7a 33 | T7b 32 | T7c 30 | T7d 28 | T8 29 (all valid=True)
+    11 PASS, 0 DRIFT, 0 INVALID of 11   exit 0, no traceback
+  sh supplementary/tools/check_limits.sh (repo root)
+    ok REPORT.md: 193/250 lines / ok TESTS.md: 78/150 lines / ok DECISIONS.md: 56/100 lines
+Hand check: T1 took 151014212-A; T8 swaps it for the retake 151012209-F (both 2 ECTS), so ECTS stays 29;
+  no selection contains both codes of the group.

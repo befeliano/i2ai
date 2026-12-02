@@ -1,0 +1,16 @@
+{
+  "year": 2,
+  "curriculum": "2024",
+  "gpa": null,
+  "retakes": [
+    "151012209"
+  ],
+  "exclude": [],
+  "unavailable": [],
+  "avoid_courses": [],
+  "avoid_instructors": [],
+  "want_courses": [],
+  "want_instructors": [],
+  "electives": {},
+  "extra_courses": []
+}

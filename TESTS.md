@@ -67,3 +67,12 @@ Notes:     The retake forces 152114012 (5 ECTS, wanted) or 152114023 (6 ECTS) ou
            bigger one; preferences first keeps the wanted one and gives up 1 ECTS. With cap 30 the ECTS-first
            run already picks the wanted course (it reaches exactly 30). Compact first frees Monday by
            dropping 152114015 and pays 2 ECTS, the wanted course and 3 idle hours.
+
+## T8: 2nd-year, 2024, retaking Atatürk's Principles II (twin course in the same group)
+Input:     tests_students/T8_profile.json: as T1 plus gpa null, retakes ["151012209"].
+Selection: 151012209-F 152114004-A 152114012-A 152114014-B 152114015-A 152114020-B 152114023-A 152114024-A.
+           8 courses, 29 ECTS, 4 days, 2 idle h. Not placed: 152114021 (load cap). Validator: VALID.
+Notes:     151014212 (the special section of Atatürk's Principles II, taken in T1) is in the same curriculum
+           group as the retake 151012209, so only one may be taken. The retake is hard and wins; the module
+           drops 151014212 and says so in notes ("equivalent to a retake ... not taken twice"). Both are
+           2 ECTS, so the total stays 29 as in T1; the retake sits on Tue 17-19 and idle hours drop 5 -> 2.

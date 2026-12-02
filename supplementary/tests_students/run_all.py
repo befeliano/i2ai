@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -24,7 +25,11 @@ OUT = SUPP / "data" / "raw" / "test_runs"
 EXPECTED = HERE / "expected.json"
 DEFAULT_URL = "https://savasokyay.github.io/edusync-schedule/2627-2-bahar/ders_programi.html"
 
-# run name -> (profile file, objective order); mirrors the TESTS.md blocks T1..T7 (T7 a-d)
+# children print Turkish names: force UTF-8 both ways so the reader threads never hit cp1254 bytes
+CHILD_ENV = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+SUB = dict(capture_output=True, text=True, encoding="utf-8", errors="replace", env=CHILD_ENV)
+
+# run name -> (profile file, objective order); mirrors the TESTS.md blocks T1..T8 (T7 a-d)
 RUNS = {
     "T1": ("T1_profile.json", "ects,prefs,compact"),
     "T2": ("T2_profile.json", "ects,prefs,compact"),
@@ -36,6 +41,7 @@ RUNS = {
     "T7b": ("T7_profile.json", "prefs,ects,compact"),
     "T7c": ("T7_nogpa_profile.json", "ects,prefs,compact"),
     "T7d": ("T7_nogpa_profile.json", "compact,ects,prefs"),
+    "T8": ("T8_profile.json", "ects,prefs,compact"),
 }
 
 
@@ -43,10 +49,10 @@ def one_run(name: str, url: str) -> dict:
     profile, objective = RUNS[name]
     prof_path = HERE / profile
     sel_path = OUT / f"{name}_sel.json"
-    py = [sys.executable, "-W", "ignore"]
+    py = [sys.executable, "-W", "ignore", "-X", "utf8"]
     mod = subprocess.run(py + ["-m", "module.cli", "--profile", str(prof_path), "--objective", objective,
                                "--url", url, "--json", "--out", str(sel_path)],
-                         cwd=SUPP, capture_output=True, text=True, encoding="utf-8")
+                         cwd=SUPP, **SUB)
     res = {"run": name, "module_exit": mod.returncode, "error": mod.stderr.strip()[:200]}
     if mod.returncode != 0:
         return res
@@ -55,7 +61,7 @@ def one_run(name: str, url: str) -> dict:
     res["ects"] = sel["score"].get("ects")
     val = subprocess.run(py + ["validate.py", "--profile", str(prof_path), "--selection", str(sel_path),
                                "--url", url],
-                         cwd=SUPP / "validator", capture_output=True, text=True, encoding="utf-8")
+                         cwd=SUPP / "validator", **SUB)
     (OUT / f"{name}_val.json").write_text(val.stdout, encoding="utf-8")
     res["validator_exit"] = val.returncode
     try:

@@ -12,14 +12,14 @@ Source page: https://savasokyay.github.io/edusync-schedule/2627-2-bahar/ders_pro
 ## Hard limits (a file over a limit is NOT evaluated)
 | File | Max lines | Notes |
 |---|---|---|
-| REPORT.md | 250 | line 1 `# pairNN_teamName`, then the 13 `##` sections, exact names, fixed order |
+| REPORT.md | 250 | line 1 `# pairNN_teamName`, then the 14 `##` sections, exact names, fixed order |
 | TESTS.md | 150 | one `## Tn: ...` block per test student: Input / Selection / Notes |
 | DECISIONS.md | 100 | `YYYY-MM-DD HH:MM \| <REPORT section> \| problem \| decision \| why`, append-only |
 - Every line of those three files: max 120 characters; blank lines count. English only.
 - Run `supplementary/tools/check_limits.sh` (or the equivalent) before every commit touching them.
 - REPORT sections, in order: AI use · Problem design · Questions your design answers · Project structure ·
   Functions · Input · Objective · When the objective changes · Data · How to run it · Checks · Sources ·
-  Other topics.
+  After the class · Other topics.
 - Code and all other material live in `supplementary/`. Turkish notes go to `supplementary/tr/`.
 - No images anywhere: describe figures in words (what, layout, which data).
 

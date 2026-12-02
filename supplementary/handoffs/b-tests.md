@@ -72,3 +72,64 @@ Evidence:
     ok REPORT.md: 193/250 lines / ok TESTS.md: 78/150 lines / ok DECISIONS.md: 56/100 lines
 Hand check: T1 took 151014212-A; T8 swaps it for the retake 151012209-F (both 2 ECTS), so ECTS stays 29;
   no selection contains both codes of the group.
+
+## Part 2 step 2 (after class): Baseline + Scores in TESTS.md
+Note: written by a fresh b-tests session, spawned by chief-b; the original b-tests session could not be resumed.
+  Context rebuilt from AGENTS.md, briefs, this handoff, the in-class report, tr/devir-raporu-M79.md and
+  handoffs/review.md ("Part 2 baseline review").
+Status: done
+Done: TESTS.md: in every block T1..T8, `Baseline:` and `Scores:` lines inserted right after the Selection lines
+  (11-column labels, 11-space continuation). T7: all four runs a-d (one Baseline and one Scores entry each).
+  The required baseline (M79's stronger one) is one short sentence at the end of each Scores entry.
+  No other line changed. 78 -> 111/150 lines.
+Claim: for all 11 runs (T1-T6, T7a-d, T8) the module's "ours" selection equals the TESTS.md Selection line
+  (no mismatch). The assignment baseline equals ours in 9 runs; ours wins on gaps in T3 (1.0 vs 2.0) and
+  T5 (5.0 vs 9.0). Required baseline: ours better in every run; it is INVALID in T3 (Friday) and T5 (avoided
+  instructor).
+Evidence (from supplementary/, live page):
+  PYTHONUTF8=1 ../.venv/Scripts/python -W ignore -m module.baseline --all tests_students [--compact]
+    9 blocks (T1..T6, T7_nogpa = T7c, T7 = T7a, T8); Selection lines = TESTS.md; Scores e.g.
+    T3 "ours (ects 26, prefs 0, days 4, gaps 1.0) vs baseline (... gaps 2.0); ours better on gaps"
+  ... -m module.baseline --profile tests_students/T7_profile.json --objective prefs,ects,compact   (T7b)
+    ours = baseline (ects 32, prefs 1, days 4, gaps 5.0); required: ours better on placed
+  ... -m module.baseline --profile tests_students/T7_nogpa_profile.json --objective compact,ects,prefs  (T7d)
+    ours = baseline (ects 28, prefs 0, days 3, gaps 5.0); required: ours better on days
+  wc -l TESTS.md -> 111; awk 'length>120' TESTS.md -> no output;
+  bash supplementary/tools/check_limits.sh -> ok REPORT 231/250, TESTS 111/150, DECISIONS 84/100
+Open questions for the member: none. Notes: (1) the full output names the avoided instructor (T5 required
+  baseline); TESTS.md does not, as before. (2) --compact lines are up to ~122 chars and use commas; TESTS.md
+  lines were re-typed in the Selection style, not pasted.
+Decisions taken: none new (format from the assignment text; required baseline kept as M79 decided).
+Next: review another worker's output when asked; end-of-work report.
+
+## Review of b-validator (part 2)
+Scope (read-only): REPORT.md `## Checks` baseline bullets (now lines 189-202), `## After the class` (209-218),
+  AI use rows 20-21, supplementary/tools/make_zip.py SECTIONS. REPORT.md changed during the review (231 -> 234
+  lines; same text, shifted by 3); line numbers below are for the 234-line version.
+Checked OK: facts match TESTS.md and the baseline output (gaps T3 1 vs 2, T5 5 vs 9; required baseline 27 ECTS in
+  T1/T5/T8, gaps 7/4/7 in T2/T4/T7c, 30 ECTS in T7, INVALID in T3 and T5, empty in T6). PDF asks are met: Checks
+  says what the module gains and when it gains nothing; After the class says what was added, why not in the lab,
+  what changed, and sits right before `## Other topics`. make_zip.py SECTIONS has 14 headings in the REPORT order;
+  `make_zip.py --dry-run` -> "ok REPORT.md: the 14 '## ' sections, exact names, in order", 234/250 lines,
+  every line <= 120 in all three files. No member names; the T5 instructor's surname is not in REPORT.md.
+Findings:
+1. MAJOR (TESTS vs REPORT count), line 199. TESTS.md has a Baseline/Scores entry for all 11 runs (T7a-d each),
+   and "equal on every key" holds in 9 of 11. REPORT says "7 of 9 runs" (only the default-order runs, as
+   `--all` prints them). Both are true, but the reader of TESTS.md sees 11 runs. Use the 11-run count, which is
+   what TESTS.md shows. Replace line 199 with (104 chars):
+   `- No gain: in 9 of 11 runs (T1, T2, T4, T6, T7a-d, T8) the assignment baseline equals ours on every key.`
+2. MINOR, line 194: "it is valid in all 9 runs" -> "it is valid in all 11 runs" (TESTS.md has 11 baseline runs,
+   all valid by the validator; T7b and T7d were also run: "Baseline valid: yes").
+3. MINOR, line 196: "more courses in T7 (33 vs 30 ECTS" covers only T7a. Optional: "more courses in T7a/b (33/32
+   vs 30 ECTS" (T7b: ours 32, required 30, "ours better on placed"). Fits if the line stays <= 120; else leave it.
+4. MINOR (stale, not new text), lines 172 and 16: self-test is "27 cases"; `validator/selftest.py` now prints 32
+   PASS lines and "0 failed" (also noted in handoffs/review.md). Proposed line 172 end: "Self-test: 32 cases,
+   0 failed." and line 16: "32-case self-test, invalid cases made by hand". Owner (b-validator) should confirm
+   the hand-made/function-level split before writing it.
+5. INFO, line 21 / After the class: the after-class b-tests work was done by a fresh session (the in-class one
+   could not be resumed). No change needed in REPORT; it is stated in this handoff.
+
+## Fix after b-audit review (lead decision)
+Applied b-audit findings 1 (T3, TESTS.md lines 33-34) and 2 (T5, lines 60-61) as proposed: the required
+  baseline's verdict is now shown before "INVALID". Finding 3 (T1 title) not applied, by lead decision.
+  Term "required baseline" used throughout. Evidence: wc -l TESTS.md -> 111; awk 'length>120' TESTS.md -> none.

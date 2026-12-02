@@ -8,7 +8,7 @@ Exit code: 0 all checks ok, 1 a check failed, 2 not a git repo / git missing.
 
 Pre-checks (each prints ok / FAIL):
   1. Line limits: REPORT.md 250, TESTS.md 150, DECISIONS.md 100 lines; every line max 120 characters.
-  2. REPORT.md line 1 is "# pair10_teamCluster"; its "## " headings are exactly the 13 sections, in order.
+  2. REPORT.md line 1 is "# pair10_teamCluster"; its "## " headings are exactly the 14 sections, in order.
   3. No image files (png jpg jpeg gif svg webp bmp) and no Markdown/HTML image tags in the files to pack.
   4. No email address in any packed file, and none of the words in supplementary/tools/private_words.txt
      (optional, git-ignored, one word per line, case-insensitive; members fill it with names / numbers).
@@ -30,7 +30,7 @@ LINE_LIMITS = {"REPORT.md": 250, "TESTS.md": 150, "DECISIONS.md": 100}
 MAX_CHARS = 120
 SECTIONS = ["AI use", "Problem design", "Questions your design answers", "Project structure", "Functions",
             "Input", "Objective", "When the objective changes", "Data", "How to run it", "Checks", "Sources",
-            "Other topics"]
+            "After the class", "Other topics"]
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".bmp"}
 EXCLUDE_DIRS = {".venv", "venv", "__pycache__", ".git"}            # any path component
 EXCLUDE_PREFIXES = ("supplementary/data/raw/", "supplementary/tool/out/",

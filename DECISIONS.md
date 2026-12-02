@@ -71,3 +71,14 @@
 2026-12-02 15:25 | Questions your design answers | pick a scenario | 'Bu senaryoyu seç'; download, print use it | M40
 2026-12-02 15:28 | Other topics | logo not on M79 PC | logo in the repo, excluded from the zip | no images in zip
 2026-12-02 16:09 | How to run it | easy start for the instructor | baslat.bat / baslat.sh launcher (packaging) | M40
+2026-12-02 18:57 | After the class | after-class work split | sequential, not parallel: M79 first, then M40 | M79
+2026-12-02 19:07 | Checks | assignment baseline | our courses, code order, page section order, 1st clash-free | M79
+2026-12-02 19:07 | Checks | assignment baseline: wishes | ignored (hours, instructors, wanted courses, objective) | M79
+2026-12-02 19:07 | Checks | required baseline (both kept) | retake + own-year compulsory + elective quota, no wish | M79
+2026-12-02 19:07 | Checks | required baseline: load | ECTS cap kept; a course that does not fit is dropped, listed | M79
+2026-12-02 19:07 | Checks | judging both baselines | scored by our objective; validator run; invalid = INVALID | M79
+2026-12-02 19:45 | After the class | extra time taken | M79 about 2 hours, M40 about 2 hours | members' statement
+2026-12-02 19:45 | After the class | why extra time (1) | baseline task given only in part 2 | step 1 froze code
+2026-12-02 19:45 | After the class | why extra time (2) | update TESTS, REPORT, DECISIONS; final reports | part 2 text
+2026-12-02 19:45 | AI use | M40 after-class setup | lead + workers b-tests, b-validator, b-audit; Opus 5.5 medium | M40
+2026-12-02 19:45 | AI use | M40 after-class checks | each worker's output cross-reviewed by another worker | M40

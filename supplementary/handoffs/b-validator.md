@@ -1,123 +1,96 @@
-# b-validator handoff — 2026-12-02 14:17
-Status: done (validator + round 3 packager, dry run only); no open questions
+# b-validator handoff — 2026-12-02 19:50 (Part 2 step 2, after the class)
+Status: done
+Session note: this is a FRESH session that reconstructs the b-validator role (the original session could not be
+resumed). It read AGENTS.md, briefs/_common.md, briefs/b-validator.md, the previous handoff (kept below in short),
+agent-reports/in-class/pair10_teamCluster_claude-code-3.md (not edited), tr/devir-raporu-M79.md, handoffs/a-solver.md,
+handoffs/review.md "Part 2 baseline review", module/baseline.py and REPORT.md. No git command was run by me
+(make_zip.py itself calls `git ls-files`, read-only). Write permission for this task came from the lead (chief-b):
+REPORT.md, tools/make_zip.py (SECTIONS only), this file. TESTS.md not touched (b-tests).
 
-Done (all in supplementary/validator/):
-- page_reader.py: live page -> list of meetings (stdlib only: urllib + html.parser). Written from
-  page_analysis.md and the page, not from parser or solver code (independence). Small, replaceable.
-- checks.py: one pure function per check; validate() runs them all. New: exclude_absent; missing or empty
-  curriculum -> "2024" (DECISIONS 14:03).
-- validate.py: NEW function for the tool: `validate_selection(selection_doc, profile, url=..., meetings=None,
-  html_file=None) -> verdict dict` and `load_meetings(url)` (read the page once, judge many selections).
-  The CLI (`--profile`, `--selection`) now only wraps validate_selection. Exit 0 valid, 1 invalid, 2 error.
-- __init__.py: package API, from supplementary/: `from validator import validate_selection, load_meetings`.
-  Works as a package and still as flat scripts inside validator/.
-- selftest.py: 27 cases (24 rule cases + 3 that go through validate_selection).
-- examples/: profile_y1.json, selection_valid.json, selection_invalid.json (hand-written, no page copy).
-Not read: supplementary/module/solver* (never opened). The tool may call module.* for solving and
-validator.validate_selection for judging; the validator itself imports nothing from module/.
+Done:
+- REPORT.md `## Checks`: 3 new bullets at the end: what the two baselines are (both decided by M79, baseline.py),
+  scored with our lexicographic objective and judged by the validator; the gain over each; when there is no gain
+  and why; pointer to TESTS.md and the command.
+- REPORT.md `## After the class` (new, just before `## Other topics`): what was added (M79: baseline.py with a-solver
+  + reviewer, from 18:57; M40: TESTS Baseline/Scores lines, Checks, this section, DECISIONS lines, with b-tests,
+  b-validator, b-audit and a lead session; about 2 h each, members' statement), why not in the lab (part 2
+  requirement given at the end of class; step 1 froze development), what changed (no module behaviour).
+- REPORT.md `## AI use` table: 2 rows (a-solver + reviewer (A), after; lead + b-tests/-validator/-audit (B), after).
+- supplementary/tools/make_zip.py: SECTIONS now has 14 entries, "After the class" before "Other topics".
 
-Verdict dict: {"valid": bool, "violations": [{"check": str, "detail": str}], "notes": [str],
-  "meetings": [page keys], "source": url | html file | "meetings given by caller"}.
-  Check names: section_exists, no_overlap, parts_together, one_section_per_course, unavailable_avoided,
-  unwanted_absent, retake_placed, exclude_absent, no_equivalent_double, load_cap.
-  It never raises for an invalid selection; it raises OSError/ValueError only if the page cannot be read.
+Claim: the Checks text matches the live output; REPORT.md is 231/250 lines, 0 lines > 120 chars, 14 headings in order;
+make_zip pre-checks all ok.
 
-Claim: validate_selection gives the same verdicts as before, rejects every hand-made invalid selection with
-the right reason, accepts the valid ones, and judges all T1-T7 solver outputs valid (live page).
+Evidence 1 (from supplementary/, live page): `PYTHONUTF8=1 ../.venv/Scripts/python -m module.baseline --all
+  tests_students --compact` -> exit 0. Order T1..T6, T7_nogpa, T7, T8. Assignment baseline: "equal on every key" in
+  T1, T2, T4, T6, T7_nogpa, T7, T8; "ours better on gaps" T3 (gaps 1.0 vs 2.0), T5 (5.0 vs 9.0).
+  Required baseline: ours better on ects T1/T5/T8 (27 ECTS vs 29/28/29; cap drops 152114023), on gaps T2 (7.0 vs
+  2.0), T4 (4.0 vs 1.0), T7_nogpa (7.0 vs 2.0), on placed T7 (30 vs 33 ECTS; 152114023 clashes), on wanted T6
+  (empty); T3 "baseline better on placed, but baseline INVALID (unavailable_avoided)", T5 "ours better on ects,
+  but baseline INVALID (unwanted_absent)".
+Evidence 2 (full form, same command without --compact, saved to $TEMP/bl_full.txt): "Baseline valid: yes" x9;
+  "Required baseline valid: no" for T3 (152116028-A Fri 14:00-16:00 in unavailable Fri 09:00-18:00) and T5
+  (unwanted instructor teaches 152114012-A), yes for the other 7.
+Evidence 3 (repo root): `PYTHONUTF8=1 .venv/Scripts/python supplementary/tools/make_zip.py --dry-run` -> exit 0:
+  REPORT 231/250, TESTS 111/150, DECISIONS 84/100, all lines <= 120, title ok,
+  "ok REPORT.md: the 14 '## ' sections, exact names, in order", no images/tags/emails/private words,
+  120 files (1 tracked excluded), "all checks ok; dry run, zip not built".
+Evidence 4: `wc -l REPORT.md` -> 231; `awk 'length>120' REPORT.md` -> nothing; check_limits.sh -> 3 x ok.
 
-Evidence 1 (from supplementary/validator/, live page, 14:08): `python -X utf8 selftest.py` -> 27 x PASS,
-  "0 failed", exit 0. New cases since 14:00: excluded (passed) course selected (invalid, exclude_absent) |
-  excluded course not selected (valid) | no curriculum, twins still caught (2024 default) |
-  fn: valid doc, meetings given (valid) | fn: invalid doc, twin + unknown section (invalid) |
-  fn: valid doc, page read by the function (live) (valid).
-Evidence 2 (package import, from supplementary/):
-  `python -X utf8 -c "from validator import validate_selection; ..."` -> runs, verdict returned.
-Evidence 3 (solver at 0b302b6, 14:08). From supplementary/:
-  `../.venv/Scripts/python -m module.cli --profile tests_students/<T>_profile.json [--objective ...] --json
-   > data/raw/cli_out/<T>.json` (all exit 0, git-ignored), then one page read + validate_selection per run:
-  | run              | objective           | courses | solver ECTS | verdict | validator ECTS / cap |
-  | T1               | ects,prefs,compact  | 8       | 29          | VALID   | 29 / 30              |
-  | T2               | ects,prefs,compact  | 8       | 30          | VALID   | 30 / 30              |
-  | T3               | ects,prefs,compact  | 6       | 26          | VALID   | 26 / 30              |
-  | T4               | ects,prefs,compact  | 4       | 23          | VALID   | 23 / 30              |
-  | T5               | ects,prefs,compact  | 8       | 28          | VALID   | 28 / 30              |
-  | T6               | ects,prefs,compact  | 3       | 9           | VALID   | 9 / 30               |
-  | T7 (gpa 3.2)     | ects,prefs,compact  | 9       | 33          | VALID   | 33 / 45              |
-  | T7 (gpa 3.2)     | prefs,ects,compact  | 9       | 32          | VALID   | 32 / 45              |
-  | T7_nogpa         | ects,prefs,compact  | 8       | 30          | VALID   | 30 / 30              |
-  | T7_nogpa         | compact,ects,prefs  | 8       | 28          | VALID   | 28 / 30              |
-  10/10 valid; validator ECTS = solver ECTS in every run (two independent readers agree).
-  The earlier load-cap disagreement (14:00) is gone: the solver now enforces the cap.
-  Note for b-tests: T6 now gives 3 courses / 9 ECTS (chief-a reported 8 / 24 at 14:05); the T6 profile was
-  changed after that (fix (2) in mailbox 14:05). Check T6.md matches.
+Notes for the lead (not fixed: outside my write permission):
+1. make_zip.py docstring line 11 still says "exactly the 13 sections"; AGENTS.md also lists 13 sections.
+2. pair10_teamCluster.zip in the repo root is dated 16:09:49 (Part 1 build), not from this run; M79 rebuilds
+   the final one with --build.
+3. REPORT `## Project structure` / `## Functions` do not list module/baseline.py yet (1-2 lines would do).
+4. The required baseline in T7 is "T7 (gpa 3.2)"; the REPORT says "T7 both cap runs" for the 2 T7 runs from
+   --all (T7 and T7_nogpa); T7b/T7d objective orders were not baseline-run here.
 
-## Round 3 (brief update 14:15): submission packager — 14:17
-Done: supplementary/tools/make_zip.py (stdlib only; run from the repo root).
-- Default and `--dry-run`: pre-checks + file list, no zip. `--build` writes pair10_teamCluster.zip (folder
-  pair10_teamCluster/ inside) only if every check passes. Exit 0 ok, 1 a check failed, 2 no git repo.
-  Dry run is the default on purpose so nobody builds the real zip by accident before Part 2.
-- Pre-checks: line limits (REPORT 250, TESTS 150, DECISIONS 100; 120 chars per line); REPORT line 1;
-  the 13 "## " headings exactly, in order (extra or missing ones fail, with a per-heading diff); no image
-  files and no Markdown/HTML image tags; no email address; no word from supplementary/tools/private_words.txt
-  (optional, case-insensitive; hits are shown as "file:line (word #k)", the word itself is never printed);
-  FAIL if private_words.txt itself is tracked.
-- Files: `git ls-files` minus .venv/venv, __pycache__, .git, supplementary/data/raw/, supplementary/tool/out/,
-  *.zip, *.pdf, private_words.txt; tracked files deleted in the working tree are listed and skipped.
-- All rules are constants at the top of the file, so a Part 2 change is a one-line edit.
-Claim: the real repo passes every pre-check now; every check fails when its rule is broken; --build is
-refused on any FAIL and builds the right layout when clean.
-Evidence 1 (repo root): `python -X utf8 supplementary/tools/make_zip.py --dry-run` -> 12 x ok (REPORT 178/250,
-  TESTS 69/150, DECISIONS 50/100, all lines <= 120, title, 13 headings, no images/tags, no emails),
-  note "private_words.txt not found: only the email check runs", "75 files (0 tracked files excluded)",
-  "all checks ok; dry run, zip not built"; exit 0; `ls *.zip` -> none.
-Evidence 2 (scratchpad test, git not run: tracked_files() replaced by a list; temp dirs deleted after):
-  broken copy (title pair99, "## Source", 270 lines, 130-char line, ![fig], a.png, email, private word,
-  tracked private_words.txt, raw page / __pycache__ / old.zip in the list) -> 9 x FAIL, each with file:line;
-  the 3 excluded paths not listed; "zip not built", exit 1, no zip.
-  clean copy, --build -> all ok, exit 0, zip entries ['pair10_teamCluster/DECISIONS.md', '.../REPORT.md',
-  '.../TESTS.md'].
-For chief-b:
-1. supplementary/tools/private_words.txt is NOT git-ignored yet (`git check-ignore` exit 1). Please add it to
-   .gitignore (not my file). The packager fails if it is ever tracked.
-2. The members should create it (names, full student numbers, account handles such as the session name
-   chief-a flagged at 14:15). The email check alone cannot catch names.
-Not done on purpose: the real zip (brief: wait for Part 2).
+Open questions for the member: none.
+Decisions taken: none new (both baselines were decided by M79; DECISIONS lines are the lead's job).
 
-Earlier findings (already passed on): code "*" is two different courses ("*-A" year 1, "*-*" year 3);
-  P1/P2 collapse in the contract makes "P1+P2 together" a guard only.
+Earlier work of this role (before the class ended, unchanged): validator (page_reader, checks, validate,
+selftest), validate_selection() API, make_zip.py packager, drill fixes B1/B2. See the in-class report.
+Next: on request, review another worker's output, then the end-of-work report.
 
-Decisions taken (M40):
-- 13:30 | Checks: section exists; no overlap (minutes); P1+P2; one section per course; unavailable hours;
-  unwanted courses/instructors; retake placed; equivalent courses not doubled.
-- 13:30 | Load cap 30 ECTS, 45 for a high GPA. 13:52 | high GPA = gpa >= 3.00; no gpa -> 30;
-  course without ECTS on the page -> T + U hours. 13:52 | cap/twin mismatch: tell M79 (now fixed by A).
-- 13:30 | Input format: the contract (v1.0, now v1.1/1.2; validator reads only code + section + profile).
-- 13:55 | Q9: rotation partners count, TBD never matches (unchanged). Extra check: exclude codes absent.
-  Stated meetings/ECTS vs page: not checked.
-(All already in DECISIONS.md.)
+## Fixes after the lead's message (19:5x)
+- make_zip.py docstring line 11: "exactly the 14 sections". AGENTS.md (lead-authorised, this edit only): line 15
+  "the 14 `##` sections"; section list now "... Checks · Sources · After the class · Other topics."
+- REPORT.md: Project structure +1 line (module/baseline.py); Functions +2 rows (baseline.baseline /
+  baseline_required; baseline.score / compare and `-m module.baseline`).
+Evidence: `wc -l REPORT.md` -> 234; `awk 'length>120' REPORT.md AGENTS.md` -> nothing; make_zip --dry-run ->
+  "ok REPORT.md: 234/250 lines", "ok ... the 14 '## ' sections, exact names, in order", "all checks ok".
 
-Next: nothing pending. On request: re-run Evidence 3 after any solver change, or help the tool call
-validate_selection (e.g. show the verdict to the student).
+## Review of b-audit (part 2) — DECISIONS.md lines 74-84, read-only
+Checked: 5 fields per line (split on " | ": 5 x 11); 84/100 lines, max line 120 (lines 77, 78, 80, 81 are exactly
+120); no names (only M79/M40); times plausible (74 = 18:57 start in tr/devir-raporu-M79.md 2b; 75-79 19:07 within
+a-solver's "19:0x"; 80-84 19:45, baseline.py last changed 19:39); 80-82 meet the PDF rule (how much time + why);
+contents agree with REPORT (2 h each, 18:57, step 1 froze development, b-tests/b-validator/b-audit + lead).
+Findings (replacements keep every line <= 120 chars):
+1. MAJOR line 74: section should be the new REPORT section ->
+   `2026-12-02 18:57 | After the class | after-class work split | sequential, not parallel: M79 first, then M40 | M79`
+2. MAJOR line 80 (also shortened, "After the class" is 3 chars longer) ->
+   `2026-12-02 19:45 | After the class | extra time taken | M79 about 2 hours, M40 about 2 hours | members' statement`
+3. MAJOR line 81 ->
+   `2026-12-02 19:45 | After the class | why extra time (1) | baseline task given only in part 2 | step 1 froze code`
+4. MAJOR line 82 ->
+`2026-12-02 19:45 | After the class | why extra time (2) | update TESTS, REPORT, DECISIONS; final reports | part 2 text`
+5. MINOR lines 77, 78: "stronger baseline" vs "required baseline" in REPORT Checks; same length, so swap the word:
+   `... | Checks | required baseline (both kept) | ...` and `... | Checks | required baseline: load | ...`
+   (or the lead keeps "stronger" and I change REPORT; one term in both files).
+6. INFO lines 83, 84: "AI use" is right (REPORT has the after-class rows there); 84 (cross-review) is true once this
+   review exists. Line 80 states M40's 2 hours at 19:45 while M40's work is still going on: fine as the members'
+   statement, but re-check before the final commit.
+Note: DECISIONS.md is "append-only" (AGENTS.md); changing lines 74, 80-82 edits recent lines of this session,
+not history from class. If the lead prefers strict append-only, add one line instead, e.g.
+`2026-12-02 19:5x | After the class | section of lines 74, 80-82 | read them as After the class | new REPORT section`.
 
-## Round 3c (chief-b subagent) — page-change drill fixes B1, B2
-Done (supplementary/validator/ only):
-- page_reader.py: new `PageReadError(ValueError)`. parse() raises it for a page with 0 course cards
-  ("no course cards found on the page"), for an unknown day name ("card <key>: unknown day '<value>'
-  (expected Pazartesi..Cuma)") and for a missing card attribute ("card <key>: missing attribute <name>").
-  Card reading moved into `_meeting(card)`; meeting dicts unchanged.
-- validate.py: on any read/input error the CLI prints one line `error: <message>` on stderr (stdout JSON
-  `{"valid": null, "error": ...}` kept) and exits 2. KeyError messages are no longer shown as quoted reprs.
-- selftest.py: 5 new cases with inline HTML (the CLI cases write it to a system temp file, deleted after):
-  a valid card still parses; unknown day -> PageReadError naming key + day; same via CLI -> exit 2 + one
-  stderr line; 0 cards -> PageReadError; same via CLI -> exit 2 + one stderr line.
-Claim: B1 and B2 give a clear one-line error and exit 2; all 27 earlier cases still pass (live page).
-Evidence (from supplementary/): `..\.venv\Scripts\python -X utf8 validator/selftest.py` -> exit 0, tail:
-  PASS | fn: valid doc, page read by the function (live) | valid |
-  PASS | reader: real-looking card still parses | day Cuma -> Fri
-  PASS | reader: unknown day name on a card | card 152112017-A-P1: unknown day 'Cumartesi' (expected Pazartesi..Cuma)
-  PASS | cli: unknown day name on a card -> exit 2 | exit 2; stderr ["error: card 152112017-A-P1: unknown day
-    'Cumartesi' (expected Pazartesi..Cuma)"]
-  PASS | reader: page with 0 course cards | no course cards found on the page
-  PASS | cli: page with 0 course cards -> exit 2 | exit 2; stderr ['error: no course cards found on the page']
-  0 failed
-Not changed: a non-numeric time attribute still raises a plain ValueError (exit 2, message without card key).
+## Fixes from b-tests' review (lead decision, ~20:0x)
+- REPORT Checks: "9 of 11 runs (T1, T2, T4, T6, T7a-d, T8)"; assignment baseline "valid in all 11 runs";
+  "T7c" for T7 no gpa; "more courses in T7a/b (33/32 vs 30 ECTS". Term "required baseline" kept.
+- REPORT line 16 "32-case self-test"; line 172 "Self-test: 32 cases (24 hand-made, 3 function-level, 5 page reader)".
+Evidence (from supplementary/): `-m module.baseline --profile tests_students/T7_profile.json --objective
+  prefs,ects,compact` -> "equal on every key", "Baseline valid: yes", required ects 30 "ours better on placed";
+  `--profile tests_students/T7_nogpa_profile.json --objective compact,ects,prefs` -> "equal on every key",
+  "Baseline valid: yes" (required: "ours better on days", 3 vs 4; not added to REPORT).
+  `validator/selftest.py` -> exit 0, 32 PASS lines, 0 FAIL, "0 failed"; 3 "fn:" + 5 "reader:/cli:" cases.
+  REPORT 234/250, 0 lines > 120; make_zip --dry-run all ok (14 sections); check_limits.sh 3 x ok.

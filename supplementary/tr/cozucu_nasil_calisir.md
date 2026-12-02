@@ -5,7 +5,7 @@ Bu not, sunumda "kodu siz anlıyor musunuz?" sorusuna hazırlık içindir. Satı
 
 ## 1. Boru hattı (pipeline) tek cümlede
 Sayfa linki → `parser.parse(url)` (canlı HTML → JSON sözlük) → `solver.solve(timetable, profile, objective)`
-(seçim + açıklama) → `cli.py` (ekrana tablo / JSON dosyası). Efe'nin doğrulayıcısı çıktıyı sayfayı
+(seçim + açıklama) → `cli.py` (ekrana tablo / JSON dosyası). M40'ın doğrulayıcısı çıktıyı sayfayı
 **kendi okuyucusuyla** yeniden okuyarak bağımsız denetler.
 
 ## 2. Ayrıştırıcı (parser.py) neyi okur?
@@ -15,7 +15,7 @@ Sayfa linki → `parser.parse(url)` (canlı HTML → JSON sözlük) → `solver.
   (2021, 2024) için ayrı ayrı.
 - Tuzaklar: `-P1/-P2` aynı şubenin iki saati (birleştirilir); küçük harfli `data-*` metninde bozuk "İ"
   (görünen metin kullanılır); `*` kodu iki farklı ders (`*@1`, `*@3`); bir ders 15:30'da başlar.
-- Kanıt: Efe'nin b-audit ajanı sayfayı ayrı yöntemle okudu → 78 kutuda 0 fark.
+- Kanıt: M40'ın b-audit ajanı sayfayı ayrı yöntemle okudu → 78 kutuda 0 fark.
 
 ## 3. Çözücü: problemi "slot"lara çevirmek (`build_model`, satır 111–322)
 Öğrencinin alabileceği her şey bir **slot** (yuva) olur; her slotun **seçenekleri** = o dersin izin
@@ -69,7 +69,7 @@ saniyenin altında. Bu yüzden yaklaşık yöntem yerine kesin arama seçildi.
 ## 8. Sunumda gelebilecek sorular ve kısa cevaplar
 - *Neden ağırlıklı toplam değil?* Ağırlıkların gerekçesi yok; sözlük sıra tek cümleyle savunulur:
   "ders kaybetmek kötü bir haftadan pahalı".
-- *Sonucun en iyi olduğunu nereden biliyorsunuz?* Tam arama ile karşılaştırma (sv_check) + Efe'nin
+- *Sonucun en iyi olduğunu nereden biliyorsunuz?* Tam arama ile karşılaştırma (sv_check) + M40'ın
   bağımsız doğrulayıcısı geçerliliği, mutasyon testi denetimin gücünü gösterir.
 - *Sayfa değişirse?* Her çalıştırmada canlı okunur; yapı değişirse ayrıştırıcı sayıları (`--summary`)
   ve doğrulayıcı farkı yakalar.

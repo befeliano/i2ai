@@ -58,7 +58,7 @@ logged in DECISIONS.md with a timestamp. Agents never decide these silently.
 - Member B (Windows): chief-b + b-audit, b-validator, b-tests via supplementary/orchestration/*.bat.
 - Member A (macOS): chief-a = M79's main session (git, mailbox). Workers a-parser, a-solver, a-cli are
   named Claude Code sessions in tmux: `tmux -L a-agents attach`; resume one with `claude -r <role>`.
-  They send questions and results to chief-a (SendMessage "wayt-ef"); chief-a asks M79 and answers. They
+  They send questions and results to chief-a (SendMessage to the chief-a session); chief-a asks M79 and answers. They
   write only their brief's paths, never run git; chief-a commits for them.
 
 ## Git

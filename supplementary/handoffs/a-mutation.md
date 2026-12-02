@@ -48,5 +48,10 @@ Survivors and missing tests (proposals for M40; tests_students/ was not changed)
    b) a "maximality" check in the validator: no not-selected required course fits next to the selection
       (no clash, within the cap). M2 leaves out courses that fit back to back, so b) would kill it.
 
+Update (Windows fix): run_mutants.py reads/writes UTF-8 everywhere (errors="replace"), runs children with
+PYTHONIOENCODING=utf-8 and PYTHONUTF8=1, never writes None. Rerun under LANG=C/LC_ALL=C with PYTHONUTF8 and
+PYTHONIOENCODING unset: M0 survived; killed M1 14, M3 6, M4 4, M5 1, M6 1, M7 3, M8 5; M2 survived.
+Counts grew because member B added T8, which now kills M7 too (no_equivalent_double, A.I.I.T. II).
+
 Open questions for the member: none (proposals above go to M40).
 Next: idle.

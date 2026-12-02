@@ -28,6 +28,14 @@ SOLVER = os.path.join(ROOT, "module", "solver.py")
 VALIDATOR = os.path.join(ROOT, "validator", "validate.py")
 OUT = os.path.join(ROOT, "data", "raw", "mutation")
 PY = sys.executable
+ENC = dict(encoding="utf-8", errors="replace")       # Windows: never rely on the console code page
+CHILD_ENV = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+
+
+def run(cmd, cwd):
+    """Run a child Python process with UTF-8 I/O; stdout/stderr are always strings (never None)."""
+    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=CHILD_ENV, **ENC)
+    return r.returncode, r.stdout or "", r.stderr or ""
 
 # label, description, [(exact text in solver.py, replacement)]; each text must occur exactly once
 MUTANTS = [
@@ -70,7 +78,8 @@ def runs(extra=()):
 
 
 def make_mutant(tmp, label, edits):
-    src = open(SOLVER, encoding="utf-8").read()
+    with open(SOLVER, **ENC) as f:
+        src = f.read()
     for old, new in edits:
         n = src.count(old)
         if n != 1:
@@ -78,13 +87,18 @@ def make_mutant(tmp, label, edits):
         src = src.replace(old, new)
     d = os.path.join(tmp, label, "module")
     os.makedirs(d)
-    open(os.path.join(d, "__init__.py"), "w").close()
-    with open(os.path.join(d, "solver.py"), "w", encoding="utf-8") as f:
+    open(os.path.join(d, "__init__.py"), "w", **ENC).close()
+    with open(os.path.join(d, "solver.py"), "w", **ENC) as f:
         f.write(src)
     return os.path.dirname(d)
 
 
 def main(argv):
+    for stream in (sys.stdout, sys.stderr):  # Turkish names in the table on a cp1252/cp857 console
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except AttributeError:
+            pass
     only = None
     if "--only" in argv:
         only = set(argv[argv.index("--only") + 1].split(","))
@@ -97,7 +111,7 @@ def main(argv):
     from module.cli import DEFAULT_URL
     os.makedirs(OUT, exist_ok=True)
     tt_path = os.path.join(OUT, "timetable.json")
-    with open(tt_path, "w", encoding="utf-8") as f:
+    with open(tt_path, "w", **ENC) as f:
         json.dump(parser.parse(DEFAULT_URL), f, ensure_ascii=False)
     tmp = tempfile.mkdtemp(prefix="mutants_")
     rows = []
@@ -109,24 +123,26 @@ def main(argv):
             kills, notes = [], []
             for name, prof, obj in runs(extra):
                 sel = os.path.join(OUT, "%s_%s.json" % (label, name.replace(":", "_")))
-                r = subprocess.run([PY, "-m", "module.solver", tt_path, prof, obj],
-                                   cwd=home, capture_output=True, text=True)
-                if r.returncode != 0:
-                    kills.append("%s: solver crashed (%s)" % (name, r.stderr.strip().splitlines()[-1][:80]))
+                code, out, err = run([PY, "-m", "module.solver", tt_path, prof, obj], home)
+                with open(sel, "w", **ENC) as f:
+                    f.write(out)
+                try:
+                    res = json.loads(out) if code == 0 else None
+                except ValueError:
+                    res = None
+                if res is None:
+                    last = (err.strip().splitlines() or ["exit %d, no JSON" % code])[-1]
+                    kills.append("%s: solver crashed (%s)" % (name, last[:80]))
                     continue
-                with open(sel, "w", encoding="utf-8") as f:
-                    f.write(r.stdout)
-                res = json.loads(r.stdout)
                 if not res.get("feasible"):
                     notes.append("%s: infeasible (%s)" % (name, res.get("reason", "")[:60]))
-                v = subprocess.run([PY, VALIDATOR, "--profile", prof, "--selection", sel],
-                                   cwd=ROOT, capture_output=True, text=True)
-                with open(sel[:-5] + ".val.json", "w", encoding="utf-8") as f:
-                    f.write(v.stdout + v.stderr)
+                vcode, vout, verr = run([PY, VALIDATOR, "--profile", prof, "--selection", sel], ROOT)
+                with open(sel[:-5] + ".val.json", "w", **ENC) as f:
+                    f.write(vout + verr)
                 try:
-                    vd = json.loads(v.stdout)
+                    vd = json.loads(vout)
                 except ValueError:
-                    kills.append("%s: validator gave no JSON (exit %d)" % (name, v.returncode))
+                    kills.append("%s: validator gave no JSON (exit %d)" % (name, vcode))
                     continue
                 if not vd.get("valid"):
                     viol = vd.get("violations") or ["?"]

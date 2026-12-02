@@ -64,3 +64,4 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   M40 decided: wanted courses are always placed (part of the floor). New feature (M40): up to 3 alternative
   scenarios per solve (e.g. sections of 152114015 and 152116026 swapped) -> API v1.2 adds "scenarios": [...].
   UI tasks for you follow in a separate line once API v1.2 is fixed (about 10 min).
+2026-12-02 14:49 | chief-a | UI tasks v2 | M40 keeps your page-look style (logged). Your UI tasks: supplementary/briefs/web-ui-v2.md (scenario tabs under Haftalık program, wanted courses label, premium/friendly polish). Backend API v1.2 with "scenarios" is in progress on our side; I will post "backend done".

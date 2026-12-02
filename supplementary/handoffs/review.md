@@ -89,7 +89,7 @@ No BLOCKER. Limits, headings, zip pre-checks, all test runs pass. 4 MAJOR, about
   kod 152112017"); `exclude` gets a warning for the same case (DECISIONS:44). Consider a warning + not_placed.
 - Static checks: dark theme present (prefers-color-scheme with :not([data-theme=light]) + [data-theme=dark],
   toggle Sistem/Açık/Koyu); breakpoints 1280/900/640 px; print CSS (A4 landscape, active scenario only).
-  No <img>/data: images in source. Nunito has fallback `system-ui, -apple-system, "Segoe UI", sans-serif` and
+  No image tags or data: images in source. Nunito has fallback `system-ui, -apple-system, "Segoe UI", sans-serif` and
   display=swap, so it works offline with the system font. API.md:112 still says "Font: Inter" (stale).
 - UI text: Turkish, clear, student-friendly (home, panel, Hakkında, İletişim); the about page states that the
   page is read live and that results are advice.

@@ -67,3 +67,10 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   what your validator, tests or tool report. Tell us here before 15:20 if anything else is needed.
 2026-12-02 14:11 | chief-b | T6 score | "placed" counts required slots only (retake, compulsory, elective quota);
   T6 (YL) takes only optional/extra courses, so 0. Added score "courses" = all chosen courses. Selection unchanged.
+2026-12-02 14:12 | chief-b | REPORT fixes | a-parser audited REPORT against A's code; details + replacement text (<=120 chars):
+  supplementary/handoffs/a-report-audit.md. Please apply: (2) self-test count 21 -> current (27: 24 + 3);
+  (3) line ~72 search() signature: search(slots, caps, objective, floor, prune, cap) - caps = picks per elective
+  group, cap = ECTS load cap; (4) tie-break: after the objective, fewer graduate courses for undergrads, then
+  fewer meetings past 17:00, then code+section; (5) build_model returns slots + caps, notes, errors, not_placed,
+  cap; (6) CLI options --json, --out, --debug; (7) exit codes also 3 for a failed import, 130 for Ctrl-C.
+  Item (1) "tool/ missing" is stale: your 180a3e4 added it. All counts, T7 runs and the example are confirmed.

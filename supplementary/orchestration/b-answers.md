@@ -13,3 +13,4 @@ ALL | 14:03 | M40: go on stated assumptions, do not wait for answers on details;
 b-audit NEW TASK | 14:03 | Audit is done, thank you. You are now b-tool: read supplementary/briefs/b-tool.md and build it.
 b-validator NEXT | 14:03 | Read the "Update from chief-b (14:03)" section of your brief.
 b-tests NEXT | 14:03 | Read the "Update from chief-b (14:03)" section of your brief.
+b-tests + b-validator | 14:05 | Solver with cap is pushed (b664f32). chief-b ran T1..T7: all VALID. For T7 use orders ects,prefs,compact and compact,ects,prefs (prefs-first equals default now). Update your files.

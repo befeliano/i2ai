@@ -45,3 +45,4 @@
 2026-12-02 14:03 | Problem design | 2021/2024 mix | default 2024; 2021 only if the student says so | keep it simple; M40
 2026-12-02 14:03 | Problem design | way of working | go on stated assumptions, log them, revisit if a test fails | M40
 2026-12-02 14:03 | How to run it | a tool for students | interactive front end over the module API, no JSON | M40
+2026-12-02 14:05 | When the objective changes | T7: ects- and prefs-first agree | show compact-first too | data

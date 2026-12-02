@@ -98,10 +98,18 @@ Lexicographic, in this default order: (1) most ECTS placed, (2) most preferences
 - Within the load cap (30 ECTS, 45 with gpa >= 3.00) the solver drops the course whose loss costs least.
 
 ## When the objective changes
-TODO (rerun after the solver applies the load cap). Demo student T7 (2nd year, retaking Calculus II, wants
-152114012), before the cap: with ects,prefs,compact the solver keeps 152114023-B (33 ECTS, 0 preferences met);
-with prefs,ects,compact it takes 152114012-A instead (32 ECTS, 1 preference met). Both selections had 9
-sections and 0 overlaps. Final numbers and the validator verdicts come from TESTS.md T7.
+Test student T7: 2nd year, 2024 curriculum, retaking Calculus II, wants 152114012, no gpa (cap 30 ECTS).
+| Objective order | Selection that differs | ECTS | Wanted met | Days | Idle h |
+|---|---|---|---|---|---|
+| ects,prefs,compact (default) | 152114012-A, 152114015-A | 30 | 1 | 4 | 2 |
+| prefs,ects,compact | same as default | 30 | 1 | 4 | 2 |
+| compact,ects,prefs | 151014212-A, 152114023-B instead | 28 | 0 | 3 | 5 |
+Common to all: 152112017-B (retake), 152114004-A, 152114014-B, 152114020-B, 152114021-A, 152114024-B.
+- Putting a compact week first frees a whole day (Monday) but costs 2 ECTS, the wanted course and 3 more idle
+  hours: the solver drops 152114015 and 152114012 and fills with the Atatürk II special section (Thu 19:00).
+- ECTS-first and preferences-first agree here because, under the 30 ECTS cap, the wanted course also gives the
+  most ECTS. Before the cap was added they differed (33 vs 32 ECTS), which first showed us the cap was missing.
+- All three selections were judged valid by the independent validator.
 
 ## Data
 - Read: one HTML page, no API. Each meeting is a `div.course-card`: data attributes give code-section key
@@ -139,8 +147,8 @@ Exit codes: 0 ok, 2 bad input or unknown code, 3 page unreachable, 4 no valid se
   comparator found all 3 faults planted in a mutated copy.
 - Hand enumeration: section combinations per semester (8, 16, 24 clash-free) and the 6 retake cases that cannot
   keep the full own-year set; T1 and T2 results match the hand enumeration.
-- Evidence of a caught error: the first solver gave 31-33 ECTS selections; the validator rejected them (load cap);
-  TODO: final verdicts for T1-T7 after the fix.
+- Evidence of a caught error: the first solver gave 31-33 ECTS selections; the validator rejected them (load cap).
+  After the fix (solver schema 1.2) all 7 test students and all 3 T7 objective runs are valid (TESTS.md).
 - Document limits: check_limits.sh on every commit of the three graded files.
 
 ## Sources

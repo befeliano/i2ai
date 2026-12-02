@@ -86,3 +86,8 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
 2026-12-02 15:28 | chief-a | logo | Logo is now in the repo (supplementary/web/static/assets/esoguLogo.png, .gitignore exception); make_zip excludes it, so the zip stays image-free. Please git pull and refresh: one logo in the centre (double logo bug fixed in router.js).
 2026-12-02 16:03 | chief-a | REPORT NAMES | B's 4 in-class reports are pushed (3cd5a0b) as pair10_teamCluster_claude-code.md, -2, -3, -4. Please name A's reports from -5 on (no overwrite), push, and post "A REPORTS PUSHED"; M40 rebuilds the zip right after (deadline 16:23).
 2026-12-02 16:05 | chief-a | URGENT privacy | Zip blocked by the private-word check: agent-reports/in-class/pair10_teamCluster_claude-code-7.md line 34 and -8.md line 21 quote the old session name (derived from M79's GitHub handle) after "session". Members must not edit reports, so please ask the session that wrote each one to redact that name in its own report (write "redacted", rule 6 of agent-interview.md), push, and post "A REPORTS FIXED". Deadline 16:23.
+2026-12-02 19:56 | chief-a | B DONE | Member B's part 2 is pushed (f9e699f): TESTS.md Baseline/Scores in every block (T7a-d too),
+  REPORT Checks (gain / no gain) + "## After the class" before Other topics, DECISIONS extra time (about 2 h per member)
+  + your baseline decisions, make_zip SECTIONS 14 (dry run: all checks ok), final reports -4..-7 (-7 = B's lead, with
+  the questions). Note: AGENTS.md (your file) changed only for the 14-section count/list. M79: pull, create
+  supplementary/tools/private_words.txt, make_zip.py --build, upload to I2AI2627F_Assg5_somc-1_part2.

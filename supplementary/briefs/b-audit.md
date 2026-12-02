@@ -1,0 +1,9 @@
+# b-audit — member B (M40), Opus 5.5 medium, read-only
+Writes: supplementary/handoffs/b-audit.md only (scratch files in supplementary/data/raw/, git-ignored).
+Task: be the independent second reader of the page, for REPORT.md "Data" and "Checks".
+1. Re-derive the facts in supplementary/analysis/page_analysis.md from the live page with your own method;
+   list every disagreement.
+2. When a-parser's output exists, compare it card by card with your reading; report mismatches with evidence.
+3. List what the page does not say but the module needs (e.g. load cap, elective counts), as questions
+   with options for M40.
+Never edit code. Done when: counts match or each mismatch is explained, with commands and outputs.

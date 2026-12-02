@@ -1,0 +1,76 @@
+# a-cli handoff — 2026-12-02
+Status: done
+Done: module/cli.py, examples/profile_example.json, README_RUN.md (requirements.txt unchanged).
+Claim: `python -m module.cli --profile examples/profile_example.json` (run in supplementary/) fetches the live
+page with the real parser, solves with the real solver, prints course list + weekly timetable + not placed +
+score; `--json` / `--out FILE` give the contract section 3 JSON. Profile is validated in cli.py (unknown
+fields, types, year, curriculum, day names, HH:MM, start<end, elective counts); codes in retakes /
+want_courses / extra_courses and elective group names are checked against the page.
+Exit codes: 2 bad input / unknown code or group, 3 page unreachable, 4 infeasible (solver feasible=false or
+ValueError), 1 internal (`--debug` shows traceback).
+
+## Evidence (live page, .venv Python 3.9.6)
+```
+$ python -m module.cli --profile examples/profile_example.json
+Source : https://savasokyay.github.io/edusync-schedule/2627-2-bahar/ders_programi.html
+Student: year 2, curriculum 2024 | objective: ects > prefs > compact
+
+Selected courses (7)
+  Code        Sec  ECTS  Name
+  152112017   A       5  CALCULUS II  [retake]
+  152114004   A       5  FUNDAMENTALS OF ELECTRONICS
+  152114014   B       2  OBJECT ORIENTED PROGRAMMING II LAB.
+  152114015   A       5  ALGORITHMS AND COMPLEXITY
+  152114020   B       2  SAYISAL TASARIM LAB.
+  152114021   A       4  PROBABILITY
+  152114023   B       6  OBJECT ORIENTED PROGRAMMING II
+  total              29
+
+Weekly timetable
+  Mon  13:00-16:00  152114015-A  ALGORITHMS AND COMPLEXITY
+  Tue  09:00-12:00  152114004-A  FUNDAMENTALS OF ELECTRONICS
+       13:00-15:00  152114020-B  SAYISAL TASARIM LAB.
+       15:00-17:00  152114014-B  OBJECT ORIENTED PROGRAMMING II LAB.
+  Wed  09:00-12:00  152114021-A  PROBABILITY
+       13:00-15:00  152112017-A  CALCULUS II
+  Thu  09:00-11:00  152112017-A  CALCULUS II
+       13:00-16:00  152114023-B  OBJECT ORIENTED PROGRAMMING II
+  Fri  -
+
+Not placed (3)
+  152114024   152114024-A: avoided instructor; 152114024-B: avoided instructor
+  152114012   152114012-A clashes with 152114023-B (Thu 13:00-16:00); 152114012-B clashes with retake 152112017-A (Thu 09:00-11:00)
+  Teknik Olmayan Seçmeli elective group: 0 of 1 placed (152116029: 152116029-A clashes with retake 152112017-A (Thu 09:00-11:00); 152118658: 152118658-A clashes with 152114021-A (Wed 09:00-12:00))
+
+Score: placed=7, ects=29, prefs=0, days=4, gaps=4.0
+exit=0
+```
+```
+$ python -m module.cli --profile examples/profile_example.json --url https://savasokyay.github.io/nope/x.html
+error: page: cannot read timetable from https://savasokyay.github.io/nope/x.html (HTTPError: 404 Client Error: ...)
+exit=3
+$ python -m module.cli --profile <retakes ["152199999"]>
+error: profile: 'retakes' has unknown course code 152199999 (not on the timetable page)
+exit=2
+$ <profile with day "Cuma">  -> error: profile: unavailable[0].day must be one of Mon Tue Wed Thu Fri, got "Cuma"  exit=2
+$ <start "13:0">             -> error: profile: unavailable[0].start must be HH:MM (24h), got "13:0"  exit=2
+$ --objective ects,foo       -> error: --objective: unknown term 'foo' (allowed: ects, prefs, compact)  exit=2
+$ <unknown field "electiv">  -> error: profile: unknown field(s) electiv (allowed: ...)  exit=2
+$ <feasible=false (stub)>    -> error: no valid selection for this profile (152114999: stub reason)  exit=4
+```
+Infeasible path tested with a stub harness only (data/raw/stub_run.py, git-ignored scratch).
+`--objective prefs,compact,ects` gives the same 7 courses for this example (it has no want_* prefs), so the
+"objective changes" demo needs a profile with want_courses/want_instructors.
+
+## Open questions for the member
+1. exclude codes not on the page: now a stderr note, not an error (passed courses may not be offered).
+   Options: (a) keep note, (b) make it an error.
+2. avoid_courses accepts a code or a name substring (as the solver treats it), so it is not code-checked.
+3. Example avoided instructor is a real page name substring; fine for REPORT "Input"? Options: keep / use "TBD".
+
+## Decisions taken
+13:50 | M79 | one JSON profile file; stdout table + JSON via --json/--out; --objective ects,prefs,compact;
+  one-line errors with non-zero exit (page unreachable, bad field/unknown code, infeasible).
+
+## Next
+Example for the objective-change demo (profile with want_courses) if M79 wants it.

@@ -16,3 +16,12 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   78 meetings, 76 sections, 56 course ids, 55 codes (`*` in year 1 and 3 -> ids *@1, *@3). Contract -> v1.1
   (additive: more `blocked` kinds + `target`; `*` ects null). Run: cd supplementary && python -m module.parser
   <URL> --summary | --out FILE. b-audit can compare card by card now. Solver and CLI still in progress.
+2026-12-02 14:05 | chief-b | decision | M79 on overlays (after b-audit D2): keep them ignored, NEW reason: overlays are
+  the timetable makers' rules (instructors, rooms), not the student's; the page still offers those sections, so
+  a student may take them; a student who wants lunch/Friday prayer free lists it under "unavailable".
+2026-12-02 14:05 | chief-b | module ready | Solver + CLI pushed. Run from supplementary/:
+  python -m module.cli --profile examples/profile_example.json [--objective ects,prefs,compact] [--json|--out F]
+  Exit codes: 0 ok, 2 bad input/unknown code, 3 page unreachable, 4 no valid selection, 1 internal.
+  Docs: supplementary/README_RUN.md; handoffs a-solver.md, a-cli.md. Verified by chief-a: example gives 7
+  courses/29 ECTS, independent check found 0 overlaps, 0 unavailable hits, retake placed.
+  Solver added a rule pending M79's OK: required courses first (floor), then the objective order.

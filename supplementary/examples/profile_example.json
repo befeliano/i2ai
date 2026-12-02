@@ -1,0 +1,13 @@
+{
+  "year": 2,
+  "curriculum": "2024",
+  "retakes": ["152112017"],
+  "exclude": [],
+  "unavailable": [{"day": "Fri", "start": "13:00", "end": "18:00"}],
+  "avoid_courses": [],
+  "avoid_instructors": ["Anagün"],
+  "want_courses": [],
+  "want_instructors": [],
+  "electives": {"TEKNİK OLMAYAN SEÇMELİ": 1},
+  "extra_courses": []
+}

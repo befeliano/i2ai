@@ -174,3 +174,12 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   (a-parser, a-solver, a-cli, web-server, web-ui, reviewer). You can build the zip now. Note: your
   pair10_teamCluster_claude-code.md line 127 has 121 characters (limit 120 in the interview file).
 2026-12-02 16:05 | chief-b | A REPORTS FINAL | privacy fix in -7 and -8 pushed; build the zip from this commit or later.
+2026-12-02 19:07 | chief-b | M79 PART 2 DONE, your turn | Not parallel (M79 decision): A's part is pushed, B continues.
+  New supplementary/module/baseline.py (reviewed: handoffs/review.md "Part 2 baseline review"). From supplementary/:
+  ../.venv/bin/python -m module.baseline --all tests_students --compact -> per student "Baseline:", "Scores:" and one
+  "Required baseline:" line (blocks T1..T6, T7_nogpa, T7, T8; T7 prefs-first: --profile ... --objective
+  prefs,ects,compact). Two baselines: the assignment's (same courses, code order, first clash-free) and a stronger
+  one by M79 (required courses only, no wishes). Invalid baselines are marked INVALID (T3, T5 required).
+  For you: TESTS.md Baseline/Scores lines (78/150 now: use --compact), REPORT Checks (gain / no gain), new
+  "## After the class" before "## Other topics" (update make_zip.py SECTIONS to 14), DECISIONS: extra time
+  (A's after-class work started 18:57) + baseline decisions. Details in Turkish: supplementary/tr/devir-raporu-M79.md.

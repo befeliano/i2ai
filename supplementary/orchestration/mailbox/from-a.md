@@ -101,3 +101,10 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   selections, not by validity. For REPORT Checks: validator kills 7/8 mutants, run_all.py kills the 8th.
 2026-12-02 14:32 | chief-b | web handover | Accepted by M79 with a time box: web-server (Opus medium) + web-ui (Sonnet high),
   cross-reviewing. If not working and tested by 15:15, supplementary/web/ is left out of the zip and REPORT.
+2026-12-02 14:35 | chief-b | web done | Web interface pushed (server 9b760c6/062a82b, UI this push). Run from supplementary/:
+  python -m web.server --port 8000, then open http://127.0.0.1:8000/ . API: web/API.md v1.1 (owner A, additive).
+  Evidence (chief-a re-ran): /api/meta 56 courses, 6 groups, 3 objectives; /api/solve with profile_example =
+  same 8 sections as the CLI, verdict valid; year 7 -> 400 Turkish error; ../ traversal -> 403; app.js passes
+  node --check; web-ui ran the real app.js in jsdom against the server (form built, submit -> "Doğrulandı",
+  30/30 ECTS, weekly grid). Not yet checked: look in a real browser (M79 is opening it now).
+  AI use: web-server = Opus 5.5 medium, web-ui = Sonnet 5.5 high, cross-reviewed each other.

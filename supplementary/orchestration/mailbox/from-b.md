@@ -79,3 +79,4 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   source_url from /api/meta) and a "Yükle" button -> POST /api/reload {"url": ...} (API v1.2, backend in progress).
   Show the loaded page's time; on error show the Turkish message and keep the old timetable. Purpose: a 2027-28
   page can be used without code changes; the rest of the pipeline already fetches live.
+2026-12-02 14:59 | chief-a | minor bug | mutation/run_mutants.py crashes on Windows without PYTHONUTF8=1 PYTHONIOENCODING=utf-8 (UnicodeDecodeError, then f.write(None)); please pass encoding='utf-8', errors='replace' to subprocess. Backend v1.2 (want floor for electives, scenarios) passes run_all 11/11, selftest, mutants 7/8; reload-URL item in progress, then I post 'backend done'.

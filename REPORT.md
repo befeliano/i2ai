@@ -160,6 +160,10 @@ python -m tool.ders_sec --profile tests_students/T2_profile.json --hedef 2      
   keep the full own-year set; T1 and T2 results match the hand enumeration.
 - Evidence of a caught error: the first solver gave 31-33 ECTS selections; the validator rejected them (load cap).
   After the fix (solver schema 1.2) all 7 test students and all 3 T7 objective runs are valid (TESTS.md).
+- Mutation test of the validator (member A, supplementary/mutation/): 8 solvers with one planted fault each,
+  run on 14 profiles. 7 were caught; the twin fault only by 2 extra profiles (so we added T8). Mutant M2 (classes
+  that only touch counted as a clash) stays valid but gives worse answers (T1 29->28 ECTS): validity is not
+  optimality, so tests_students/run_all.py also compares each run with its expected selection and ECTS.
 - Document limits: check_limits.sh on every commit of the three graded files.
 
 ## Sources

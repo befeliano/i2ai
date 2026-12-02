@@ -27,3 +27,4 @@ b-validator ROUND 3c | 14:20 | Fix drill findings B1 (unknown day: clear error n
 b-audit/b-tool/b-drill pane ROUND 3c | 14:20 | You may edit supplementary/tool/ again: fix B3 (no compulsory course
   and no electives: warn "bu dönem zorunlu dersiniz yok, seçmeli seçin" and show the groups) and B4 (report all
   bad tokens of one answer at once). Rerun your 3 odd interactive runs; evidence in handoffs/b-tool.md.
+b-validator + b-audit/b-drill panes | 14:22 | ROUND 3c is REASSIGNED to chief-b's in-session subagents. Do NOT do B1-B4; stay idle unless chief-b writes again.

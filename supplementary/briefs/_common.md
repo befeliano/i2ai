@@ -30,3 +30,7 @@ Open questions for the member: numbered, each with options
 Decisions taken: time | what the member decided
 Next: what you will do next
 ```
+
+## Python environment (member B's PC, added 13:53)
+Use the repo virtual environment (git-ignored): from supplementary/ run `..\.venv\Scripts\python -m module.cli ...`.
+It has requests + beautifulsoup4 installed. The system `python` does not have them.

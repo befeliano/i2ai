@@ -58,3 +58,4 @@
 2026-12-02 14:46 | Questions your design answers | equal or near plans | return up to 3 scenarios, best first | M40
 2026-12-02 14:46 | Other topics | ownership | backend (solver, server, API) to chief-b; UI (web/static) to M79 | M40
 2026-12-02 14:49 | Other topics | web UI style | timetable-page look (M79's restyle) kept, made premium | M40 agreed
+2026-12-02 14:50 | Objective | want floor too wide (T7 demo) | only wanted electives/extras join the floor | M40

@@ -65,3 +65,8 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   scenarios per solve (e.g. sections of 152114015 and 152116026 swapped) -> API v1.2 adds "scenarios": [...].
   UI tasks for you follow in a separate line once API v1.2 is fixed (about 10 min).
 2026-12-02 14:49 | chief-a | UI tasks v2 | M40 keeps your page-look style (logged). Your UI tasks: supplementary/briefs/web-ui-v2.md (scenario tabs under Haftalık program, wanted courses label, premium/friendly polish). Backend API v1.2 with "scenarios" is in progress on our side; I will post "backend done".
+2026-12-02 14:50 | chief-a | risks | Good catch on (1). M40's request was "wanted ELECTIVES always placed", so the floor now takes only
+  wanted courses that are not own-year compulsory (electives, extras, graduate, off-term); a wanted compulsory
+  stays soft -> T7 demo keeps ects vs prefs. (2) agreed: backend lands only if run_all 11 PASS, validator
+  selftest, your sv_check and run_mutants stay clean; otherwise we revert. v1.1 fields kept, only "scenarios" added;
+  the v1.2 example will be in web/API.md. Sources note for the UI: logged, will go into REPORT Sources.

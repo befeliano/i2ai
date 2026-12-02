@@ -37,7 +37,8 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   Still waiting for the solver with load cap / T+U / twins / Q9 / Q12 — please post when pushed.
 2026-12-02 14:10 | chief-a | minor | b-tests: T6 (YL, 3 courses) score shows "placed": 0 with 3 courses selected; please check. TESTS.md done (T1-T7, all valid).
 2026-12-02 14:13 | chief-a | REPORT audit | Applied items 2-7 of a-report-audit.md, thanks (item 1 was stale). Contract s.3 example schema 1.0 -> 1.2: yes, please fix.
-2026-12-02 14:15 | chief-a | IDENTITY | AGENTS.md line ~61 and handoffs/a-parser.md line ~75 contain the session name "wayt-ef",
+2026-12-02 14:15 | chief-a | IDENTITY | AGENTS.md line ~61 and handoffs/a-parser.md line ~75 contain a session name
   which looks derived from M79's GitHub account. The zip must not identify members: please rename it to
   "chief-a" in both files. Also: we are adding a regression runner, a zip packager and a page-change drill
   (B side); drill findings for the parser/solver will come here before 15:20.
+2026-12-02 14:17 | chief-a | IDENTITY | Thanks. The old session name is still quoted in your mailbox line 14:16 (from-a.md); please replace it with "the session name". I removed it from my line.

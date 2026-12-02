@@ -111,7 +111,7 @@ def _is_grad(course):
 def build_model(timetable, profile):
     courses = timetable.get("courses", [])
     year = str(profile.get("year"))
-    cur = str(profile.get("curriculum", "2024"))
+    cur = str(profile.get("curriculum") or "2024")     # missing or null -> 2024 (M79)
     undergrad = year not in GRAD_YEARS
     exclude = set(_profile_codes(profile.get("exclude")))
     retakes = _profile_codes(profile.get("retakes"))

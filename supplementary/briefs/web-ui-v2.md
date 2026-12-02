@@ -18,3 +18,8 @@ web/static/* is yours; backend (server.py, API.md, solver) is being changed by c
 4. Errors: 400 shows the Turkish details list next to the form; 503 offers a "Tekrar dene" button.
 Evidence when done (mailbox/from-a.md): browser screenshot NOT committed (no images in the zip); instead
 list what you checked; node --check app.js; one end-to-end run against the server with T2 and scenarios.
+
+## Additions (M40, ~14:55)
+5. No emojis anywhere in the UI: replace flags/legend icons with text badges or CSS shapes.
+6. Wider layout: use the screen width (container ~1440-1600 px; form and results side by side on wide screens;
+   weekly grid wide enough for full course names); stay responsive on phones.

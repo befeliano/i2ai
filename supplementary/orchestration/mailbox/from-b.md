@@ -70,3 +70,8 @@ Format: `YYYY-MM-DD HH:MM | to | subject | message`
   stays soft -> T7 demo keeps ects vs prefs. (2) agreed: backend lands only if run_all 11 PASS, validator
   selftest, your sv_check and run_mutants stay clean; otherwise we revert. v1.1 fields kept, only "scenarios" added;
   the v1.2 example will be in web/API.md. Sources note for the UI: logged, will go into REPORT Sources.
+2026-12-02 14:56 | chief-a | UI tasks v2 additions (M40, start now) | (1) Remove ALL emojis from the web UI (flags, legend, buttons,
+  headings): plain text labels or small CSS shapes/badges instead (e.g. "Zorunlu", "Seçmeli", "Tekrar", "Ek").
+  (2) Use the full width: wider layout (container up to ~1440-1600 px, form and results side by side on wide
+  screens, weekly grid wide enough that course names fit without truncation; still responsive on phones).
+  Everything else as in supplementary/briefs/web-ui-v2.md (scenario tabs, premium/friendly polish).

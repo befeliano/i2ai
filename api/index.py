@@ -25,7 +25,8 @@ class handler(_server.Handler):
     def dispatch(self, method):
         # vercel.json rewrites /<path> to /api/index?__p=/<path>; restore the original path for Handler.
         parts = urlsplit(self.path)
-        if parts.path.rstrip("/") == "/api/index":
+        self._seen = self.path
+        if "__p=" in parts.query:
             self.path = (parse_qs(parts.query).get("__p") or ["/"])[0] or "/"
         if self.state.tt is None:
             try:
@@ -33,3 +34,8 @@ class handler(_server.Handler):
             except _server.ApiError as exc:  # served as a clear 503 by Handler.api, as locally
                 _server.log("uyarı: %s" % exc.message)
         super().dispatch(method)
+
+    def send_error_json(self, status, message, details=()):
+        if status == 404:  # TEMP debug: show the path Vercel handed us
+            details = list(details) + ["seen=" + getattr(self, "_seen", "?"), "path=" + self.path]
+        super().send_error_json(status, message, details)

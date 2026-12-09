@@ -7,6 +7,7 @@ does at start-up. A link loaded with "Yükle" (POST /api/reload) lives only in t
 """
 import os
 import sys
+from urllib.parse import parse_qs, urlsplit
 
 SUPP = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "supplementary"))
 if SUPP not in sys.path:
@@ -22,6 +23,10 @@ class handler(_server.Handler):
     state = _STATE
 
     def dispatch(self, method):
+        # vercel.json rewrites /<path> to /api/index?__p=/<path>; restore the original path for Handler.
+        parts = urlsplit(self.path)
+        if parts.path.rstrip("/") == "/api/index":
+            self.path = (parse_qs(parts.query).get("__p") or ["/"])[0] or "/"
         if self.state.tt is None:
             try:
                 self.state.reload()
